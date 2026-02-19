@@ -1,0 +1,2397 @@
+openapi: 3.1.0
+info:
+  title: Trust Delivery API
+  version: 0.1.0
+  description: Contract freeze baseline for Node implementation. JSON fields and params use camelCase. APIs are path-versioned under /api/v1 and support X-API-Version header negotiation.
+servers:
+  - url: /api/v1
+security:
+  - bearerAuth: []
+tags:
+  - name: Auth
+  - name: Riders
+  - name: Orders
+  - name: Requests
+  - name: Trips
+  - name: Stores
+  - name: Invoices
+  - name: Reports
+  - name: Audit
+  - name: Loyalty
+  - name: Feedback
+  - name: Monitoring
+paths:
+  /login/:
+    post:
+      tags: [Auth]
+      security: []
+      summary: Login and obtain access/refresh tokens
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+      responses:
+        '200':
+          description: Auth success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoginResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /token/refresh/:
+    post:
+      tags: [Auth]
+      security: []
+      summary: Refresh access token
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RefreshTokenRequest'
+      responses:
+        '200':
+          description: Token refreshed
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  access:
+                    type: string
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /auth/social/{provider}/start/:
+    get:
+      tags: [Auth]
+      security: []
+      summary: Build social provider authorization URL
+      parameters:
+        - $ref: '#/components/parameters/provider'
+        - $ref: '#/components/parameters/redirectUri'
+      responses:
+        '200':
+          description: Authorization URL generated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SocialAuthStartResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+  /auth/social/{provider}/callback/:
+    get:
+      tags: [Auth]
+      security: []
+      summary: Handle social provider callback and issue app tokens
+      parameters:
+        - $ref: '#/components/parameters/provider'
+        - $ref: '#/components/parameters/oauthCode'
+        - $ref: '#/components/parameters/oauthState'
+      responses:
+        '200':
+          description: Social login success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SocialAuthResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /auth/social/{provider}/exchange/:
+    post:
+      tags: [Auth]
+      security: []
+      summary: Exchange provider token for app JWT tokens
+      parameters:
+        - $ref: '#/components/parameters/provider'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SocialAuthExchangeRequest'
+      responses:
+        '200':
+          description: Social token exchanged successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SocialAuthResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /mfa/challenge/:
+    post:
+      tags: [Auth]
+      security: []
+      summary: Issue MFA challenge token after primary auth stage
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MfaChallengeRequest'
+      responses:
+        '200':
+          description: MFA challenge issued
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MfaChallengeResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /mfa/verify/:
+    post:
+      tags: [Auth]
+      security: []
+      summary: Verify MFA OTP and issue app tokens
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MfaVerifyRequest'
+      responses:
+        '200':
+          description: MFA verified and auth tokens issued
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SocialAuthResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /mfa/recovery/:
+    post:
+      tags: [Auth]
+      security: []
+      summary: Verify MFA recovery code and issue app tokens
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MfaRecoveryRequest'
+      responses:
+        '200':
+          description: Recovery code accepted and auth tokens issued
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SocialAuthResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /mfa/enroll/start/:
+    post:
+      tags: [Auth]
+      summary: Start MFA enrollment and return TOTP provisioning data
+      responses:
+        '200':
+          description: Enrollment challenge generated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MfaEnrollStartResponse'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /mfa/enroll/verify/:
+    post:
+      tags: [Auth]
+      summary: Verify MFA enrollment OTP and enable MFA
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MfaEnrollVerifyRequest'
+      responses:
+        '200':
+          description: MFA enabled successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MfaEnrollVerifyResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /mfa/disable/:
+    post:
+      tags: [Auth]
+      summary: Disable MFA for authenticated user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MfaDisableRequest'
+      responses:
+        '200':
+          description: MFA disabled
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  mfaEnabled:
+                    type: boolean
+        '400':
+          $ref: '#/components/responses/BadRequest'
+  /mfa/recovery-codes/rotate/:
+    post:
+      tags: [Auth]
+      summary: Rotate MFA recovery codes for authenticated user
+      responses:
+        '200':
+          description: Recovery codes rotated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MfaRecoveryCodesResponse'
+  /auth/devices/:
+    get:
+      tags: [Auth]
+      summary: List logged devices for current user
+      responses:
+        '200':
+          description: User session/device list
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthDeviceSessionsResponse'
+  /auth/devices/{authSessionId}/:
+    delete:
+      tags: [Auth]
+      summary: Revoke one logged device/session for current user
+      parameters:
+        - $ref: '#/components/parameters/authSessionId'
+      responses:
+        '200':
+          description: Session revoked
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  authSessionId:
+                    type: string
+                    format: uuid
+                  revoked:
+                    type: boolean
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /auth/devices/revoke-others/:
+    post:
+      tags: [Auth]
+      summary: Revoke all other logged devices/sessions for current user
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RevokeOtherDevicesRequest'
+      responses:
+        '200':
+          description: Other sessions revoked
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RevokeOtherDevicesResponse'
+  /loyalty/account/:
+    get:
+      tags: [Loyalty]
+      summary: Get loyalty account for current user
+      responses:
+        '200':
+          description: Current loyalty account
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoyaltyAccountResponse'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /loyalty/ledger/:
+    get:
+      tags: [Loyalty]
+      summary: Get loyalty ledger for current user
+      parameters:
+        - $ref: '#/components/parameters/page'
+        - $ref: '#/components/parameters/pageSize'
+      responses:
+        '200':
+          description: Paginated loyalty ledger
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoyaltyLedgerPage'
+  /loyalty/rewards/:
+    get:
+      tags: [Loyalty]
+      summary: List active loyalty rewards
+      responses:
+        '200':
+          description: Active rewards list
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoyaltyRewardsResponse'
+  /loyalty/rewards/{rewardId}/redeem/:
+    post:
+      tags: [Loyalty]
+      summary: Redeem loyalty reward for current user
+      parameters:
+        - $ref: '#/components/parameters/rewardId'
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoyaltyRedeemRequest'
+      responses:
+        '200':
+          description: Reward redeemed successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoyaltyRedeemResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /loyalty/adjust/:
+    post:
+      tags: [Loyalty]
+      summary: Adjust loyalty points (admin/operator)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoyaltyAdjustRequest'
+      responses:
+        '200':
+          description: Loyalty points adjusted
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoyaltyAdjustResponse'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /orders/{orderId}/feedback/:
+    post:
+      tags: [Feedback]
+      summary: Submit feedback for delivered/completed order
+      parameters:
+        - $ref: '#/components/parameters/orderId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FeedbackCreateRequest'
+      responses:
+        '201':
+          description: Feedback submitted
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FeedbackItem'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+    get:
+      tags: [Feedback]
+      summary: Get feedback for order
+      parameters:
+        - $ref: '#/components/parameters/orderId'
+      responses:
+        '200':
+          description: Feedback records for order
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FeedbackOrderResponse'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /feedback/mine/:
+    get:
+      tags: [Feedback]
+      summary: List feedback submitted by current user
+      parameters:
+        - $ref: '#/components/parameters/page'
+        - $ref: '#/components/parameters/pageSize'
+      responses:
+        '200':
+          description: User feedback page
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FeedbackPage'
+  /feedback/{feedbackId}/:
+    patch:
+      tags: [Feedback]
+      summary: Edit own feedback within allowed policy window
+      parameters:
+        - $ref: '#/components/parameters/feedbackId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FeedbackUpdateRequest'
+      responses:
+        '200':
+          description: Feedback updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FeedbackItem'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /feedback/:
+    get:
+      tags: [Feedback]
+      summary: List feedback for moderation
+      parameters:
+        - $ref: '#/components/parameters/page'
+        - $ref: '#/components/parameters/pageSize'
+        - $ref: '#/components/parameters/feedbackStatus'
+        - $ref: '#/components/parameters/feedbackCategory'
+        - name: ratingMin
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 5
+        - name: ratingMax
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 5
+      responses:
+        '200':
+          description: Moderation feedback page
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FeedbackPage'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+  /feedback/{feedbackId}/resolve/:
+    post:
+      tags: [Feedback]
+      summary: Resolve or dismiss feedback (admin/operator/hub manager)
+      parameters:
+        - $ref: '#/components/parameters/feedbackId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FeedbackResolveRequest'
+      responses:
+        '200':
+          description: Feedback resolution accepted
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FeedbackResolveResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /metrics/:
+    get:
+      tags: [Monitoring]
+      security: []
+      summary: Prometheus metrics scrape endpoint
+      parameters:
+        - $ref: '#/components/parameters/metricsToken'
+      responses:
+        '200':
+          description: Prometheus text exposition format
+          content:
+            text/plain:
+              schema:
+                type: string
+        '403':
+          $ref: '#/components/responses/Forbidden'
+  /monitoring/performance/summary/:
+    get:
+      tags: [Monitoring]
+      summary: Get high-level performance summary
+      parameters:
+        - $ref: '#/components/parameters/windowMinutes'
+      responses:
+        '200':
+          description: Performance summary
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PerformanceSummaryResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '503':
+          description: Monitoring backend unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /monitoring/performance/endpoints/:
+    get:
+      tags: [Monitoring]
+      summary: Get endpoint-level latency and error metrics
+      parameters:
+        - $ref: '#/components/parameters/windowMinutes'
+        - $ref: '#/components/parameters/limit'
+      responses:
+        '200':
+          description: Endpoint performance metrics
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PerformanceEndpointsResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+  /monitoring/performance/queues/:
+    get:
+      tags: [Monitoring]
+      summary: Get queue performance metrics
+      parameters:
+        - $ref: '#/components/parameters/windowMinutes'
+      responses:
+        '200':
+          description: Queue metrics
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PerformanceQueuesResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+  /monitoring/performance/cache/:
+    get:
+      tags: [Monitoring]
+      summary: Get cache performance metrics
+      parameters:
+        - $ref: '#/components/parameters/windowMinutes'
+      responses:
+        '200':
+          description: Cache performance summary
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PerformanceCacheResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+
+  /riders/{riderId}/update-availability/:
+    put:
+      tags: [Riders]
+      summary: Update rider availability by manual mode or geofence location
+      parameters:
+        - $ref: '#/components/parameters/riderId'
+        - name: manual
+          in: query
+          required: false
+          schema:
+            type: boolean
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateAvailabilityRequest'
+      responses:
+        '200':
+          description: Availability updated
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+
+  /requests/:
+    post:
+      tags: [Requests]
+      summary: Create dispatch request and linked trip
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateRequestPayload'
+      responses:
+        '201':
+          description: Request created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RequestResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+    get:
+      tags: [Requests]
+      summary: List requests
+      parameters:
+        - $ref: '#/components/parameters/page'
+        - $ref: '#/components/parameters/pageSize'
+      responses:
+        '200':
+          description: Paginated request list
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RequestsPage'
+  /requests/get-pending-orders/:
+    get:
+      tags: [Requests]
+      summary: List pending orders available for request creation
+      responses:
+        '200':
+          description: Pending orders
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/OrderSummary'
+  /requests/{requestId}/accept/:
+    post:
+      tags: [Requests]
+      summary: Rider accepts request
+      parameters:
+        - $ref: '#/components/parameters/requestId'
+      responses:
+        '204':
+          description: Accepted
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '410':
+          description: Offer expired
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /orders/{orderId}/change-status/:
+    patch:
+      tags: [Orders]
+      summary: Change order status
+      parameters:
+        - $ref: '#/components/parameters/orderId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ChangeOrderStatusRequest'
+      responses:
+        '200':
+          description: Status changed
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  detail:
+                    type: string
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /orders/{orderId}/confirm-order-return/:
+    patch:
+      tags: [Orders]
+      summary: Confirm returned order by store
+      parameters:
+        - $ref: '#/components/parameters/orderId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ConfirmOrderReturnRequest'
+      responses:
+        '200':
+          description: Return confirmed
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /trips/{tripId}/end/:
+    patch:
+      tags: [Trips]
+      summary: End trip if all orders are completed
+      parameters:
+        - $ref: '#/components/parameters/tripId'
+      responses:
+        '204':
+          description: Trip ended
+        '400':
+          $ref: '#/components/responses/BadRequest'
+  /trips/{tripId}/reassign-orders/:
+    patch:
+      tags: [Trips]
+      summary: Reassign active trip orders to another rider
+      parameters:
+        - $ref: '#/components/parameters/tripId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReassignOrdersRequest'
+      responses:
+        '204':
+          description: Orders reassigned
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /stores/adjust-delivery-fees/:
+    post:
+      tags: [Stores]
+      summary: Bulk adjust delivery fees by amount/percentage
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AdjustDeliveryFeesRequest'
+      responses:
+        '200':
+          description: Adjustment applied
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                  message:
+                    type: string
+        '400':
+          $ref: '#/components/responses/BadRequest'
+
+  /invoices/:
+    post:
+      tags: [Invoices]
+      summary: Create invoice with invoiceDetails.orders
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateInvoiceRequest'
+      responses:
+        '201':
+          description: Invoice created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InvoiceResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+  /invoices/calculate-invoice-orders-fee/:
+    post:
+      tags: [Invoices]
+      summary: Calculate invoice total by fulfilled/unfulfilled monthly logic
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CalculateInvoiceFeeRequest'
+      responses:
+        '200':
+          description: Fee calculation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InvoiceFeeCalculationResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+  /invoices/{invoiceId}/export-invoice-orders/:
+    get:
+      tags: [Invoices]
+      summary: Export invoice orders
+      parameters:
+        - $ref: '#/components/parameters/invoiceId'
+        - $ref: '#/components/parameters/exportFormat'
+      responses:
+        '200':
+          description: Export response by requested format
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+            text/csv:
+              schema:
+                type: string
+            application/vnd.openxmlformats-officedocument.spreadsheetml.sheet:
+              schema:
+                type: string
+                format: binary
+  /riders-report/:
+    get:
+      tags: [Reports]
+      summary: Query riders report
+      parameters:
+        - $ref: '#/components/parameters/acceptLanguage'
+        - $ref: '#/components/parameters/fromDate'
+        - $ref: '#/components/parameters/toDate'
+        - $ref: '#/components/parameters/hubId'
+        - $ref: '#/components/parameters/riderIdFilter'
+        - $ref: '#/components/parameters/page'
+        - $ref: '#/components/parameters/pageSize'
+        - $ref: '#/components/parameters/simple'
+      responses:
+        '200':
+          description: Riders report page
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RidersReportResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+  /stores-report/:
+    get:
+      tags: [Reports]
+      summary: Query stores report
+      parameters:
+        - $ref: '#/components/parameters/acceptLanguage'
+        - $ref: '#/components/parameters/fromDate'
+        - $ref: '#/components/parameters/toDate'
+        - $ref: '#/components/parameters/hubId'
+        - $ref: '#/components/parameters/storeId'
+        - $ref: '#/components/parameters/page'
+        - $ref: '#/components/parameters/pageSize'
+        - $ref: '#/components/parameters/simple'
+      responses:
+        '200':
+          description: Stores report page
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StoresReportResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+  /riders-availability-report/:
+    get:
+      tags: [Reports]
+      summary: Query rider availability report
+      parameters:
+        - $ref: '#/components/parameters/acceptLanguage'
+        - $ref: '#/components/parameters/fromDate'
+        - $ref: '#/components/parameters/toDate'
+        - $ref: '#/components/parameters/hubId'
+        - $ref: '#/components/parameters/riderIdFilter'
+        - $ref: '#/components/parameters/page'
+        - $ref: '#/components/parameters/pageSize'
+        - $ref: '#/components/parameters/simple'
+      responses:
+        '200':
+          description: Rider availability report page
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RidersAvailabilityReportResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+  /riders-report/export:
+    get:
+      tags: [Reports]
+      summary: Export riders report
+      parameters:
+        - $ref: '#/components/parameters/acceptLanguage'
+        - $ref: '#/components/parameters/exportFormat'
+      responses:
+        '200':
+          description: Export response by requested format
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+            text/csv:
+              schema:
+                type: string
+            application/vnd.openxmlformats-officedocument.spreadsheetml.sheet:
+              schema:
+                type: string
+                format: binary
+  /reports/jobs/:
+    post:
+      tags: [Reports]
+      summary: Create async report export job
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateReportJobRequest'
+      responses:
+        '202':
+          description: Report export job accepted
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReportJobResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+  /reports/jobs/{reportJobId}/:
+    get:
+      tags: [Reports]
+      summary: Get async report export job status
+      parameters:
+        - $ref: '#/components/parameters/reportJobId'
+      responses:
+        '200':
+          description: Report export job status
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReportJobResponse'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /stores-report/export:
+    get:
+      tags: [Reports]
+      summary: Export stores report
+      parameters:
+        - $ref: '#/components/parameters/acceptLanguage'
+        - $ref: '#/components/parameters/exportFormat'
+      responses:
+        '200':
+          description: Export response by requested format
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+            text/csv:
+              schema:
+                type: string
+            application/vnd.openxmlformats-officedocument.spreadsheetml.sheet:
+              schema:
+                type: string
+                format: binary
+  /riders-availability-report/export:
+    get:
+      tags: [Reports]
+      summary: Export rider availability report
+      parameters:
+        - $ref: '#/components/parameters/acceptLanguage'
+        - $ref: '#/components/parameters/exportFormat'
+      responses:
+        '200':
+          description: Export response by requested format
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+            text/csv:
+              schema:
+                type: string
+            application/vnd.openxmlformats-officedocument.spreadsheetml.sheet:
+              schema:
+                type: string
+                format: binary
+  /audit-logs/:
+    get:
+      tags: [Audit]
+      summary: List audit records (admin/operator)
+      parameters:
+        - $ref: '#/components/parameters/page'
+        - $ref: '#/components/parameters/pageSize'
+      responses:
+        '200':
+          description: Paginated audit logs
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuditLogsPage'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+  /audit-logs/{auditId}/:
+    get:
+      tags: [Audit]
+      summary: Get single audit record
+      parameters:
+        - $ref: '#/components/parameters/auditId'
+      responses:
+        '200':
+          description: Audit record
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuditLogItem'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /audit-logs/export:
+    get:
+      tags: [Audit]
+      summary: Export audit logs
+      parameters:
+        - $ref: '#/components/parameters/exportFormat'
+      responses:
+        '200':
+          description: Export response by requested format
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+            text/csv:
+              schema:
+                type: string
+            application/vnd.openxmlformats-officedocument.spreadsheetml.sheet:
+              schema:
+                type: string
+                format: binary
+        '403':
+          $ref: '#/components/responses/Forbidden'
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  parameters:
+    page:
+      name: page
+      in: query
+      schema:
+        type: integer
+        minimum: 1
+    pageSize:
+      name: pageSize
+      in: query
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 100
+    windowMinutes:
+      name: windowMinutes
+      in: query
+      required: false
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 1440
+        default: 15
+    limit:
+      name: limit
+      in: query
+      required: false
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 100
+        default: 20
+    fromDate:
+      name: fromDate
+      in: query
+      required: false
+      schema:
+        type: string
+        format: date
+    toDate:
+      name: toDate
+      in: query
+      required: false
+      schema:
+        type: string
+        format: date
+    hubId:
+      name: hubId
+      in: query
+      required: false
+      schema:
+        type: integer
+    storeId:
+      name: storeId
+      in: query
+      required: false
+      schema:
+        type: integer
+    riderIdFilter:
+      name: riderId
+      in: query
+      required: false
+      schema:
+        type: integer
+    simple:
+      name: simple
+      in: query
+      required: false
+      schema:
+        type: boolean
+    metricsToken:
+      name: X-Metrics-Token
+      in: header
+      required: false
+      schema:
+        type: string
+    riderId:
+      name: riderId
+      in: path
+      required: true
+      schema:
+        type: integer
+    requestId:
+      name: requestId
+      in: path
+      required: true
+      schema:
+        type: integer
+    orderId:
+      name: orderId
+      in: path
+      required: true
+      schema:
+        type: integer
+    tripId:
+      name: tripId
+      in: path
+      required: true
+      schema:
+        type: integer
+    invoiceId:
+      name: invoiceId
+      in: path
+      required: true
+      schema:
+        type: integer
+    auditId:
+      name: auditId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    authSessionId:
+      name: authSessionId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    rewardId:
+      name: rewardId
+      in: path
+      required: true
+      schema:
+        type: integer
+    feedbackId:
+      name: feedbackId
+      in: path
+      required: true
+      schema:
+        type: integer
+    reportJobId:
+      name: reportJobId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    feedbackStatus:
+      name: status
+      in: query
+      required: false
+      schema:
+        type: string
+        enum: [open, inReview, resolved, dismissed]
+    feedbackCategory:
+      name: category
+      in: query
+      required: false
+      schema:
+        type: string
+        enum: [deliveryDelay, riderBehavior, orderCondition, appExperience, other]
+    exportFormat:
+      name: format
+      in: query
+      required: false
+      schema:
+        type: string
+        enum: [json, csv, xlsx]
+        default: xlsx
+    acceptLanguage:
+      name: Accept-Language
+      in: header
+      required: false
+      schema:
+        type: string
+        example: en
+    xApiVersion:
+      name: X-API-Version
+      in: header
+      required: false
+      schema:
+        type: string
+        example: v1
+    provider:
+      name: provider
+      in: path
+      required: true
+      schema:
+        type: string
+        enum: [google, facebook, github]
+    oauthCode:
+      name: code
+      in: query
+      required: true
+      schema:
+        type: string
+    oauthState:
+      name: state
+      in: query
+      required: true
+      schema:
+        type: string
+    redirectUri:
+      name: redirectUri
+      in: query
+      required: false
+      schema:
+        type: string
+        format: uri
+  responses:
+    BadRequest:
+      description: Validation or business-rule error
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    Unauthorized:
+      description: Unauthorized
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    Forbidden:
+      description: Forbidden
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    NotFound:
+      description: Not found
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    Conflict:
+      description: Concurrency or state conflict
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+  schemas:
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+        code:
+          type: string
+        details:
+          type: object
+          additionalProperties: true
+    LoginRequest:
+      type: object
+      required: [username, password]
+      properties:
+        username:
+          type: string
+        password:
+          type: string
+        deviceInfo:
+          $ref: '#/components/schemas/AuthDeviceMetadata'
+    LoginResponse:
+      type: object
+      properties:
+        id:
+          type: integer
+        access:
+          type: string
+        refresh:
+          type: string
+        username:
+          type: string
+        fullName:
+          type: string
+        role:
+          type: string
+        authSessionId:
+          type: string
+          format: uuid
+          nullable: true
+        requiresMfa:
+          type: boolean
+        mfaToken:
+          type: string
+          nullable: true
+        mfaMethods:
+          type: array
+          items:
+            type: string
+            enum: [totp, recoveryCode]
+    RefreshTokenRequest:
+      type: object
+      required: [refresh]
+      properties:
+        refresh:
+          type: string
+    SocialAuthExchangeRequest:
+      type: object
+      required: [providerToken, tokenType]
+      properties:
+        providerToken:
+          type: string
+        tokenType:
+          type: string
+          enum: [idToken, accessToken, authCode]
+        redirectUri:
+          type: string
+          format: uri
+          nullable: true
+        deviceInfo:
+          $ref: '#/components/schemas/AuthDeviceMetadata'
+    SocialAuthStartResponse:
+      type: object
+      properties:
+        provider:
+          $ref: '#/components/schemas/SocialProvider'
+        authUrl:
+          type: string
+          format: uri
+        state:
+          type: string
+        expiresInSeconds:
+          type: integer
+    AuthUserSummary:
+      type: object
+      properties:
+        id:
+          type: integer
+        username:
+          type: string
+        fullName:
+          type: string
+        role:
+          type: string
+    SocialAuthResponse:
+      type: object
+      properties:
+        access:
+          type: string
+          nullable: true
+        refresh:
+          type: string
+          nullable: true
+        provider:
+          $ref: '#/components/schemas/SocialProvider'
+          nullable: true
+        isNewUser:
+          type: boolean
+          nullable: true
+        user:
+          $ref: '#/components/schemas/AuthUserSummary'
+          nullable: true
+        authSessionId:
+          type: string
+          format: uuid
+          nullable: true
+        requiresMfa:
+          type: boolean
+        mfaToken:
+          type: string
+          nullable: true
+        mfaMethods:
+          type: array
+          items:
+            type: string
+            enum: [totp, recoveryCode]
+    SocialProvider:
+      type: string
+      enum: [google, facebook, github]
+    AuthDeviceMetadata:
+      type: object
+      properties:
+        deviceName:
+          type: string
+          nullable: true
+        deviceOs:
+          type: string
+          nullable: true
+        appVersion:
+          type: string
+          nullable: true
+        deviceFingerprint:
+          type: string
+          nullable: true
+    MfaChallengeRequest:
+      type: object
+      required: [mfaToken]
+      properties:
+        mfaToken:
+          type: string
+    MfaChallengeResponse:
+      type: object
+      properties:
+        mfaToken:
+          type: string
+        expiresInSeconds:
+          type: integer
+        mfaMethods:
+          type: array
+          items:
+            type: string
+            enum: [totp, recoveryCode]
+    MfaVerifyRequest:
+      type: object
+      required: [mfaToken, otpCode]
+      properties:
+        mfaToken:
+          type: string
+        otpCode:
+          type: string
+          minLength: 6
+          maxLength: 10
+    MfaRecoveryRequest:
+      type: object
+      required: [mfaToken, recoveryCode]
+      properties:
+        mfaToken:
+          type: string
+        recoveryCode:
+          type: string
+    MfaEnrollStartResponse:
+      type: object
+      properties:
+        secretBase32:
+          type: string
+        otpauthUrl:
+          type: string
+        issuer:
+          type: string
+    MfaEnrollVerifyRequest:
+      type: object
+      required: [otpCode]
+      properties:
+        otpCode:
+          type: string
+          minLength: 6
+          maxLength: 10
+    MfaEnrollVerifyResponse:
+      type: object
+      properties:
+        mfaEnabled:
+          type: boolean
+        recoveryCodes:
+          type: array
+          items:
+            type: string
+    MfaDisableRequest:
+      type: object
+      required: [otpCode]
+      properties:
+        otpCode:
+          type: string
+    MfaRecoveryCodesResponse:
+      type: object
+      properties:
+        recoveryCodes:
+          type: array
+          items:
+            type: string
+    AuthDeviceSession:
+      type: object
+      properties:
+        authSessionId:
+          type: string
+          format: uuid
+        deviceName:
+          type: string
+          nullable: true
+        deviceOs:
+          type: string
+          nullable: true
+        appVersion:
+          type: string
+          nullable: true
+        deviceFingerprint:
+          type: string
+          nullable: true
+        ipAddress:
+          type: string
+          nullable: true
+        userAgent:
+          type: string
+          nullable: true
+        authMethod:
+          type: string
+          enum: [password, social, mfa]
+        loginAt:
+          type: string
+          format: date-time
+        lastSeenAt:
+          type: string
+          format: date-time
+        isCurrent:
+          type: boolean
+        isRevoked:
+          type: boolean
+        revokedAt:
+          type: string
+          format: date-time
+          nullable: true
+    AuthDeviceSessionsResponse:
+      type: object
+      properties:
+        count:
+          type: integer
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/AuthDeviceSession'
+    RevokeOtherDevicesRequest:
+      type: object
+      properties:
+        exceptCurrent:
+          type: boolean
+          default: true
+    RevokeOtherDevicesResponse:
+      type: object
+      properties:
+        revokedCount:
+          type: integer
+    LoyaltyAccountResponse:
+      type: object
+      properties:
+        loyaltyAccountId:
+          type: string
+          format: uuid
+        userId:
+          type: integer
+        pointsBalance:
+          type: integer
+        lifetimeEarned:
+          type: integer
+        lifetimeRedeemed:
+          type: integer
+        tier:
+          type: string
+          enum: [bronze, silver, gold, platinum]
+        updatedAt:
+          type: string
+          format: date-time
+    LoyaltyLedgerEntry:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        entryType:
+          type: string
+          enum: [earn, redeem, adjust, expire]
+        pointsDelta:
+          type: integer
+        pointsBefore:
+          type: integer
+        pointsAfter:
+          type: integer
+        sourceType:
+          type: string
+          enum: [order, reward, admin, campaign, expiry]
+        sourceId:
+          type: string
+          nullable: true
+        metadata:
+          type: object
+          additionalProperties: true
+        createdAt:
+          type: string
+          format: date-time
+    LoyaltyLedgerPage:
+      type: object
+      properties:
+        count:
+          type: integer
+        pageSize:
+          type: integer
+        currentPage:
+          type: integer
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/LoyaltyLedgerEntry'
+    LoyaltyReward:
+      type: object
+      properties:
+        id:
+          type: integer
+        code:
+          type: string
+        name:
+          type: string
+        pointsCost:
+          type: integer
+        isActive:
+          type: boolean
+        startsAt:
+          type: string
+          format: date-time
+          nullable: true
+        endsAt:
+          type: string
+          format: date-time
+          nullable: true
+    LoyaltyRewardsResponse:
+      type: object
+      properties:
+        count:
+          type: integer
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/LoyaltyReward'
+    LoyaltyRedeemRequest:
+      type: object
+      properties:
+        quantity:
+          type: integer
+          minimum: 1
+          default: 1
+        idempotencyKey:
+          type: string
+          nullable: true
+    LoyaltyRedeemResponse:
+      type: object
+      properties:
+        redemptionId:
+          type: string
+          format: uuid
+        rewardId:
+          type: integer
+        pointsSpent:
+          type: integer
+        balanceAfter:
+          type: integer
+        status:
+          type: string
+          enum: [created, fulfilled]
+    LoyaltyAdjustRequest:
+      type: object
+      required: [userId, pointsDelta, reason]
+      properties:
+        userId:
+          type: integer
+        pointsDelta:
+          type: integer
+        reason:
+          type: string
+        sourceId:
+          type: string
+          nullable: true
+        idempotencyKey:
+          type: string
+          nullable: true
+    LoyaltyAdjustResponse:
+      type: object
+      properties:
+        userId:
+          type: integer
+        pointsBalance:
+          type: integer
+        pointsDelta:
+          type: integer
+        entryId:
+          type: string
+          format: uuid
+    FeedbackCreateRequest:
+      type: object
+      required: [rating]
+      properties:
+        rating:
+          type: integer
+          minimum: 1
+          maximum: 5
+        comment:
+          type: string
+          maxLength: 1000
+          nullable: true
+        category:
+          type: string
+          enum: [deliveryDelay, riderBehavior, orderCondition, appExperience, other]
+          default: other
+    FeedbackUpdateRequest:
+      type: object
+      properties:
+        rating:
+          type: integer
+          minimum: 1
+          maximum: 5
+        comment:
+          type: string
+          maxLength: 1000
+          nullable: true
+        category:
+          type: string
+          enum: [deliveryDelay, riderBehavior, orderCondition, appExperience, other]
+    FeedbackItem:
+      type: object
+      properties:
+        feedbackId:
+          type: integer
+        orderId:
+          type: integer
+        userId:
+          type: integer
+        rating:
+          type: integer
+          minimum: 1
+          maximum: 5
+        comment:
+          type: string
+          nullable: true
+        category:
+          type: string
+          enum: [deliveryDelay, riderBehavior, orderCondition, appExperience, other]
+        status:
+          type: string
+          enum: [open, inReview, resolved, dismissed]
+        isEdited:
+          type: boolean
+        resolutionNote:
+          type: string
+          nullable: true
+        resolvedAt:
+          type: string
+          format: date-time
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+        editedAt:
+          type: string
+          format: date-time
+          nullable: true
+    FeedbackOrderResponse:
+      type: object
+      properties:
+        orderId:
+          type: integer
+        averageRating:
+          type: number
+          format: float
+        count:
+          type: integer
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/FeedbackItem'
+    FeedbackPage:
+      type: object
+      properties:
+        count:
+          type: integer
+        pageSize:
+          type: integer
+        currentPage:
+          type: integer
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/FeedbackItem'
+    FeedbackResolveRequest:
+      type: object
+      required: [resolutionAction, resolutionNote]
+      properties:
+        resolutionAction:
+          type: string
+          enum: [resolved, dismissed]
+        resolutionNote:
+          type: string
+          minLength: 3
+          maxLength: 1000
+    FeedbackResolveResponse:
+      type: object
+      properties:
+        feedbackId:
+          type: integer
+        status:
+          type: string
+          enum: [resolved, dismissed]
+        resolutionAction:
+          type: string
+          enum: [resolved, dismissed]
+        resolvedByUserId:
+          type: integer
+        resolvedAt:
+          type: string
+          format: date-time
+    PerformanceSummaryResponse:
+      type: object
+      properties:
+        windowMinutes:
+          type: integer
+        generatedAt:
+          type: string
+          format: date-time
+        api:
+          type: object
+          properties:
+            requestRatePerMinute:
+              type: number
+              format: float
+            errorRatePercent:
+              type: number
+              format: float
+            p95LatencyMs:
+              type: number
+              format: float
+            inflightRequests:
+              type: integer
+        queue:
+          type: object
+          properties:
+            totalWaitingJobs:
+              type: integer
+            totalActiveJobs:
+              type: integer
+            failedJobsLastWindow:
+              type: integer
+        cache:
+          type: object
+          properties:
+            hitRatePercent:
+              type: number
+              format: float
+            getErrorRatePercent:
+              type: number
+              format: float
+            p95LatencyMs:
+              type: number
+              format: float
+        socket:
+          type: object
+          properties:
+            connectedClients:
+              type: integer
+            emitFailureRatePercent:
+              type: number
+              format: float
+    PerformanceEndpointMetric:
+      type: object
+      properties:
+        route:
+          type: string
+        method:
+          type: string
+        requestCount:
+          type: integer
+        errorRatePercent:
+          type: number
+          format: float
+        p50LatencyMs:
+          type: number
+          format: float
+        p95LatencyMs:
+          type: number
+          format: float
+        p99LatencyMs:
+          type: number
+          format: float
+    PerformanceEndpointsResponse:
+      type: object
+      properties:
+        windowMinutes:
+          type: integer
+        count:
+          type: integer
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/PerformanceEndpointMetric'
+    PerformanceQueueMetric:
+      type: object
+      properties:
+        queueName:
+          type: string
+        waitingJobs:
+          type: integer
+        activeJobs:
+          type: integer
+        failedJobsLastWindow:
+          type: integer
+        p95JobDurationMs:
+          type: number
+          format: float
+    PerformanceQueuesResponse:
+      type: object
+      properties:
+        windowMinutes:
+          type: integer
+        count:
+          type: integer
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/PerformanceQueueMetric'
+    PerformanceCacheResponse:
+      type: object
+      properties:
+        windowMinutes:
+          type: integer
+        namespaces:
+          type: array
+          items:
+            type: object
+            properties:
+              namespace:
+                type: string
+              hitRatePercent:
+                type: number
+                format: float
+              getErrorRatePercent:
+                type: number
+                format: float
+              p95LatencyMs:
+                type: number
+                format: float
+        generatedAt:
+          type: string
+          format: date-time
+    UpdateAvailabilityRequest:
+      type: object
+      properties:
+        latitude:
+          type: number
+        longitude:
+          type: number
+    CreateRequestPayload:
+      type: object
+      required: [store, orders]
+      properties:
+        store:
+          type: integer
+        orders:
+          type: array
+          minItems: 1
+          items:
+            type: integer
+    RequestResponse:
+      type: object
+      properties:
+        id:
+          type: integer
+        store:
+          type: integer
+        status:
+          type: string
+          enum: [pending, accepted, expired]
+        rider:
+          type: integer
+          nullable: true
+        notifiedAt:
+          type: string
+          format: date-time
+          nullable: true
+        acceptedAt:
+          type: string
+          format: date-time
+          nullable: true
+    RequestsPage:
+      type: object
+      properties:
+        count:
+          type: integer
+        pageSize:
+          type: integer
+        currentPage:
+          type: integer
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/RequestResponse'
+    OrderSummary:
+      type: object
+      properties:
+        id:
+          type: integer
+        orderNo:
+          type: string
+        status:
+          type: string
+    ChangeOrderStatusRequest:
+      type: object
+      required: [status]
+      properties:
+        status:
+          type: string
+          enum: [pending, picked, onTheWay, delivered, returned]
+        reason:
+          type: integer
+          nullable: true
+    ConfirmOrderReturnRequest:
+      type: object
+      properties:
+        notes:
+          type: string
+          nullable: true
+        reason:
+          type: integer
+          nullable: true
+    ReassignOrdersRequest:
+      type: object
+      required: [riderId, orderIds]
+      properties:
+        riderId:
+          type: integer
+        orderIds:
+          type: array
+          minItems: 1
+          items:
+            type: integer
+    AdjustDeliveryFeesRequest:
+      type: object
+      required: [storeIds, value, valueType]
+      properties:
+        storeIds:
+          type: array
+          minItems: 1
+          items:
+            type: integer
+        value:
+          type: number
+        valueType:
+          type: string
+          enum: [percentage, amount]
+    CreateInvoiceRequest:
+      type: object
+      required: [store, month, year, invoiceDetails]
+      properties:
+        store:
+          type: integer
+        month:
+          type: integer
+          minimum: 1
+          maximum: 12
+        year:
+          type: integer
+          minimum: 2000
+        notes:
+          type: string
+          nullable: true
+        invoiceDetails:
+          type: object
+          required: [orders]
+          properties:
+            orders:
+              type: array
+              minItems: 1
+              items:
+                type: integer
+    InvoiceResponse:
+      type: object
+      properties:
+        id:
+          type: integer
+        store:
+          type: integer
+        month:
+          type: integer
+        year:
+          type: integer
+        totalAmount:
+          type: number
+        isSubmitted:
+          type: boolean
+    CalculateInvoiceFeeRequest:
+      type: object
+      required: [storeId, orderIds]
+      properties:
+        storeId:
+          type: integer
+        orderIds:
+          type: array
+          minItems: 1
+          items:
+            type: integer
+    InvoiceFeeCalculationResponse:
+      type: object
+      properties:
+        minOrdersPerMonth:
+          type: integer
+        fulfilledOrdersCount:
+          type: integer
+        unfulfilledOrdersCount:
+          type: integer
+        fulfilledFee:
+          type: number
+        unfulfilledFee:
+          type: number
+        totalAmount:
+          type: number
+        minimumUnfulfilledFeePerOrder:
+          type: number
+        minimumOrdersZoneName:
+          type: string
+          nullable: true
+    RiderReportRow:
+      type: object
+      properties:
+        riderId:
+          type: integer
+        riderName:
+          type: string
+        hubId:
+          type: integer
+        completedOrders:
+          type: integer
+        returnedOrders:
+          type: integer
+        totalDeliveryFees:
+          type: number
+        totalTrips:
+          type: integer
+        averageDeliveryMinutes:
+          type: number
+          format: float
+    RidersReportResponse:
+      type: object
+      properties:
+        count:
+          type: integer
+        pageSize:
+          type: integer
+        currentPage:
+          type: integer
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/RiderReportRow'
+    StoreReportRow:
+      type: object
+      properties:
+        storeId:
+          type: integer
+        storeName:
+          type: string
+        brandId:
+          type: integer
+        hubId:
+          type: integer
+        totalOrders:
+          type: integer
+        deliveredOrders:
+          type: integer
+        returnedOrders:
+          type: integer
+        totalDeliveryFees:
+          type: number
+        deliverySuccessRatePercent:
+          type: number
+          format: float
+    StoresReportResponse:
+      type: object
+      properties:
+        count:
+          type: integer
+        pageSize:
+          type: integer
+        currentPage:
+          type: integer
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/StoreReportRow'
+    RiderAvailabilityReportRow:
+      type: object
+      properties:
+        riderId:
+          type: integer
+        riderName:
+          type: string
+        hubId:
+          type: integer
+        unavailableMinutes:
+          type: integer
+        unavailableIntervalsCount:
+          type: integer
+        firstUnavailableAt:
+          type: string
+          format: date-time
+          nullable: true
+        lastAvailableAt:
+          type: string
+          format: date-time
+          nullable: true
+    RidersAvailabilityReportResponse:
+      type: object
+      properties:
+        count:
+          type: integer
+        pageSize:
+          type: integer
+        currentPage:
+          type: integer
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/RiderAvailabilityReportRow'
+    ReportType:
+      type: string
+      enum: [riders, stores, ridersAvailability]
+    ReportJobStatus:
+      type: string
+      enum: [queued, processing, ready, failed, expired]
+    CreateReportJobRequest:
+      type: object
+      required: [reportType, format]
+      properties:
+        reportType:
+          $ref: '#/components/schemas/ReportType'
+        format:
+          type: string
+          enum: [json, csv, xlsx]
+        filters:
+          type: object
+          additionalProperties: true
+    ReportJobResponse:
+      type: object
+      properties:
+        reportJobId:
+          type: string
+          format: uuid
+        reportType:
+          $ref: '#/components/schemas/ReportType'
+        format:
+          type: string
+          enum: [json, csv, xlsx]
+        status:
+          $ref: '#/components/schemas/ReportJobStatus'
+        filters:
+          type: object
+          additionalProperties: true
+        filePath:
+          type: string
+          nullable: true
+        errorCode:
+          type: string
+          nullable: true
+        expiresAt:
+          type: string
+          format: date-time
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+    MobileNo:
+      type: string
+      description: E.164 mobile number format used by all mobileNo fields
+      pattern: '^\\+[1-9][0-9]{7,14}$'
+      example: '+201001234567'
+    AuditLogItem:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        occurredAt:
+          type: string
+          format: date-time
+        source:
+          type: string
+          enum: [api, worker, system]
+        action:
+          type: string
+        entityType:
+          type: string
+        entityId:
+          type: string
+        result:
+          type: string
+          enum: [success, failure]
+        actorUserId:
+          type: integer
+          nullable: true
+        correlationId:
+          type: string
+          format: uuid
+          nullable: true
+        metadata:
+          type: object
+          additionalProperties: true
+    AuditLogsPage:
+      type: object
+      properties:
+        count:
+          type: integer
+        pageSize:
+          type: integer
+        currentPage:
+          type: integer
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/AuditLogItem'

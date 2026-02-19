@@ -1,0 +1,25 @@
+# Glossary
+
+- `Request`: Assignment unit grouping one or more orders for rider offering.
+- `Trip`: Execution unit linked to one request and many orders.
+- `Turn`: Rider queue order inside a hub.
+- `Offer TTL`: Time window rider can accept an offered request.
+- `Active orders`: Orders in `pending`, `picked`, or `onTheWay`.
+- `Returned order confirmation`: Store-side confirmation with reason/notes after rider marks order returned.
+- `Unfulfilled fee`: Invoice penalty for missing monthly minimum orders.
+- `Parity`: Behavioral equivalence between current and new implementation.
+- `Idempotency`: Repeating the same request does not produce duplicate side effects.
+- `Auth session`: Server-side record for a logged device/token lifecycle.
+- `Revoke others`: Invalidate all user sessions except the current one.
+- `Cache-aside`: Read pattern where app checks cache first, then DB, then backfills cache.
+- `Stampede`: Concurrent cache misses for same key causing duplicate expensive DB work.
+- `Loyalty account`: Per-user points wallet containing current balance and lifetime totals.
+- `Loyalty ledger`: Immutable movement log for points (`earn`, `redeem`, `adjust`, `expire`).
+- `Customer feedback`: Post-order user rating and optional comment linked to order and user.
+- `Feedback resolution`: Admin/operator action that closes feedback with outcome and note.
+- `Golden signals`: Core service indicators: latency, traffic, errors, saturation.
+- `Cardinality`: Number of unique label/value combinations in metrics.
+- `Telemetry ingest delay`: Time between event occurrence and visibility in monitoring backend.
+- `Report window`: Bounded date range used for report aggregation filters.
+- `Report export job`: Asynchronous task that builds report artifact and tracks status.
+- `Report snapshot`: Cached/serialized aggregation result for a specific filter set.

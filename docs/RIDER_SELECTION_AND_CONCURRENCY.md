@@ -1,0 +1,155 @@
+# Rider Selection and Concurrency Notes
+
+## 1. Current selection behavior (from extracted logic)
+
+Current behavior is queue-first, not nearest-first:
+
+1. Filter eligible riders by:
+- same hub as request store
+- `isAvailable = true`
+- `onTrip = false`
+
+2. Order by queue turn:
+- ascending `turn` value
+
+3. Offer request sequentially:
+- send offer to one rider
+- wait offer TTL (historically ~30s)
+- if no accept, move to next rider
+
+This guarantees fairness by queue order but does not optimize for nearest distance.
+
+## 2. How to get nearest riders (Node target)
+
+If you want nearest-rider selection, use PostGIS distance from rider last known location to target point (usually store or first order location).
+
+Required data:
+- `riderProfile.currentLocation` as `geography(Point, 4326)` or `geometry(Point, 4326)`
+- target point for request
+
+Example SQL (PostGIS):
+
+```sql
+SELECT
+  u.id AS "riderId",
+  rp.turn,
+  ST_Distance(rp."currentLocation"::geography, ST_SetSRID(ST_MakePoint($1, $2), 4326)::geography) AS "distanceM"
+FROM "riderProfile" rp
+JOIN "user" u ON u.id = rp."userId"
+WHERE rp."hubId" = $3
+  AND rp."isAvailable" = true
+  AND rp."onTrip" = false
+  AND rp."currentLocation" IS NOT NULL
+ORDER BY "distanceM" ASC
+LIMIT $4;
+```
+
+## 3. Recommended selection strategy
+
+Use one of these strategies and lock it in `docs/IMPLEMENTATION_DECISIONS.md`:
+
+1. Queue only
+- order by `turn`
+- pros: fairness and predictable assignment
+- cons: not route-optimized
+
+2. Nearest only
+- order by distance
+- pros: delivery speed
+- cons: fairness drift (same riders get most trips)
+
+3. Hybrid (recommended)
+- compute shortlist by distance (top N)
+- apply fairness weighting using turn/last-assigned time
+- pick best score
+
+Example hybrid score:
+- `score = (distanceM * 0.7) + (queueRank * 0.2) + (activeLoad * 0.1)`
+- lowest score wins
+
+## 4. Race conditions you must handle
+
+### 4.1 Double accept on same request
+
+Problem:
+- two riders accept nearly at the same time
+
+Mitigation:
+- Redis lock: `lock:request:{id}:accept` with short TTL
+- DB transaction with `SELECT ... FOR UPDATE` on request row
+- reject second accept with deterministic error
+
+### 4.2 Stale availability
+
+Problem:
+- rider accepted but already unavailable/on another trip
+
+Mitigation:
+- re-check rider state inside transaction at accept-time
+- enforce DB constraints/checks where possible
+
+### 4.3 Duplicate offers from multiple workers
+
+Problem:
+- same request dispatched by two workers after retry/restart
+
+Mitigation:
+- one active dispatch job per request (`jobId = requestId`)
+- request state check (`pending`) before each offer
+- idempotent event emit key: `offer:{requestId}:{riderId}:{attempt}`
+
+### 4.4 Queue corruption (`turn` collisions/gaps)
+
+Problem:
+- concurrent updates create duplicate turns or gaps
+
+Mitigation:
+- update queue within transaction
+- periodic queue-reindex job per hub
+- unique index `(hubId, turn)` with nullable handling rules
+
+### 4.5 Accept after expiry timeout
+
+Problem:
+- late socket accept after request moved to next rider or expired
+
+Mitigation:
+- validate accept window (`notifiedAt + ttl >= now`)
+- validate current offered rider id or offer token
+- otherwise reject as stale
+
+### 4.6 Reassign/order mutation conflict
+
+Problem:
+- order reassigned while status changes or trip ends
+
+Mitigation:
+- row-level locks on affected trip + orders
+- allow reassign only for active order statuses
+
+## 5. Atomic accept flow (recommended)
+
+```text
+acquire redis lock (request accept)
+begin transaction
+  lock request row
+  assert request.status = pending
+  assert request still in offer window
+  lock riderProfile row
+  assert rider available and not onTrip
+  set request.status = accepted, acceptedAt
+  bind rider to trip
+  set riderProfile.onTrip = true, turn = null
+  set trip orders riderId
+  reindex queue for hub
+commit
+emit socket events (request.accepted, trip.updated)
+release lock
+```
+
+## 6. Practical defaults to start
+
+- Offer TTL: `30s`
+- Max riders checked per request cycle: `10`
+- Dispatch retry cycles before expired: `3` to `5`
+- Lock TTL: `5s` to `10s` (renew while in transaction if needed)
