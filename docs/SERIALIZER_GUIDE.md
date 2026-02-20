@@ -6,6 +6,12 @@ Define a consistent way to build request/response serializers for the Node API.
 
 Use this guide for all modules: users, hubs, stores, prices, orders, requests, trips, invoices, reports, loyalty, feedback.
 
+Related docs:
+
+1. `docs/STATE_MACHINES.md`
+2. `docs/ERROR_CATALOG.md`
+3. `docs/OPENAPI.yaml`
+
 ## 2. Serializer rules
 
 1. Never return raw ORM records directly from controllers.
@@ -46,11 +52,35 @@ export const changeOrderStatusSchema = z.object({
 export type ChangeOrderStatusInput = z.infer<typeof changeOrderStatusSchema>;
 ```
 
-### 4.1 `mobileNo` validation (required)
+### 4.1 Central validation middleware contract
+
+Use one shared middleware that validates `body`, `query`, and `params` together.
+
+Rules:
+
+1. parse with async-safe schema execution
+2. return normalized field errors in stable structure
+3. include full field path (`body.status`, `query.pageSize`, `params.orderId`)
+4. do not run controller/service logic on validation failure
+
+Recommended validation error shape:
+
+```json
+{
+  "error": "Validation failed",
+  "code": "VALIDATION_ERROR",
+  "details": [
+    { "field": "body.status", "message": "Invalid enum value" }
+  ]
+}
+```
+
+### 4.2 `mobileNo` validation (required)
 
 Use one shared validator for all `mobileNo` fields (rider/store-user/customer where applicable).
 
 Rules:
+
 1. Trim whitespace.
 2. Remove formatting characters (`space`, `-`, `(`, `)`).
 3. Enforce E.164 format after normalization.
@@ -71,8 +101,28 @@ export const mobileNoSchema = z
 ```
 
 Example valid values:
+
 - `+201001234567`
 - `+15551234567`
+
+### 4.3 Numeric guardrails (required)
+
+For numeric payload/query values used in business math:
+
+1. reject `NaN`, `Infinity`, and `-Infinity`
+2. enforce configured min/max bounds per field
+3. reject unsafe integer values for ids/counts
+4. validate domain-specific math guards (for example divide-by-zero style operations)
+
+Recommended finite-number helper:
+
+```ts
+import { z } from "zod";
+
+export const finiteNumberSchema = z
+  .coerce.number()
+  .refine((value) => Number.isFinite(value), { message: "NUMERIC_VALUE_NOT_FINITE" });
+```
 
 ## 5. Response serializer pattern (output mapping)
 
@@ -151,6 +201,13 @@ export function serializePaginated<T>(
 }
 ```
 
+### 6.1 Pagination metadata rules
+
+1. use one shared pagination contract across list endpoints
+2. include both cursor context and counts needed by UI pagination
+3. for page-based APIs, keep `count`, `pageSize`, `currentPage` stable
+4. if `offset`/`limit` style is used internally, map it back to public page-based shape in serializers
+
 ## 7. Relation and detail serializers
 
 Use flags/options for detail views instead of duplicating logic.
@@ -165,12 +222,14 @@ type SerializeOrderOptions = {
 ```
 
 Use separate functions:
+
 - `serializeOrder()` for list/basic views
 - `serializeOrderDetail()` for detail view with relations
 
 ## 8. File and upload field handling
 
 For local uploads:
+
 - store only relative file path in DB
 - serializer returns URL-safe path field (example `receiptUrl`)
 
@@ -205,3 +264,68 @@ Before merging a new serializer:
 5. List and detail responses are both covered.
 6. Pagination wrapper shape is consistent.
 7. Unit tests cover mapper behavior and edge cases.
+
+## 11. Response helper conventions
+
+1. Keep one shared success/pagination envelope helper to avoid response shape drift across modules.
+2. Ensure helper output stays aligned with OpenAPI and `docs/ERROR_CATALOG.md`.
+3. For large export payloads, prefer async export jobs and streamed writers instead of in-memory full-array serialization.
+
+## 12. Nested resource serialization pattern
+
+When endpoint ownership depends on a parent resource, keep nested route conventions:
+
+1. parent-scoped list example: `/events/{eventId}/reviews`
+2. serializer must include parent id linkage (`eventId`, `orderId`, `tripId`) where relevant
+3. controller must validate parent existence before child query/create
+4. uniqueness policies should be enforced at DB level for parent-child pairs (for example one row per `(orderId, userId)` when required)
+
+## 13. Complex Query Parsing Contract
+
+Use one shared query parser before service access for list/report/export endpoints.
+
+Normalization rules:
+
+1. parse integers safely (`page`, `pageSize`, `limit`) with min/max bounds
+2. parse booleans from strict values only (`true|false`)
+3. parse date windows as UTC-safe values with `fromDate <= toDate`
+4. normalize list filters from both repeated query keys and comma-delimited values
+5. enforce sortable fields allowlist; reject unknown sort fields
+6. reject unknown query keys for strict/admin endpoints
+
+Suggested normalized output shape:
+
+```ts
+type ParsedListQuery = {
+  page: number;
+  pageSize: number;
+  simple: boolean;
+  filters: Record<string, string | number | boolean | Array<string | number>>;
+  sort: Array<{ field: string; direction: "asc" | "desc" }>;
+};
+```
+
+Error behavior:
+
+1. unsupported query key: `QUERY_PARAM_UNSUPPORTED`
+2. unsupported sort field: `QUERY_SORT_NOT_ALLOWED`
+3. filter fan-out too large or parser complexity breach: `QUERY_FILTER_TOO_COMPLEX`
+
+### 13.1 CSV enum-list parser utility
+
+For enum-list filters in query strings, support deterministic CSV parsing:
+
+1. input: `status=pending,accepted,expired`
+2. output: `["pending", "accepted", "expired"]`
+3. reject unknown enum members with deterministic validation error
+
+Rules:
+
+1. trim each CSV element
+2. ignore empty entries after trimming
+3. preserve client order after normalization
+4. apply same parser for repeated-key and CSV forms so behavior is consistent
+
+Recommended error code:
+
+1. `QUERY_ENUM_LIST_INVALID`

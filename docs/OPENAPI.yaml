@@ -2,7 +2,7 @@ openapi: 3.1.0
 info:
   title: Trust Delivery API
   version: 0.1.0
-  description: Contract freeze baseline for Node implementation. JSON fields and params use camelCase. APIs are path-versioned under /api/v1 and support X-API-Version header negotiation.
+  description: Contract freeze baseline for Node implementation. APIs are path-versioned under /api/v1 and support X-API-Version header negotiation.
 servers:
   - url: /api/v1
 security:
@@ -64,6 +64,105 @@ paths:
                     type: string
         '401':
           $ref: '#/components/responses/Unauthorized'
+  /forgot-password/:
+    post:
+      tags: [Auth]
+      security: []
+      summary: Issue password reset token
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ForgotPasswordRequest'
+      responses:
+        '202':
+          description: Reset flow accepted (non-enumerating response)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GenericAcceptedResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+  /auth/verify-reset-token/:
+    post:
+      tags: [Auth]
+      security: []
+      summary: Verify reset token validity before password reset submit
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VerifyResetTokenRequest'
+      responses:
+        '200':
+          description: Reset token validity result
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VerifyResetTokenResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+  /reset-password/:
+    post:
+      tags: [Auth]
+      security: []
+      summary: Reset password using one-time token
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ResetPasswordRequest'
+      responses:
+        '200':
+          description: Password reset completed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ResetPasswordResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+  /auth/email-verification/send/:
+    post:
+      tags: [Auth]
+      summary: Send or resend email verification token
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SendEmailVerificationRequest'
+      responses:
+        '202':
+          description: Verification send accepted
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GenericAcceptedResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+  /auth/email-verification/verify/:
+    post:
+      tags: [Auth]
+      security: []
+      summary: Verify email using one-time token
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VerifyEmailRequest'
+      responses:
+        '200':
+          description: Email verified or already verified (idempotent)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VerifyEmailResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
   /auth/social/{provider}/start/:
     get:
       tags: [Auth]
@@ -303,6 +402,27 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/RevokeOtherDevicesResponse'
+  /auth/switch-user/:
+    post:
+      tags: [Auth]
+      summary: Switch authenticated context to another user (`SUPER_ADMIN` only)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SwitchUserRequest'
+      responses:
+        '200':
+          description: Impersonation session issued
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SwitchUserResponse'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
   /loyalty/account/:
     get:
       tags: [Loyalty]
@@ -540,6 +660,36 @@ paths:
                 type: string
         '403':
           $ref: '#/components/responses/Forbidden'
+  /health:
+    get:
+      tags: [Monitoring]
+      security: []
+      summary: Process liveness probe
+      responses:
+        '200':
+          description: Service is alive
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthLivenessResponse'
+  /ready:
+    get:
+      tags: [Monitoring]
+      security: []
+      summary: Dependency readiness probe
+      responses:
+        '200':
+          description: Service dependencies are ready
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthReadinessResponse'
+        '503':
+          description: One or more dependencies are not ready
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthReadinessResponse'
   /monitoring/performance/summary/:
     get:
       tags: [Monitoring]
@@ -1349,6 +1499,117 @@ components:
         details:
           type: object
           additionalProperties: true
+    GenericAcceptedResponse:
+      type: object
+      properties:
+        accepted:
+          type: boolean
+        message:
+          type: string
+    ForgotPasswordRequest:
+      type: object
+      required: [email]
+      properties:
+        email:
+          type: string
+          format: email
+    VerifyResetTokenRequest:
+      type: object
+      required: [token]
+      properties:
+        token:
+          type: string
+    VerifyResetTokenResponse:
+      type: object
+      required: [valid]
+      properties:
+        valid:
+          type: boolean
+        expiresAt:
+          type: string
+          format: date-time
+          nullable: true
+    ResetPasswordRequest:
+      type: object
+      required: [token, newPassword]
+      properties:
+        token:
+          type: string
+        newPassword:
+          type: string
+          minLength: 8
+    ResetPasswordResponse:
+      type: object
+      properties:
+        reset:
+          type: boolean
+        authSessionsRevoked:
+          type: integer
+          minimum: 0
+    SendEmailVerificationRequest:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+    VerifyEmailRequest:
+      type: object
+      required: [token]
+      properties:
+        token:
+          type: string
+    VerifyEmailResponse:
+      type: object
+      properties:
+        verified:
+          type: boolean
+        alreadyVerified:
+          type: boolean
+    HealthLivenessResponse:
+      type: object
+      required: [status, service, timestamp, uptimeSec, version]
+      properties:
+        status:
+          type: string
+          enum: [ok]
+        service:
+          type: string
+        timestamp:
+          type: string
+          format: date-time
+        uptimeSec:
+          type: number
+          format: float
+        version:
+          type: string
+    HealthReadinessResponse:
+      type: object
+      required: [status, service, timestamp, dependencies, checksDurationMs]
+      properties:
+        status:
+          type: string
+          enum: [ready, notReady]
+        service:
+          type: string
+        timestamp:
+          type: string
+          format: date-time
+        dependencies:
+          type: object
+          required: [database, redis, queue]
+          properties:
+            database:
+              type: string
+              enum: [up, down]
+            redis:
+              type: string
+              enum: [up, down]
+            queue:
+              type: string
+              enum: [up, down]
+        checksDurationMs:
+          type: number
+          format: float
     LoginRequest:
       type: object
       required: [username, password]
@@ -1374,6 +1635,7 @@ components:
           type: string
         role:
           type: string
+          enum: [SUPER_ADMIN, ADMIN, OPERATOR, HUB_MANAGER, RIDER, STORE_USER, BRAND_USER]
         authSessionId:
           type: string
           format: uuid
@@ -1394,6 +1656,42 @@ components:
       properties:
         refresh:
           type: string
+    SwitchUserRequest:
+      type: object
+      required: [targetUserId, reason]
+      properties:
+        targetUserId:
+          type: integer
+        reason:
+          type: string
+          minLength: 5
+          maxLength: 500
+    ImpersonationContext:
+      type: object
+      properties:
+        actorUserId:
+          type: integer
+        targetUserId:
+          type: integer
+        reason:
+          type: string
+        startedAt:
+          type: string
+          format: date-time
+    SwitchUserResponse:
+      type: object
+      properties:
+        access:
+          type: string
+        refresh:
+          type: string
+        authSessionId:
+          type: string
+          format: uuid
+        user:
+          $ref: '#/components/schemas/AuthUserSummary'
+        impersonation:
+          $ref: '#/components/schemas/ImpersonationContext'
     SocialAuthExchangeRequest:
       type: object
       required: [providerToken, tokenType]
@@ -1432,6 +1730,7 @@ components:
           type: string
         role:
           type: string
+          enum: [SUPER_ADMIN, ADMIN, OPERATOR, HUB_MANAGER, RIDER, STORE_USER, BRAND_USER]
     SocialAuthResponse:
       type: object
       properties:

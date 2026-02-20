@@ -23,7 +23,6 @@ Define the target Node.js architecture to implement Trust Delivery business logi
 - Concurrency safety for rider assignment
 - Horizontal scalability for API + workers
 - Full auditability for API, worker, and system actions
-- Consistent camelCase API/event contracts
 
 ## 4. Target Stack
 
@@ -181,3 +180,11 @@ flowchart LR
 2. Master data + Pricing
 3. Orders + Requests + Trips
 4. Realtime + Reports + Loyalty + Feedback + Monitoring + Hardening
+
+## 13. Cross-Cutting Implementation Patterns
+
+1. Use one request validation middleware to parse and normalize `body`, `query`, and `params` before controllers.
+2. Enforce fail-fast startup with typed environment validation.
+3. Keep Redis integrations fail-fast and observable; degraded cache paths must not break core API flows.
+4. Use deterministic transactional updates for multi-entity mutations and dependent recalculation paths.
+5. Standardize API test helpers for auth, error assertions, and rate-limit validation.

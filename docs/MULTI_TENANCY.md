@@ -4,32 +4,35 @@
 
 Define the multi-tenant contract for the Node platform so data isolation, auth, routing, cache, queue, and reporting remain correct across tenants.
 
-All contracts use `camelCase`.
-
 ## 2. Recommended Model
 
 Recommended for current phase:
+
 1. shared database
 2. shared schema
 3. `tenantId` on tenant-owned records
 
 Why:
+
 1. lowest operational complexity
 2. fast rollout from current single-tenant shape
 3. easy to enforce in API/service boundaries with deterministic query rules
 
 Future upgrade path:
+
 1. schema-per-tenant for stronger isolation
 2. database-per-tenant for strict legal/compliance isolation
 
 ## 3. Tenant Identity Resolution
 
 Resolve tenant using deterministic priority:
+
 1. JWT/session claim (`tenantId`) for authenticated requests
 2. explicit header (`X-Tenant-Id`) for trusted service-to-service/internal requests
 3. subdomain mapping (`{tenantSlug}.api.example.com`) when enabled
 
 Rules:
+
 1. if `tenantId` is missing for tenant-scoped endpoints, reject request
 2. if header tenant conflicts with token tenant, reject request
 3. write `tenantId` into request context and correlation/audit metadata
@@ -39,29 +42,29 @@ Rules:
 ## 4.1 Core Tenant Tables
 
 1. `tenant`
-- `id`
-- `slug` (unique)
-- `name`
-- `status` (`active|suspended|deleted`)
-- `createdAt`, `updatedAt`
+   - `id`
+   - `slug` (unique)
+   - `name`
+   - `status` (`active|suspended|deleted`)
+   - `createdAt`, `updatedAt`
 
 2. `tenantMembership`
-- `tenantId`
-- `userId`
-- `role`
-- `status`
-- unique `(tenantId, userId)`
+   - `tenantId`
+   - `userId`
+   - `role`
+   - `status`
+   - unique `(tenantId, userId)`
 
 ## 4.2 Entity Classification
 
 1. tenant-scoped entities:
-- orders, requests, trips, riders, stores, invoices, loyalty, feedback, report jobs, audit logs
+   - orders, requests, trips, riders, stores, invoices, loyalty, feedback, report jobs, audit logs
 
 2. global entities (no `tenantId`):
-- static shared reference data only (example: country list) when intentionally global
+   - static shared reference data only (example: country list) when intentionally global
 
 3. cross-tenant admin entities:
-- allowed only for super-admin workflows with explicit authorization policy
+   - allowed only for super-admin workflows with explicit authorization policy
 
 ## 4.3 Schema Rules
 
@@ -70,6 +73,7 @@ Rules:
 3. include `tenantId` in major indexes used by filters
 
 Examples:
+
 1. unique `(tenantId, username)`
 2. unique `(tenantId, code)`
 3. unique `(tenantId, storeId, month, year)`
@@ -78,15 +82,18 @@ Examples:
 ## 5. Query and Service Rules
 
 Mandatory rule:
+
 1. every tenant-scoped read/write must include `tenantId`
 
 Guardrail checklist:
+
 1. repository helpers require `tenantId` as explicit argument
 2. no fallback to "all tenants" in business queries
 3. pagination/count queries must use same tenant filter
 4. join paths must include same-tenant constraint on both sides
 
 Optional hard isolation:
+
 1. PostgreSQL RLS policies by `tenantId` for defense-in-depth
 
 ## 6. API and Auth Contract
@@ -97,16 +104,16 @@ Optional hard isolation:
 4. super-admin endpoints that span tenants must be explicitly documented and audited
 
 Related docs:
-1. `docs/OAUTH_SOCIAL_LOGIN.md`
-2. `docs/MFA.md`
-3. `docs/DEVICE_TRACKING.md`
+
+1. `docs/AUTH_AND_IDENTITY.md`
 
 ## 7. Cross-Cutting Concerns
 
 ## 7.1 Caching (Current API-Only Cache Phase)
 
 1. cache keys must include tenant scope:
-- `trust:cache:v1:tenant:{tenantId}:{namespace}:{scopeHash}`
+   - `trust:cache:v1:tenant:{tenantId}:{namespace}:{scopeHash}`
+
 2. invalidation must target tenant-specific keys only
 3. never share cached tenant data across key spaces
 
@@ -119,15 +126,17 @@ Related docs:
 ## 7.3 Socket Channels
 
 1. namespace/socket rooms by tenant:
-- `tenant:{tenantId}:ordersUpdates`
-- `tenant:{tenantId}:trip:{tripId}`
+   - `tenant:{tenantId}:ordersUpdates`
+   - `tenant:{tenantId}:trip:{tripId}`
+
 2. reject subscriptions when session tenant and room tenant mismatch
 
 ## 7.4 Upload and Export Paths
 
 1. store files under tenant-prefixed paths:
-- `uploads/tenant/{tenantId}/...`
-- `exports/tenant/{tenantId}/...`
+   - `uploads/tenant/{tenantId}/...`
+   - `exports/tenant/{tenantId}/...`
+
 2. download authorization must verify `tenantId`
 
 ## 7.5 Audit and Monitoring
@@ -144,13 +153,14 @@ Related docs:
 4. reporting aggregates must never combine tenants by default
 
 Related docs:
+
 1. `docs/REPORTING_SYSTEM.md`
-2. `docs/EXPORT_FORMATS.md`
-3. `docs/AUDIT_LOGGING.md`
+2. `docs/AUDIT_LOGGING.md`
 
 ## 9. Environment and Configuration
 
 Suggested variables:
+
 1. `MULTI_TENANCY_ENABLED=true`
 2. `TENANT_RESOLUTION_MODE=jwt` (`jwt|header|subdomain`)
 3. `TENANT_HEADER_NAME=X-Tenant-Id`
@@ -162,6 +172,7 @@ Suggested variables:
 ## 10. Migration from Single Tenant
 
 Recommended order:
+
 1. create `tenant` and `tenantMembership`
 2. create default tenant row
 3. add nullable `tenantId` columns to tenant-scoped tables
@@ -173,6 +184,7 @@ Recommended order:
 9. run leak tests before production enablement
 
 Rollback posture:
+
 1. keep pre-migration backups
 2. keep feature flag for multi-tenancy gate
 3. disable tenant-required enforcement if emergency rollback is needed

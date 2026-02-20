@@ -11,55 +11,66 @@
 ## 2.1 Unit tests
 
 Scope:
+
 - pure functions
 - serializers/mappers
 - scoring/selection utilities
 - state transition guards
 
 Tools:
+
 - Vitest
 
 ## 2.2 Integration tests
 
 Scope:
+
 - service + database + redis interaction
 - worker flows
 - transaction and lock behavior
 
 Tools:
+
 - Vitest + Testcontainers (Postgres, Redis)
 
 ## 2.3 API contract tests
 
 Scope:
+
 - endpoints from `docs/API_CONTRACT_SNAPSHOT.md`
 - request/response shape and status codes
 - query filters and pagination shape
 
 Tools:
+
 - Supertest
 
 ## 2.4 Realtime tests
 
 Scope:
+
 - socket auth handshake
 - channel subscription
 - expected event payloads for requests/trips/orders updates
 
 Tools:
+
 - socket.io-client test harness
 
 ## 2.5 Load and concurrency tests
 
 Scope:
+
 - simultaneous request accept attempts
 - dispatch throughput
 - queue consistency under parallel updates
 
 Tools:
+
 - k6 or Artillery
 
 Execution contract:
+
 - `docs/PERFORMANCE_TESTING.md`
 
 ## 2.6 Performance gate evaluation
@@ -67,6 +78,12 @@ Execution contract:
 1. Use deterministic thresholds aligned with `docs/SLOS_AND_CAPACITY.md`.
 2. Evaluate scenario outputs using the deterministic gates in `docs/PERFORMANCE_TESTING.md`.
 3. Persist run metadata (environment, commit SHA, seed profile) with artifacts.
+
+## 2.7 API test harness conventions
+
+1. Build reusable HTTP helpers for authenticated requests across methods (`get/post/patch/delete`).
+2. Centralize assertions for success/error envelopes and rate-limit headers.
+3. Keep test helpers thin and contract-focused; no business logic duplication inside test utils.
 
 ## 3. Mandatory Test Scenarios
 
@@ -93,6 +110,22 @@ Execution contract:
 21. Backup restore drill restores DB + Redis + files in staging and passes smoke checks.
 22. SSL checks validate HTTP->HTTPS redirect, valid certificate chain, and successful `wss://` socket connectivity.
 23. Env loader resolves `dotenv-flow` stage precedence correctly (`.env` < `.env.{stage}` < `.env.{stage}.local`).
+24. Auth lockout path: failed login attempts reach configured threshold, account blocks deterministically, and subsequent login attempts return blocked-account error.
+25. Successful login after valid unblock/reactivation resets failed-attempt counter.
+26. Permission key enforcement: role/group template permissions and direct user overrides resolve deterministically (deny by default).
+27. Worker execution logging: job success/failure writes `jobLog` with `jobId`, `jobName`, `status`, and correlation context.
+28. Password recovery lifecycle: forgot token issuance, verify token valid/expired/consumed paths, and reset consumes token atomically.
+29. Email verification lifecycle: send cooldown, verify token consume, and idempotent already-verified behavior.
+30. Authorization pipeline order: unauthenticated/forbidden/scope-denied/business-guard-denied branches fail at correct step with deterministic codes.
+31. Complex query parser: repeated/comma list normalization, sort allowlist rejection, unknown-key strict mode, and max-filter complexity guard.
+32. Health contract: `/health` liveness is non-blocking, `/ready` returns dependency matrix and `503` on dependency outage.
+33. Route-class rate limiting: auth, high-risk mutation, general mutation, and read classes enforce configured thresholds with deterministic `429`.
+34. Redis fail-fast behavior: command path fails quickly when Redis is unavailable (no long request hangs).
+35. Cache fail-open behavior: cache get/set/invalidate failures do not cause 5xx on eligible read endpoints.
+36. Numeric guardrails: API rejects `NaN`, `Infinity`, and out-of-bound numeric values with deterministic validation errors.
+37. Derived cascade recalculation: parent mutation updates all dependent rows atomically and rolls back completely on one descendant failure.
+38. Closed-state freeze: mutating endpoints reject changes after entity closure (`endedAt`/terminal state) with deterministic error code.
+39. CSV enum-list query parser: mixed repeated + CSV forms normalize identically and reject invalid enum members.
 
 ## 4. Coverage Targets
 

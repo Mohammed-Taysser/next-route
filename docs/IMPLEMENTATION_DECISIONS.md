@@ -30,7 +30,7 @@ Use this file to lock contract/business decisions before coding.
 
 - Status: Decided
 - Question: Exact allowed transitions and actor restrictions by role.
-- Decision: Enforce `pending -> picked -> onTheWay -> delivered|returned`; allow role-restricted transitions only (`rider`, `storeUser`, `operator`, `admin`) per `docs/STATE_MACHINES.md`.
+- Decision: Enforce `pending -> picked -> onTheWay -> delivered|returned`; allow role-restricted transitions only (`rider`, `storeUser`, `operator`, `admin`, `superAdmin`) per `docs/STATE_MACHINES.md`.
 - Reasoning: Locks deterministic state machine behavior and prevents ambiguous or unsafe transitions.
 - Date: 2026-02-19
 
@@ -70,7 +70,7 @@ Use this file to lock contract/business decisions before coding.
 
 - Status: Decided
 - Question: Is MFA optional per user, required for privileged roles, or mandatory for all users?
-- Decision: MFA required for privileged roles (`admin`, `operator`, `hubManager`) and optional for other roles in v1.
+- Decision: MFA required for privileged roles (`superAdmin`, `admin`, `operator`, `hubManager`) and optional for other roles in v1.
 - Reasoning: Reduces risk on high-impact accounts without forcing immediate UX friction on all users.
 - Date: 2026-02-19
 
@@ -121,3 +121,60 @@ Use this file to lock contract/business decisions before coding.
 - Decision: Use canonical report formulas defined by v1 contract, max query window `366 days`, async job lifecycle `queued -> processing -> ready|failed -> expired`, and retention `72 hours` for report jobs/files.
 - Reasoning: Matches current reporting config defaults and keeps export lifecycle deterministic.
 - Date: 2026-02-19
+
+## Decision 016 - Super Admin Impersonation (`switch-user`)
+
+- Status: Decided
+- Question: Should privileged impersonation be supported, and which role can execute it?
+- Decision: Add `POST /api/v1/auth/switch-user/` as `SUPER_ADMIN`-only endpoint. It issues impersonation-scoped tokens, requires an explicit reason, and writes mandatory audit metadata (`actorUserId`, `impersonatedUserId`, `reason`).
+- Reasoning: Enables controlled platform-wide support operations while preserving traceability and post-incident accountability.
+- Date: 2026-02-20
+
+## Decision 017 - API Platform Baseline Patterns
+
+- Status: Decided
+- Question: Which reusable API platform patterns are mandatory in v1 implementation?
+- Decision: Adopt the following baseline patterns:
+  1. fail-fast typed env/config validation before server start
+  2. dedicated auth route rate limiter stricter than global API limiter
+  3. centralized Zod middleware validating `body` + `query` + `params` with stable field-level error details
+  4. deterministic local upload pipeline (MIME/size validation, resize profiles, date/entity path strategy)
+  5. shared pagination serializer contract for list endpoints
+  6. nested resource route conventions for parent-owned resources
+  7. geospatial nearby/distance read patterns for location-aware features
+  8. composite unique constraints for duplicate prevention on business-critical pairs
+  9. deterministic derived aggregate maintenance with reconciliation safety
+- Reasoning: Standardizes platform behavior across modules, lowers implementation drift, and improves correctness/performance under concurrency.
+- Date: 2026-02-20
+
+## Decision 018 - Auth Recovery and Email Verification Lifecycle
+
+- Status: Decided
+- Question: How should password reset and email verification token flows behave across issue/verify/consume/retry scenarios?
+- Decision: Add explicit lifecycle contracts for reset and verification tokens with deterministic TTL, terminal state immutability, resend cooldown policy, and idempotent verify responses for already-verified users.
+- Reasoning: Prevents account-recovery edge-case drift and keeps auth security behavior testable and deterministic.
+- Date: 2026-02-20
+
+## Decision 019 - Authorization Pipeline Order
+
+- Status: Decided
+- Question: In what fixed order should auth checks run for protected routes?
+- Decision: Enforce strict order: authn -> account security -> role allowlist -> permission key -> object scope -> business guard -> mutation/read -> audit write.
+- Reasoning: Eliminates policy ambiguity and prevents business logic from executing before access checks complete.
+- Date: 2026-02-20
+
+## Decision 020 - Query Parser Strictness
+
+- Status: Decided
+- Question: Should query parsing allow unknown keys/flexible formats or enforce strict normalized contract?
+- Decision: Use shared strict parser with list normalization, sort allowlist, bounded complexity, and deterministic error codes for unsupported keys/sorts.
+- Reasoning: Improves API safety, reduces injection/DoS risk surface, and keeps pagination/filter behavior stable.
+- Date: 2026-02-20
+
+## Decision 021 - Health Endpoint Contract
+
+- Status: Decided
+- Question: Should health checks be single endpoint or split liveness/readiness with dependency awareness?
+- Decision: Keep split endpoints: `/health` for process liveness and `/ready` for dependency readiness (`database`, `redis`, `queue`) with `503` on not-ready.
+- Reasoning: Supports safer orchestration behavior and clearer incident triage.
+- Date: 2026-02-20

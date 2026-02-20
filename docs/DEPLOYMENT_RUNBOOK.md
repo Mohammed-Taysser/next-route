@@ -5,6 +5,7 @@
 Standard deployment and rollback procedure for the Node backend.
 
 Related baseline:
+
 - `docs/DEVOPS.md`
 - `docs/BACKUP_AND_RECOVERY.md`
 - `docs/SSL_CONFIGURATION.md`
@@ -66,6 +67,7 @@ Related baseline:
 ## 6. Observability During Rollout
 
 Watch:
+
 1. 5xx rate
 2. p95 latency
 3. queue backlog
@@ -76,6 +78,7 @@ Watch:
 8. queue delay and websocket fan-out p95 against release baseline
 
 Abort thresholds:
+
 1. sustained 5xx > 2%
 2. request accept conflict anomalies above baseline
 3. queue backlog growth with no drain trend

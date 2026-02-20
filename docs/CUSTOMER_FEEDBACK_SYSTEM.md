@@ -3,16 +3,16 @@
 ## 1. Purpose
 
 Define customer feedback behavior for the Node API:
+
 1. collect post-delivery ratings and comments
 2. expose user and admin feedback views
 3. support moderation/resolution for low-rating cases
 4. keep full audit traceability for feedback lifecycle actions
 
-All contracts use `camelCase`.
-
 ## 2. Scope
 
 In scope:
+
 1. one feedback submission per order per user
 2. editable feedback within configured edit window
 3. admin/operator feedback list and resolution flow
@@ -20,6 +20,7 @@ In scope:
 5. localized feedback category labels in API responses
 
 Out of scope:
+
 1. external survey vendors
 2. NPS email campaign orchestration
 3. public storefront review pages
@@ -27,12 +28,14 @@ Out of scope:
 ## 3. Endpoints
 
 Authenticated self-service:
+
 1. `POST /api/v1/orders/{orderId}/feedback/`
 2. `GET /api/v1/orders/{orderId}/feedback/`
 3. `GET /api/v1/feedback/mine/`
 4. `PATCH /api/v1/feedback/{feedbackId}/`
 
 Admin/operator:
+
 1. `GET /api/v1/feedback/`
 2. `POST /api/v1/feedback/{feedbackId}/resolve/`
 
@@ -49,39 +52,39 @@ Admin/operator:
 ## 5. Data Model
 
 1. `customerFeedback`
-- `id`
-- `orderId`
-- `userId`
-- `rating`
-- `comment`
-- `category` (`deliveryDelay|riderBehavior|orderCondition|appExperience|other`)
-- `status` (`open|inReview|resolved|dismissed`)
-- `isEdited`
-- `editedAt`
-- `resolvedAt`
-- `createdAt`
+   - `id`
+   - `orderId`
+   - `userId`
+   - `rating`
+   - `comment`
+   - `category` (`deliveryDelay|riderBehavior|orderCondition|appExperience|other`)
+   - `status` (`open|inReview|resolved|dismissed`)
+   - `isEdited`
+   - `editedAt`
+   - `resolvedAt`
+   - `createdAt`
 
 2. `customerFeedbackResolution`
-- `id`
-- `feedbackId`
-- `resolverUserId`
-- `resolutionAction` (`resolved|dismissed`)
-- `resolutionNote`
-- `createdAt`
+   - `id`
+   - `feedbackId`
+   - `resolverUserId`
+   - `resolutionAction` (`resolved|dismissed`)
+   - `resolutionNote`
+   - `createdAt`
 
 ## 6. API Response Contract Notes
 
 1. feedback list responses include:
-- `count`
-- `pageSize`
-- `currentPage`
-- `results`
+   - `count`
+   - `pageSize`
+   - `currentPage`
+   - `results`
 
 2. each feedback item should include:
-- entity ids (`feedbackId`, `orderId`, `userId`)
-- content fields (`rating`, `comment`, `category`)
-- moderation fields (`status`, `resolvedAt`, `resolutionNote`)
-- audit timeline fields (`createdAt`, `updatedAt`, `editedAt`)
+   - entity ids (`feedbackId`, `orderId`, `userId`)
+   - content fields (`rating`, `comment`, `category`)
+   - moderation fields (`status`, `resolvedAt`, `resolutionNote`)
+   - audit timeline fields (`createdAt`, `updatedAt`, `editedAt`)
 
 ## 7. Error Codes
 
@@ -102,6 +105,7 @@ Admin/operator:
 4. `feedback.escalated`
 
 Include:
+
 - `actorUserId` (or service actor)
 - `feedbackId`
 - `orderId`
@@ -112,13 +116,16 @@ Include:
 ## 9. Queue and Realtime Integration
 
 Worker jobs:
+
 1. `feedback-escalate`
 
 Socket/internal events:
+
 1. `feedback.created`
 2. `feedback.resolved`
 
 Recommended channels:
+
 1. `operator:hub:{hubId}` for operational visibility
 2. `user:{userId}` for feedback resolution updates
 

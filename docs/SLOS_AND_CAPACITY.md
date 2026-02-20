@@ -1,5 +1,11 @@
 # SLOs and Capacity Plan
 
+Related docs:
+
+1. `docs/STATE_MACHINES.md`
+2. `docs/PERFORMANCE_MONITORING.md`
+3. `docs/PERFORMANCE_TESTING.md`
+
 ## 1. Service Objectives
 
 ## 1.1 API Availability
@@ -7,6 +13,7 @@
 - SLO: 99.9% monthly availability for core APIs.
 
 Core APIs:
+
 - auth
 - requests create/accept
 - orders status updates
@@ -75,14 +82,14 @@ Core APIs:
 ## 3. Scaling Model
 
 1. API service:
-- stateless horizontal scaling
+   - stateless horizontal scaling
 
 2. Worker service:
-- scale by queue depth and processing delay
+   - scale by queue depth and processing delay
 
 3. Realtime service:
-- scale socket gateway independently
-- use Redis adapter for multi-instance Socket.IO
+   - scale socket gateway independently
+   - use Redis adapter for multi-instance Socket.IO
 
 ## 4. Alert Thresholds
 
@@ -114,6 +121,7 @@ Core APIs:
 10. Report export load test for parallel `csv`/`xlsx` jobs with bounded memory usage.
 
 Execution and pass/fail policy reference:
+
 - `docs/PERFORMANCE_TESTING.md`
 
 ## 6. Performance Test Governance

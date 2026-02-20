@@ -3,18 +3,19 @@
 ## 1. Purpose
 
 Define loyalty behavior for the Node API:
+
 1. points accrual from eligible business actions
 2. points redemption against configured rewards
 3. full ledger/audit traceability
 
-All contracts use `camelCase`.
-
 Reference specification:
+
 - `docs/SCRIPTS_ARCHIVE.md#2-mapping`
 
 ## 2. Scope
 
 In scope:
+
 1. per-user loyalty account
 2. immutable loyalty ledger entries
 3. rewards catalog and redemption flow
@@ -22,18 +23,21 @@ In scope:
 5. points expiry job
 
 Out of scope:
+
 1. external wallet/payments integration
 2. coupon engines outside loyalty reward redemption
 
 ## 3. Endpoints
 
 Authenticated self-service:
+
 1. `GET /api/v1/loyalty/account/`
 2. `GET /api/v1/loyalty/ledger/`
 3. `GET /api/v1/loyalty/rewards/`
 4. `POST /api/v1/loyalty/rewards/{rewardId}/redeem/`
 
 Admin/operator:
+
 1. `POST /api/v1/loyalty/adjust/`
 
 ## 4. Core Rules
@@ -48,31 +52,31 @@ Admin/operator:
 ## 5. Data Model
 
 1. `loyaltyAccount`
-- `userId` unique
-- `pointsBalance`
-- `lifetimeEarned`
-- `lifetimeRedeemed`
-- `tier`
+   - `userId` unique
+   - `pointsBalance`
+   - `lifetimeEarned`
+   - `lifetimeRedeemed`
+   - `tier`
 
 2. `loyaltyLedger`
-- `loyaltyAccountId`
-- `entryType` (`earn|redeem|adjust|expire`)
-- `pointsDelta`, `pointsBefore`, `pointsAfter`
-- `sourceType`, `sourceId`
-- `metadata`
+   - `loyaltyAccountId`
+   - `entryType` (`earn|redeem|adjust|expire`)
+   - `pointsDelta`, `pointsBefore`, `pointsAfter`
+   - `sourceType`, `sourceId`
+   - `metadata`
 
 3. `loyaltyReward`
-- `code` unique
-- `name`
-- `pointsCost`
-- `isActive`
-- `startsAt`, `endsAt`
+   - `code` unique
+   - `name`
+   - `pointsCost`
+   - `isActive`
+   - `startsAt`, `endsAt`
 
 4. `loyaltyRedemption`
-- `loyaltyAccountId`
-- `rewardId`
-- `pointsSpent`
-- `status`
+   - `loyaltyAccountId`
+   - `rewardId`
+   - `pointsSpent`
+   - `status`
 
 ## 6. Error Codes
 
@@ -94,6 +98,7 @@ Admin/operator:
 4. `loyalty.pointsExpired`
 
 Include:
+
 - `actorUserId` or `actorService`
 - `loyaltyAccountId`
 - `entryType`
@@ -103,9 +108,11 @@ Include:
 ## 8. Queue/Event Integration
 
 Worker jobs:
+
 1. `loyalty-points-expire`
 
 Optional internal events:
+
 1. `loyalty.balance.updated`
 2. `loyalty.redemption.created`
 

@@ -3,11 +3,13 @@
 ## 1. Purpose
 
 Define a single audit logging model to track all critical actions from:
+
 - API requests
 - background workers
 - internal/system tasks
 
 Goal:
+
 - answer `who did what, when, where, and with what result`
 - support incident response and compliance reviews
 - keep behavior consistent across API and worker paths
@@ -15,26 +17,29 @@ Goal:
 ## 2. Scope
 
 Must be audited:
+
 1. Authentication and authorization actions (login, reset password, permission updates, session revoke actions).
-2. Mutating business actions (order/request/trip/rider/invoice state changes).
-3. Worker decisions and side effects (dispatch offers, expiry, shift-end tasks, retries).
-4. Loyalty point changes (earn/redeem/adjust/expire) and redemption actions.
-5. Customer feedback actions (submit/edit/escalate/resolve).
-6. Reporting actions (query with privileged scope, export job create/download/failure).
-7. Cache invalidation actions for mutation paths that affect read models.
-8. Monitoring/alert configuration changes and manual alert acknowledgements.
-9. System actions (scheduled jobs, startup migrations, bulk scripts, admin scripts).
+2. Privileged impersonation actions (`auth/switch-user`) with explicit actor and target context.
+3. Mutating business actions (order/request/trip/rider/invoice state changes).
+4. Worker decisions and side effects (dispatch offers, expiry, shift-end tasks, retries).
+5. Loyalty point changes (earn/redeem/adjust/expire) and redemption actions.
+6. Customer feedback actions (submit/edit/escalate/resolve).
+7. Reporting actions (query with privileged scope, export job create/download/failure).
+8. Cache invalidation actions for mutation paths that affect read models.
+9. Monitoring/alert configuration changes and manual alert acknowledgements.
+10. System actions (scheduled jobs, startup migrations, bulk scripts, admin scripts).
 
 Out of scope:
+
 - high-volume debug logs
 - metrics-only telemetry without business context
 
 ## 3. Audit Event Model
 
 Each audit record is append-only and immutable.
-Contract fields are camelCase at API/service boundaries.
 
 Required fields:
+
 - `id` (UUID)
 - `occurredAt` (UTC timestamp)
 - `source` (`api | worker | system`)
@@ -44,6 +49,7 @@ Required fields:
 - `result` (`success | failure`)
 
 Actor/context fields:
+
 - `actorType` (`user | service | system`)
 - `actorUserId` (nullable FK to `user`)
 - `actorService` (e.g. `dispatch-worker`, `shift-worker`)
@@ -54,6 +60,7 @@ Actor/context fields:
 - `jobName`, `jobId`, `attempt` (worker only, nullable)
 
 Payload fields:
+
 - `beforeState` (JSONB, nullable)
 - `afterState` (JSONB, nullable)
 - `metadata` (JSONB, non-null default `{}`)
@@ -91,6 +98,7 @@ CREATE TABLE auditLog (
 ```
 
 Indexes:
+
 1. `auditLog (occurredAt DESC)`
 2. `auditLog (entityType, entityId, occurredAt DESC)`
 3. `auditLog (actorUserId, occurredAt DESC)` where `actorUserId IS NOT NULL`
@@ -119,6 +127,7 @@ Indexes:
 ## 6. Strictness Policy
 
 Critical actions are fail-closed if audit write fails:
+
 1. request accept
 2. order status change
 3. trip end/reassign
@@ -127,14 +136,17 @@ Critical actions are fail-closed if audit write fails:
 6. logged-device revoke operations
 7. loyalty redeem and admin adjust operations
 8. feedback resolve operations
+9. super-admin impersonation (`auth/switch-user`)
 
 Non-critical actions are best-effort:
+
 - write warning log with context
 - enqueue retry job (`audit-log-write`) if enabled
 
 ## 7. Redaction Policy
 
 Never store plaintext:
+
 - passwords
 - JWTs/refresh tokens
 - reset tokens
@@ -150,17 +162,38 @@ Use allowlist-based serialization for audit payloads, not raw object dumps.
 - Restrict read access to admin/compliance roles.
 - Exports must support `json|csv|xlsx` with role checks and row limits.
 
+### 8.1 Cold Archive Mirror (Optional but Recommended)
+
+To support long-range forensics and lower hot-storage pressure:
+
+1. mirror audit records asynchronously to a cold analytics/archive store
+2. keep primary DB write as source of truth
+3. use deterministic archive insert id based on `audit.id` to avoid duplicates
+4. partition archive by day and cluster by high-selectivity fields (for example `source`, `action`)
+
+Failure behavior:
+
+1. archive mirror failure must not drop primary audit DB writes
+2. mirror failures must increment archive error metrics and enqueue retries
+3. archive replay tooling should support backfill by `occurredAt` window
+
 ## 9. Operational Metrics and Alerts
 
 Track:
+
 1. `audit_write_total{source,result}`
 2. `audit_write_duration_ms`
 3. `audit_retry_queue_depth`
+4. `audit_archive_write_total{result}`
+5. `audit_archive_write_duration_ms`
+6. `audit_archive_backlog_depth`
 
 Alert when:
+
 1. `result=failure` exceeds 0.5% for 5 minutes.
 2. audit retry queue grows continuously for 10 minutes.
 3. no audit events from active worker for 5 minutes during load.
+4. archive write failures exceed 1% for 10 minutes.
 
 ## 10. Query Recipes
 
@@ -190,3 +223,43 @@ ORDER BY occurredAt ASC;
 4. Instrument all mutating endpoints and worker handlers.
 5. Add audit test suite (API + worker + system).
 6. Add retention/archival job and monitoring dashboards.
+
+## 12. Companion Operational Logs (Recommended)
+
+In addition to `auditLog`, keep separate operational tables for triage depth:
+
+### 12.1 `errorLog`
+
+Purpose:
+
+1. capture runtime/business failures with actor + resource context
+2. support incident drill-down without mixing with success audit events
+
+Suggested fields:
+
+1. `id`, `occurredAt`
+2. `actorType`, `actorUserId`
+3. `entityType`, `entityId`
+4. `errorCode`, `metadata`
+5. `requestId`, `correlationId`, `traceId` (when available)
+
+### 12.2 `jobLog`
+
+Purpose:
+
+1. persist background-job execution outcomes
+2. make worker retries/failures queryable independent of queue backend
+
+Suggested fields:
+
+1. `id`, `jobId`, `jobName`, `status` (`completed|failed`)
+2. `inputData`, `resultData`, `errorMessage`
+3. `attempt`, `occurredAt`
+
+### 12.3 Diff Strategy for Update Audits
+
+For update actions:
+
+1. store normalized `beforeState` and `afterState`
+2. optionally store compact `diff` object for high-noise entities
+3. redact secrets before diff generation

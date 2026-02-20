@@ -7,12 +7,14 @@ Define a standard SSL/TLS configuration for production traffic so API and socket
 ## 2. Scope
 
 In scope:
+
 1. TLS termination at Nginx.
 2. HTTP to HTTPS redirect.
 3. Certificate provisioning and rotation process.
 4. Validation and troubleshooting checks.
 
 Out of scope:
+
 1. Cloud load-balancer managed TLS details (provider-specific).
 2. Application-layer encryption beyond TLS transport.
 
@@ -33,9 +35,11 @@ Out of scope:
 ## 5. Nginx Configuration
 
 Use the SSL example:
+
 - `nginx/nginx.ssl.conf.example`
 
 Key requirements:
+
 1. `server` block on `80` redirects to `https://$host$request_uri`.
 2. `server` block on `443 ssl http2` proxies to `api:3000`.
 3. Socket.IO upgrade headers are enabled under HTTPS location.
@@ -57,13 +61,14 @@ sudo certbot certonly --nginx \
 
 1. Copy/adapt `nginx/nginx.ssl.conf.example` to active nginx config path.
 2. Update domain and cert paths:
-- `/etc/letsencrypt/live/api.example.com/fullchain.pem`
-- `/etc/letsencrypt/live/api.example.com/privkey.pem`
+   - `/etc/letsencrypt/live/api.example.com/fullchain.pem`
+   - `/etc/letsencrypt/live/api.example.com/privkey.pem`
+
 3. Validate and reload:
 
-```bash
-nginx -t && sudo systemctl reload nginx
-```
+   ```bash
+   nginx -t && sudo systemctl reload nginx
+   ```
 
 ## 6.3 Renewal
 
@@ -82,11 +87,13 @@ sudo certbot renew --post-hook "systemctl reload nginx"
 ## 7. Docker/Compose Notes
 
 For containerized Nginx:
+
 1. Mount certificate directory read-only into nginx container.
 2. Mount SSL-enabled nginx config.
 3. Expose `443` and keep `80` for redirect/acme validation.
 
 Example mount pattern:
+
 1. `/etc/letsencrypt:/etc/letsencrypt:ro`
 2. `./nginx/nginx.ssl.conf:/etc/nginx/nginx.conf:ro`
 
@@ -111,4 +118,3 @@ Example mount pattern:
 2. `docs/DEPLOYMENT_RUNBOOK.md`
 3. `docs/ENV_AND_CONFIG.md`
 4. `docs/TROUBLESHOOTING.md`
-

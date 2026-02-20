@@ -1,5 +1,10 @@
 # Sequence Diagrams
 
+State machine reference:
+
+1. `docs/STATE_MACHINES.md`
+2. Sequence diagrams show runtime flow order; final transition legality is governed by state machine guards.
+
 ## 1. Request Dispatch and Accept
 
 ```mermaid
@@ -72,20 +77,20 @@ sequenceDiagram
 
 ```mermaid
 sequenceDiagram
-  participant SU as Store User
+  participant StoreUser as Store User
   participant API as API
   participant DB as PostgreSQL
 
-  SU->>API: PATCH /orders/{id}/confirm-order-return
+  StoreUser->>API: PATCH /orders/{id}/confirm-order-return
   API->>DB: fetch latest returned order log
   alt no returned log
-    API-->>SU: 404 ORDER_NOT_RETURNED
+    API-->>StoreUser: 404 ORDER_NOT_RETURNED
   else already confirmed
-    API-->>SU: 400 ORDER_ALREADY_RETURN_CONFIRMED
+    API-->>StoreUser: 400 ORDER_ALREADY_RETURN_CONFIRMED
   else valid
     API->>DB: insert confirmation orderLog
     API->>DB: set isOrderReturnConfirmed=true
-    API-->>SU: 200
+    API-->>StoreUser: 200
   end
 ```
 

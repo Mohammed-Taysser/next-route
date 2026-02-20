@@ -20,9 +20,11 @@ Input validation contract:
 
 - Any `mobileNo` field must be normalized and validated as E.164 (`^\+[1-9][0-9]{7,14}$`).
 
-Field naming contract:
+Query parsing and normalization contract:
 
-- API request/response fields and event payloads use `camelCase`.
+- Shared parser must normalize `page`, `pageSize`, `simple`, date range filters, status lists, and sort clauses before service execution.
+- Repeated and comma-delimited list inputs must be normalized to one deterministic array representation.
+- Unknown query keys must be rejected (strict mode) for protected/admin endpoints.
 
 Caching contract:
 
@@ -36,6 +38,9 @@ Caching contract:
   - `POST /api/v1/token/refresh/`
   - `POST /api/v1/forgot-password/`
   - `POST /api/v1/reset-password/`
+  - `POST /api/v1/auth/verify-reset-token/`
+  - `POST /api/v1/auth/email-verification/send/`
+  - `POST /api/v1/auth/email-verification/verify/`
   - `GET /api/v1/auth/social/{provider}/start/` (`provider=google|facebook|github`)
   - `GET /api/v1/auth/social/{provider}/callback/` (`provider=google|facebook|github`)
   - `POST /api/v1/auth/social/{provider}/exchange/` (`provider=google|facebook|github`)
@@ -49,8 +54,10 @@ Caching contract:
   - `GET /api/v1/auth/devices/`
   - `DELETE /api/v1/auth/devices/{authSessionId}/`
   - `POST /api/v1/auth/devices/revoke-others/`
+  - `POST /api/v1/auth/switch-user/` (`SUPER_ADMIN` only)
   - Social login and password login may return `{ requiresMfa, mfaToken, mfaMethods }` instead of app JWT when MFA is required.
   - Successful auth responses should include `authSessionId` for current session/device tracking.
+  - `switch-user` issues impersonation-scoped tokens and must include actor/target context in audit logs.
 - Users:
   - `/api/v1/users/`
   - `/api/v1/operators/`
@@ -60,6 +67,14 @@ Caching contract:
   - `/api/v1/riders/`
   - `/api/v1/riders-shifts/`
   - `/api/v1/permissions/`
+
+Auth recovery and verification behavior:
+
+- `forgot-password` issues one-time reset token with TTL from config and no user-enumeration leaks.
+- `verify-reset-token` validates token state before reset submit screens.
+- `reset-password` invalidates active reset tokens and rotates auth sessions per policy.
+- `email-verification/send` is idempotent by cooldown policy.
+- `email-verification/verify` transitions account to verified and must be idempotent.
 
 Rider-specific actions:
 
@@ -157,8 +172,8 @@ Rider-specific actions:
 - `GET /api/v1/orders/{orderId}/feedback/`
 - `GET /api/v1/feedback/mine/`
 - `PATCH /api/v1/feedback/{feedbackId}/`
-- `GET /api/v1/feedback/` (admin/operator)
-- `POST /api/v1/feedback/{feedbackId}/resolve/` (admin/operator)
+- `GET /api/v1/feedback/` (super_admin/admin/operator)
+- `POST /api/v1/feedback/{feedbackId}/resolve/` (super_admin/admin/operator)
 
 ## 7. Audit and Operational Visibility (Node)
 
@@ -169,7 +184,7 @@ Rider-specific actions:
 
 Notes:
 
-- Admin/operator access only (see RBAC).
+- Super-admin/admin/operator access only (see RBAC).
 - Export respects `format=json|csv|xlsx`.
 - Sensitive fields must be redacted.
 
@@ -180,12 +195,15 @@ Notes:
 - `GET /api/v1/monitoring/performance/endpoints/`
 - `GET /api/v1/monitoring/performance/queues/`
 - `GET /api/v1/monitoring/performance/cache/`
+- `GET /health` (liveness)
+- `GET /ready` (readiness)
 
 Notes:
 
 - `/metrics` must be protected by infrastructure/network policy.
 - optional scrape header: `X-Metrics-Token`.
 - summary endpoints are restricted to privileged roles.
+- `/health` returns process-level liveness only; `/ready` includes dependency readiness and returns `503` when not ready.
 
 ## 9. Realtime Contracts
 
@@ -208,3 +226,8 @@ Notes:
 12. Feedback policy (eligible order status, edit window, low-rating escalation threshold, moderation SLA).
 13. Performance monitoring policy (metric label cardinality, retention, and alert thresholds by environment).
 14. Reporting policy (aggregation formulas, max date window, async export retention and status lifecycle).
+15. `SUPER_ADMIN` impersonation policy (`switch-user`) including allowed targets, session tagging, and mandatory audit reason.
+16. Password recovery and email verification lifecycle (TTL, resend cooldown, idempotency, and revoke semantics).
+17. Authorization enforcement order (authn, role check, object scope, permission key, business guard, mutation).
+18. Strict query parsing policy (unknown keys, list normalization, sort allowlist, and max filter fan-out).
+19. Health endpoint contract (`/health` vs `/ready`) and dependency degradation semantics.

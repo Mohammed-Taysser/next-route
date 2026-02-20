@@ -7,12 +7,14 @@ Define a repeatable backup and recovery procedure for the Node platform to preve
 ## 2. Scope
 
 In scope:
+
 1. PostgreSQL data backup and restore.
 2. Redis persistence backup and restore.
 3. Local server file backup (`uploads`, report exports, temp artifacts when required).
 4. Backup integrity validation and restore drills.
 
 Out of scope:
+
 1. Cloud-provider managed backup implementation details.
 2. Application-level business reconciliation after restore.
 
@@ -26,23 +28,24 @@ Tune these targets after first production month based on load and incident histo
 ## 4. What Must Be Backed Up
 
 1. PostgreSQL:
-- all application schemas/tables (including audit and reporting job tables)
-- migration metadata table(s)
+   - all application schemas/tables (including audit and reporting job tables)
+   - migration metadata table(s)
 
 2. Redis:
-- queue/pending job state and cache persistence snapshots (`RDB`/`AOF` according to policy)
+   - queue/pending job state and cache persistence snapshots (`RDB`/`AOF` according to policy)
 
 3. Filesystem data (server-local):
-- `UPLOAD_ROOT` (receipts and media)
-- `EXPORT_TMP_DIR` or long-lived export output directory if used for downloadable files
+   - `UPLOAD_ROOT` (receipts and media)
+   - `EXPORT_TMP_DIR` or long-lived export output directory if used for downloadable files
 
 4. Runtime configuration metadata:
-- non-secret deploy config manifest (image tag, compose files, enabled feature flags)
-- secret references (not secret values) from secret manager/inventory
+   - non-secret deploy config manifest (image tag, compose files, enabled feature flags)
+   - secret references (not secret values) from secret manager/inventory
 
 ## 5. Backup Schedule
 
 Baseline schedule:
+
 1. PostgreSQL full backup: daily.
 2. PostgreSQL incremental/WAL archive: every 5-15 minutes.
 3. Redis snapshot backup: hourly.
@@ -123,6 +126,7 @@ pg_restore -U trust -d trust_delivery_restore /path/to/trust_delivery_*.dump
 ```
 
 Validation:
+
 1. row counts for critical tables (`orders`, `requests`, `trips`, `auditLog`).
 2. latest timestamp freshness for operational tables.
 
@@ -139,6 +143,7 @@ tar -xzf /path/to/files_*.tar.gz -C /
 ```
 
 Validation:
+
 1. sample upload/download path is readable.
 2. report artifact links resolve for non-expired jobs.
 
@@ -158,12 +163,14 @@ Validation:
 ## 11. Failure Handling
 
 If backup fails:
+
 1. alert on-call immediately.
 2. retry once automatically.
 3. open incident if two consecutive runs fail.
 4. block risky migrations/deployments until backup health is restored.
 
 If restore fails:
+
 1. stop rollout.
 2. switch to previous known-good backup set.
 3. escalate to DB/DevOps owner and incident commander.
