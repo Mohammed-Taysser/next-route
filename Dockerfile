@@ -1,7 +1,7 @@
 FROM node:20-alpine AS deps
 WORKDIR /app
 COPY package*.json ./
-RUN npm ci
+RUN npm install
 
 FROM node:20-alpine AS build
 WORKDIR /app
@@ -14,10 +14,9 @@ WORKDIR /app
 ENV NODE_ENV=production
 RUN addgroup -S appgroup && adduser -S appuser -G appgroup
 COPY package*.json ./
-RUN npm ci --omit=dev && npm cache clean --force
+RUN npm install --omit=dev && npm cache clean --force
 COPY --from=build /app/dist ./dist
 COPY ecosystem.config.cjs ./ecosystem.config.cjs
 USER appuser
 EXPOSE 3000
 CMD ["npx", "pm2-runtime", "start", "ecosystem.config.cjs", "--env", "production"]
-
