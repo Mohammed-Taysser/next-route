@@ -12,6 +12,7 @@ const getRidersListSchema = {
 
 const createRiderSchema = {
   body: userDTO.createUser.body.extend({
+    hubId: resourceIdSchema,
     nationalityId: z.string().trim().length(14),
     hrCode: z.string().trim().min(5).max(100),
     role: z.literal(UserRole.RIDER),
@@ -28,6 +29,7 @@ const getRiderByIdSchema = {
 const updateRiderSchema = {
   params: getRiderByIdSchema.params,
   body: userDTO.updateUser.body.extend({
+    hubId: resourceIdSchema.optional(),
     nationalityId: z.string().trim().length(14).optional(),
     hrCode: z.string().trim().min(5).max(100).optional(),
     hiringDate: z.coerce.date().optional(),

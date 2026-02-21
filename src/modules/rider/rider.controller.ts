@@ -7,6 +7,7 @@ import responseService from '@/shared/services/response.service';
 import { TypedAuthenticatedRequest } from '@/types/express';
 import type { RiderDTO } from './rider.dto';
 import riderService from './rider.service';
+import hubService from '../hub/hub.service';
 
 async function getRiders(req: Request, response: Response) {
   const request = req as TypedAuthenticatedRequest<RiderDTO['getRidersList']>;
@@ -60,6 +61,12 @@ async function createRider(req: Request, response: Response) {
 
   const body = request.parsedBody;
 
+  const hub = await hubService.getHubById(body.hubId);
+
+  if (!hub) {
+    throw new ApiError(errorCodes.auth.hubNotFound, 'Hub not found', StatusCodes.NOT_FOUND);
+  }
+
   const rider = await riderService.createRider(body);
 
   responseService.success(response, {
@@ -78,6 +85,14 @@ async function updateRider(req: Request, response: Response) {
 
   if (!rider) {
     throw new ApiError(errorCodes.auth.riderNotFound, 'Rider not found', StatusCodes.NOT_FOUND);
+  }
+
+  if (body.hubId) {
+    const hub = await hubService.getHubById(body.hubId);
+
+    if (!hub) {
+      throw new ApiError(errorCodes.auth.hubNotFound, 'Hub not found', StatusCodes.NOT_FOUND);
+    }
   }
 
   const updatedRider = await riderService.updateRider(params.riderId, body);

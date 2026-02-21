@@ -30,12 +30,14 @@ enum OrderStatus {
 model User {
   id BigInt @id @default(autoincrement())
 
-  email    String @unique
+  email String @unique
 
   role     UserRole
   password String
   name     String
-  phone   String
+  phone    String
+
+  avatar String @default("/images/avatar.png")
 
   isActive Boolean @default(true)
 
@@ -46,12 +48,23 @@ model User {
   hubManager HubManager?
   storeUser  StoreUser?
   brandUser  BrandUser?
+  operator   Operator?
 
   @@index([id])
   @@index([email])
   @@index([role])
   @@index([isActive])
   @@index([createdAt])
+}
+
+model Operator {
+  id BigInt @id @default(autoincrement())
+
+  userId BigInt @unique
+  user   User   @relation(fields: [userId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 }
 
 model Rider {
@@ -62,8 +75,16 @@ model Rider {
   hrCode     String
   hiringDate DateTime
 
+  isAvailable Boolean @default(false)
+
+  tripId BigInt?
+  trip   Trip?    @relation(fields: [tripId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
   userId BigInt @unique
   user   User   @relation(fields: [userId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  hubId BigInt
+  hub   Hub    @relation(fields: [hubId], references: [id], onDelete: NoAction, onUpdate: NoAction)
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -138,6 +159,7 @@ model Hub {
 
   stores           Store[]
   pricingTemplates PricingTemplate[]
+  riders           Rider[]
 
   @@index([id])
   @@index([name])
@@ -219,7 +241,7 @@ model Brand {
 model Store {
   id        BigInt @id @default(autoincrement())
   name      String
-  phone    String
+  phone     String
   maxOrders Int    @default(1)
 
   isActive Boolean @default(true)
@@ -294,7 +316,7 @@ model Order {
 model Customer {
   id BigInt @id @default(autoincrement())
 
-  name   String
+  name  String
   phone String
 
   isActive Boolean @default(true)
@@ -353,6 +375,7 @@ model Trip {
   updatedAt DateTime @updatedAt
 
   tripLocations TripLocation[]
+  riders        Rider[]
 
   @@index([id])
   @@index([startedAt])

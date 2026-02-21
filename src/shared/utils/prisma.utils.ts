@@ -19,4 +19,9 @@ const toDateTimeFilter = (range?: DateRangeInput): Prisma.DateTimeFilter | undef
   return filter;
 };
 
-export { toDateTimeFilter };
+function connectIfExists<T>(id?: T) {
+  if (id === undefined || id === null) return undefined;
+  return { connect: { id } };
+}
+
+export { toDateTimeFilter, connectIfExists };

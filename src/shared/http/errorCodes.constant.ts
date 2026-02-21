@@ -20,6 +20,8 @@ export const errorCodes = {
     userNotFound: 'USER_NOT_FOUND',
     userBlocked: 'USER_BLOCKED',
     riderNotFound: 'RIDER_NOT_FOUND',
+    hubNotFound: 'HUB_NOT_FOUND',
+    operatorNotFound: 'OPERATOR_NOT_FOUND',
     authSessionNotFound: 'AUTH_SESSION_NOT_FOUND',
     authSessionAlreadyRevoked: 'AUTH_SESSION_ALREADY_REVOKED',
     authSessionRevokeForbidden: 'AUTH_SESSION_REVOKE_FORBIDDEN',

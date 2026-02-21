@@ -2,6 +2,7 @@ import prisma from '@/apps/prisma';
 import { RiderCreateBody, RiderQueryFilter, RiderUpdateBody } from './rider.dto';
 import { buildRiderFilters } from './rider.utils';
 import tokenService from '@/shared/services/token.service';
+import { connectIfExists } from '@/shared/utils/prisma.utils';
 
 interface GetRiderListOptions {
   page: number;
@@ -67,6 +68,11 @@ class RiderService {
         hrCode: data.hrCode,
         nationalityId: data.nationalityId,
         hiringDate: data.hiringDate,
+
+        hub: {
+          connect: { id: data.hubId },
+        },
+
         user: {
           create: {
             email: data.email,
@@ -87,6 +93,9 @@ class RiderService {
         hrCode: data.hrCode,
         hiringDate: data.hiringDate,
         nationalityId: data.nationalityId,
+
+        hub: connectIfExists(data.hubId),
+
         user: {
           update: {
             email: data.email,
