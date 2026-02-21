@@ -69,6 +69,10 @@ class BrandUserService {
           connect: { id: data.brandId },
         },
 
+        stores: {
+          connect: data.storeIds.map((id) => ({ id })),
+        },
+
         user: {
           create: {
             email: data.email,
@@ -87,6 +91,10 @@ class BrandUserService {
       where: { id },
       data: {
         brand: connectIfExists(data.brandId),
+
+        stores: {
+          set: data.storeIds?.map((id) => ({ id })),
+        },
 
         user: {
           update: {
