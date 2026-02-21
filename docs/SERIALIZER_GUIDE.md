@@ -42,10 +42,10 @@ Use Zod to validate and normalize request payloads.
 
 ```ts
 // src/modules/orders/serializers/order.request.ts
-import { z } from "zod";
+import { z } from 'zod';
 
 export const changeOrderStatusSchema = z.object({
-  status: z.enum(["pending", "picked", "onTheWay", "delivered", "returned"]),
+  status: z.enum(['pending', 'picked', 'onTheWay', 'delivered', 'returned']),
   reason: z.number().int().positive().optional(),
 });
 
@@ -69,9 +69,7 @@ Recommended validation error shape:
 {
   "error": "Validation failed",
   "code": "VALIDATION_ERROR",
-  "details": [
-    { "field": "body.status", "message": "Invalid enum value" }
-  ]
+  "details": [{ "field": "body.status", "message": "Invalid enum value" }]
 }
 ```
 
@@ -87,16 +85,16 @@ Rules:
 4. Store normalized value only.
 
 ```ts
-import { z } from "zod";
+import { z } from 'zod';
 
 export const MOBILE_NO_E164_REGEX = /^\+[1-9]\d{7,14}$/;
 
 export const mobileNoSchema = z
   .string()
   .trim()
-  .transform((v) => v.replace(/[\s\-()]/g, ""))
+  .transform((v) => v.replace(/[\s\-()]/g, ''))
   .refine((v) => MOBILE_NO_E164_REGEX.test(v), {
-    message: "INVALID_MOBILE_NO",
+    message: 'INVALID_MOBILE_NO',
   });
 ```
 
@@ -117,11 +115,11 @@ For numeric payload/query values used in business math:
 Recommended finite-number helper:
 
 ```ts
-import { z } from "zod";
+import { z } from 'zod';
 
-export const finiteNumberSchema = z
-  .coerce.number()
-  .refine((value) => Number.isFinite(value), { message: "NUMERIC_VALUE_NOT_FINITE" });
+export const finiteNumberSchema = z.coerce
+  .number()
+  .refine((value) => Number.isFinite(value), { message: 'NUMERIC_VALUE_NOT_FINITE' });
 ```
 
 ## 5. Response serializer pattern (output mapping)
@@ -131,7 +129,7 @@ export const finiteNumberSchema = z
 export type OrderResponse = {
   id: number;
   orderNo: string;
-  status: "pending" | "picked" | "onTheWay" | "delivered" | "returned";
+  status: 'pending' | 'picked' | 'onTheWay' | 'delivered' | 'returned';
   customerName: string | null;
   customerMobileNo: string | null;
   customerAddress: string | null;
@@ -151,14 +149,14 @@ export type OrderResponse = {
 
 ```ts
 // src/modules/orders/serializers/order.mapper.ts
-import type { Order } from "@prisma/client";
-import type { OrderResponse } from "./order.response";
+import type { Order } from '@prisma/client';
+import type { OrderResponse } from './order.response';
 
 export function serializeOrder(order: Order): OrderResponse {
   return {
     id: order.id,
     orderNo: order.orderNo,
-    status: order.status as OrderResponse["status"],
+    status: order.status as OrderResponse['status'],
     customerName: order.customerName,
     customerMobileNo: order.customerMobileNo,
     customerAddress: order.customerAddress,
@@ -195,7 +193,7 @@ export function serializePaginated<T>(
   count: number,
   pageSize: number,
   currentPage: number,
-  results: T[],
+  results: T[]
 ): PaginatedResponse<T> {
   return { count, pageSize: pageSize, currentPage: currentPage, results };
 }
@@ -301,7 +299,7 @@ type ParsedListQuery = {
   pageSize: number;
   simple: boolean;
   filters: Record<string, string | number | boolean | Array<string | number>>;
-  sort: Array<{ field: string; direction: "asc" | "desc" }>;
+  sort: Array<{ field: string; direction: 'asc' | 'desc' }>;
 };
 ```
 

@@ -148,10 +148,7 @@ Payload:
 ```json
 {
   "namespace": "analytics",
-  "keys": [
-    "trust:cache:v1:analytics:hub:3",
-    "trust:cache:v1:analytics:store:14"
-  ],
+  "keys": ["trust:cache:v1:analytics:hub:3", "trust:cache:v1:analytics:store:14"],
   "reason": "order.statusChanged",
   "correlationId": "uuid"
 }

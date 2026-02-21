@@ -1,6 +1,6 @@
-import { StatusCodes } from "http-status-codes";
+import { StatusCodes } from 'http-status-codes';
 
-import type { ErrorCode } from "./errorCodes.constant";
+import type { ErrorCode } from './errorCodes.constant';
 
 export class ApiError extends Error {
   readonly statusCode: number;
@@ -14,7 +14,7 @@ export class ApiError extends Error {
     details?: unknown
   ) {
     super(message);
-    this.name = "ApiError";
+    this.name = 'ApiError';
     this.code = code;
     this.statusCode = statusCode;
     this.details = details;

@@ -1,9 +1,9 @@
-import type { NextFunction, Request, Response } from "express";
-import { StatusCodes } from "http-status-codes";
+import type { NextFunction, Request, Response } from 'express';
+import { StatusCodes } from 'http-status-codes';
 
-import { env } from "../../apps/config/env";
-import { ApiError } from "../http/apiError.error";
-import { errorCodes } from "../http/errorCodes.constant";
+import { env } from '../../apps/env';
+import { ApiError } from '../http/apiError.error';
+import { errorCodes } from '../http/errorCodes.constant';
 
 function normalizeHeaderVersion(headerValue: string | undefined): string | undefined {
   if (!headerValue) {
@@ -15,45 +15,45 @@ function normalizeHeaderVersion(headerValue: string | undefined): string | undef
 }
 
 function extractPathVersion(pathname: string): string | undefined {
-  if (!pathname.startsWith(`${env.apiPrefix}/`)) {
+  if (!pathname.startsWith(`${env.api.prefix}/`)) {
     return undefined;
   }
 
-  const remainder = pathname.slice(env.apiPrefix.length + 1);
-  const [version] = remainder.split("/");
+  const remainder = pathname.slice(env.api.prefix.length + 1);
+  const [version] = remainder.split('/');
   return version || undefined;
 }
 
 export function apiVersionMiddleware(req: Request, res: Response, next: NextFunction): void {
-  const inApiScope = req.path === env.apiPrefix || req.path.startsWith(`${env.apiPrefix}/`);
+  const inApiScope = req.path === env.api.prefix || req.path.startsWith(`${env.api.prefix}/`);
 
   if (!inApiScope) {
     next();
     return;
   }
 
-  const headerVersion = normalizeHeaderVersion(req.header(env.apiVersionHeaderName));
+  const headerVersion = normalizeHeaderVersion(req.header(env.api.versionHeaderName));
   const pathVersion = extractPathVersion(req.path);
 
   if (headerVersion && !/^v\d+$/.test(headerVersion)) {
     throw new ApiError(
-      errorCodes.apiVersionHeaderInvalid,
-      `Invalid ${env.apiVersionHeaderName} format`,
+      errorCodes.apiVersion.headerInvalid,
+      `Invalid ${env.api.versionHeaderName} format`,
       StatusCodes.BAD_REQUEST
     );
   }
 
-  if (headerVersion && !env.supportedApiVersions.includes(headerVersion)) {
+  if (headerVersion && !env.api.supportedVersions.includes(headerVersion)) {
     throw new ApiError(
-      errorCodes.apiVersionUnsupported,
+      errorCodes.apiVersion.unsupported,
       `Unsupported API version '${headerVersion}'`,
       StatusCodes.BAD_REQUEST
     );
   }
 
-  if (pathVersion && !env.supportedApiVersions.includes(pathVersion)) {
+  if (pathVersion && !env.api.supportedVersions.includes(pathVersion)) {
     throw new ApiError(
-      errorCodes.apiVersionUnsupported,
+      errorCodes.apiVersion.unsupported,
       `Unsupported API version '${pathVersion}'`,
       StatusCodes.BAD_REQUEST
     );
@@ -61,27 +61,27 @@ export function apiVersionMiddleware(req: Request, res: Response, next: NextFunc
 
   if (headerVersion && pathVersion && headerVersion !== pathVersion) {
     throw new ApiError(
-      errorCodes.apiVersionMismatch,
+      errorCodes.apiVersion.mismatch,
       `Header version '${headerVersion}' does not match path version '${pathVersion}'`,
       StatusCodes.BAD_REQUEST
     );
   }
 
-  if (env.apiVersionStrict && !headerVersion) {
+  if (env.api.versionStrict && !headerVersion) {
     throw new ApiError(
-      errorCodes.apiVersionRequired,
-      `${env.apiVersionHeaderName} header is required`,
+      errorCodes.apiVersion.required,
+      `${env.api.versionHeaderName} header is required`,
       StatusCodes.BAD_REQUEST
     );
   }
 
-  const resolvedVersion = headerVersion ?? pathVersion ?? env.apiVersion;
+  const resolvedVersion = headerVersion ?? pathVersion ?? env.api.version;
 
   req.apiVersion = resolvedVersion;
-  res.setHeader("X-API-Version", resolvedVersion);
+  res.setHeader('X-API-Version', resolvedVersion);
 
-  if (env.backendBuildSha) {
-    res.setHeader("X-Backend-Build-Sha", env.backendBuildSha);
+  if (env.build.backendBuildSha) {
+    res.setHeader('X-Backend-Build-Sha', env.build.backendBuildSha);
   }
 
   next();

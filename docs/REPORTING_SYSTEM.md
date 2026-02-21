@@ -75,7 +75,6 @@ Rules:
 ## 6. Data Model
 
 1. `reportExportJob`
-
    - `id` (uuid)
    - `reportType` (`riders|stores|ridersAvailability`)
    - `format` (`json|csv|xlsx`)

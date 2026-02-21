@@ -1,0 +1,547 @@
+generator client {
+  provider = "prisma-client-js"
+  output   = "../src/generated"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum UserRole {
+  SUPER_ADMIN
+  ADMIN
+  OPERATOR
+  HUB_MANAGER
+  RIDER
+  STORE_USER
+  BRAND_USER
+}
+
+enum OrderStatus {
+  CREATED
+  PENDING
+  PICKED
+  DELIVERED
+  RETURNED
+  ON_THE_WAY
+  RIDER_ARRIVED_AT_STORE
+}
+
+model User {
+  id BigInt @id @default(autoincrement())
+
+  email    String @unique
+  username String @unique
+
+  role     UserRole
+  password String
+  name     String
+  mobile   String
+
+  isActive Boolean @default(true)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  rider      Rider?
+  hubManager HubManager?
+  storeUser  StoreUser?
+  brandUser  BrandUser?
+
+  @@index([id])
+  @@index([email])
+  @@index([role])
+  @@index([isActive])
+  @@index([createdAt])
+}
+
+model Rider {
+  id BigInt @id @default(autoincrement())
+
+  nationality String
+
+  hrCode     String
+  hiringDate DateTime
+
+  userId BigInt @unique
+  user   User   @relation(fields: [userId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  riderShifts RiderShift[]
+}
+
+model HubManager {
+  id BigInt @id @default(autoincrement())
+
+  userId BigInt @unique
+  user   User   @relation(fields: [userId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  hubs Hub[]
+}
+
+model StoreUser {
+  id BigInt @id @default(autoincrement())
+
+  userId BigInt @unique
+  user   User   @relation(fields: [userId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  storeId BigInt
+  store   Store  @relation(fields: [storeId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model BrandUser {
+  id BigInt @id @default(autoincrement())
+
+  userId BigInt @unique
+  user   User   @relation(fields: [userId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  brandId BigInt
+  brand   Brand  @relation(fields: [brandId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  stores Store[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Hub {
+  id   BigInt @id @default(autoincrement())
+  name String
+
+  isActive Boolean @default(true)
+
+  radius Float @default(200)
+
+  servedZones HubZone[]
+
+  address String @default("")
+
+  latitude    Float
+  longitude   Float
+  coordinates Unsupported("geometry(Point, 4326)")
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  zoneId BigInt
+  zone   Zone   @relation(fields: [zoneId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  hubManagerId BigInt
+  hubManager   HubManager @relation(fields: [hubManagerId], references: [id])
+
+  stores           Store[]
+  pricingTemplates PricingTemplate[]
+
+  @@index([id])
+  @@index([name])
+}
+
+model City {
+  id   BigInt @id @default(autoincrement())
+  name String
+
+  isActive Boolean @default(true)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  zones Zone[]
+
+  @@index([id])
+  @@index([name])
+}
+
+model Zone {
+  id   BigInt @id @default(autoincrement())
+  name String
+
+  isActive Boolean @default(true)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  cityId BigInt
+  city   City   @relation(fields: [cityId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  hubs                Hub[]
+  hubServedZones      HubZone[]
+  orders              Order[]
+  stores              Store[]
+  riderRequests       RiderRequest[]
+  pricingTemplateZone PricingTemplateZone[]
+  pricingListZones    PricingListZone[]
+
+  @@index([id])
+  @@index([name])
+}
+
+model HubZone {
+  hubId BigInt
+  hub   Hub    @relation(fields: [hubId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  zoneId BigInt
+  zone   Zone   @relation(fields: [zoneId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@unique([hubId, zoneId])
+  @@index([hubId])
+  @@index([zoneId])
+  @@index([hubId, zoneId])
+}
+
+model Brand {
+  id   BigInt @id @default(autoincrement())
+  name String
+
+  isActive Boolean @default(true)
+
+  maxOrdersPerTrip  Int     @default(1)
+  isReceiptRequired Boolean @default(false)
+
+  logo String @default("/images/brand-logo.png")
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  stores     Store[]
+  brandUsers BrandUser[]
+
+  @@index([id])
+  @@index([name])
+}
+
+model Store {
+  id        BigInt @id @default(autoincrement())
+  name      String
+  mobile    String
+  maxOrders Int    @default(1)
+
+  isActive Boolean @default(true)
+
+  latitude    Float
+  longitude   Float
+  coordinates Unsupported("geometry(Point, 4326)")
+
+  address String @default("")
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  brandId BigInt
+  brand   Brand  @relation(fields: [brandId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  hubId BigInt
+  hub   Hub    @relation(fields: [hubId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  zoneId BigInt
+  zone   Zone   @relation(fields: [zoneId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  invoices Invoice[]
+
+  orders       Order[]
+  pricingLists PricingList[]
+  storeUsers   StoreUser[]
+
+  brandUserId BigInt
+  brandUser   BrandUser @relation(fields: [brandUserId], references: [id])
+
+  @@index([id])
+  @@index([name])
+}
+
+model Order {
+  id BigInt @id @default(autoincrement())
+
+  orderNumber  String
+  orderAmount  Float
+  deliveryFees Float
+
+  status OrderStatus @default(CREATED)
+
+  address String @default("")
+
+  storeId BigInt
+  store   Store  @relation(fields: [storeId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  customerId BigInt
+  customer   Customer @relation(fields: [customerId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  zoneId BigInt
+  zone   Zone   @relation(fields: [zoneId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  invoiceId BigInt
+  invoice   Invoice @relation(fields: [invoiceId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  tripId BigInt
+  trip   Trip   @relation(fields: [tripId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  riderRequestId BigInt
+  riderRequest   RiderRequest @relation(fields: [riderRequestId], references: [id])
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([id])
+  @@index([storeId])
+}
+
+model Customer {
+  id BigInt @id @default(autoincrement())
+
+  name   String
+  mobile String
+
+  isActive Boolean @default(true)
+
+  latitude    Float
+  longitude   Float
+  coordinates Unsupported("geometry(Point, 4326)")
+
+  address String @default("")
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  orders        Order[]
+  riderRequests RiderRequest[]
+
+  @@index([id])
+  @@index([name])
+  @@index([mobile])
+  @@index([latitude, longitude])
+}
+
+model Invoice {
+  id    BigInt @id @default(autoincrement())
+  month Int
+  year  Int
+
+  invoiceNumber String
+  totalAmount   Float
+  notes         String @default("")
+
+  stores Store[]
+  orders Order[]
+
+  isSubmitted Boolean @default(false)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([month, year])
+  @@index([id])
+  @@index([invoiceNumber])
+  @@index([createdAt])
+  @@index([month, year])
+}
+
+model Trip {
+  id BigInt @id @default(autoincrement())
+
+  startedAt DateTime
+  endedAt   DateTime
+
+  orders Order[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  tripLocations TripLocation[]
+
+  @@index([id])
+  @@index([startedAt])
+  @@index([endedAt])
+}
+
+model TripLocation {
+  id BigInt @id @default(autoincrement())
+
+  tripId BigInt
+  trip   Trip   @relation(fields: [tripId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  latitude    Float
+  longitude   Float
+  coordinates Unsupported("geometry(Point, 4326)")
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([id])
+}
+
+model RiderRequest {
+  id BigInt @id @default(autoincrement())
+
+  referenceNumber String
+  totalAmount     Float    @default(0)
+  acceptedAt      DateTime
+
+  customerId BigInt
+  customer   Customer @relation(fields: [customerId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  zoneId BigInt
+  zone   Zone   @relation(fields: [zoneId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  orders Order[]
+
+  @@index([id])
+  @@index([referenceNumber])
+}
+
+model PricingTemplate {
+  id BigInt @id @default(autoincrement())
+
+  name String
+
+  isActive Boolean @default(true)
+
+  hubId BigInt
+  hub   Hub    @relation(fields: [hubId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  zones        PricingTemplateZone[]
+  pricingLists PricingList[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model PricingTemplateZone {
+  id BigInt @id @default(autoincrement())
+
+  price Float @default(0)
+
+  pricingTemplateId BigInt
+  pricingTemplate   PricingTemplate @relation(fields: [pricingTemplateId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  zoneId BigInt
+  zone   Zone   @relation(fields: [zoneId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([pricingTemplateId, zoneId])
+}
+
+model PricingList {
+  id BigInt @id @default(autoincrement())
+
+  name String
+
+  isActive Boolean @default(true)
+
+  storeId BigInt
+  store   Store  @relation(fields: [storeId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  pricingTemplateId BigInt
+  pricingTemplate   PricingTemplate @relation(fields: [pricingTemplateId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  zones PricingListZone[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model PricingListZone {
+  id BigInt @id @default(autoincrement())
+
+  price Float @default(0)
+
+  pricingListId BigInt
+  pricingList   PricingList @relation(fields: [pricingListId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  zoneId BigInt
+  zone   Zone   @relation(fields: [zoneId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([pricingListId, zoneId])
+}
+
+model RiderExceptionReason {
+  id BigInt @id @default(autoincrement())
+
+  name String
+
+  isActive Boolean @default(true)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([id])
+}
+
+model StoreExceptionReason {
+  id BigInt @id @default(autoincrement())
+
+  name String
+
+  isActive Boolean @default(true)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([id])
+}
+
+model RiderShift {
+  id BigInt @id @default(autoincrement())
+
+  riderId BigInt
+  rider   Rider  @relation(fields: [riderId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  startedAt DateTime @unique
+  endedAt   DateTime
+
+  duration Float @default(0)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  riderShiftOvertimes RiderShiftOvertime[]
+  riderShiftBreaks    RiderShiftBreak[]
+
+  @@index([id])
+}
+
+model RiderShiftOvertime {
+  id BigInt @id @default(autoincrement())
+
+  riderShiftId BigInt
+  riderShift   RiderShift @relation(fields: [riderShiftId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  startedAt DateTime
+  endedAt   DateTime
+  duration  Float    @default(0)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([id])
+}
+
+model RiderShiftBreak {
+  id BigInt @id @default(autoincrement())
+
+  riderShiftId BigInt
+  riderShift   RiderShift @relation(fields: [riderShiftId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  startedAt DateTime
+  endedAt   DateTime
+  duration  Float    @default(0)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([id])
+}

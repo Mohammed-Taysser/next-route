@@ -1,20 +1,20 @@
-import { env } from "../../apps/config/env";
+import { env } from '../../apps/env';
 
 export function buildHealthPayload() {
   return {
-    status: "ok",
-    service: "trust-node-api",
-    stage: env.appStage,
-    timestamp: new Date().toISOString()
+    status: 'ok',
+    service: 'trust-node-api',
+    stage: env.runtime.appStage,
+    timestamp: new Date().toISOString(),
   };
 }
 
 export function buildReadyPayload() {
   return {
-    status: "ready",
+    status: 'ready',
     checks: {
-      app: "up"
+      app: 'up',
     },
-    timestamp: new Date().toISOString()
+    timestamp: new Date().toISOString(),
   };
 }

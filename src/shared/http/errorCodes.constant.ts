@@ -1,10 +1,44 @@
 export const errorCodes = {
-  apiVersionUnsupported: "API_VERSION_UNSUPPORTED",
-  apiVersionRequired: "API_VERSION_REQUIRED",
-  apiVersionMismatch: "API_VERSION_MISMATCH",
-  apiVersionHeaderInvalid: "API_VERSION_HEADER_INVALID",
-  notFound: "NOT_FOUND",
-  internalError: "INTERNAL_ERROR"
+  common: {
+    validationError: 'VALIDATION_ERROR',
+    unauthorized: 'UNAUTHORIZED',
+    forbidden: 'FORBIDDEN',
+    notFound: 'NOT_FOUND',
+    internalError: 'INTERNAL_ERROR',
+  },
+  apiVersion: {
+    unsupported: 'API_VERSION_UNSUPPORTED',
+    required: 'API_VERSION_REQUIRED',
+    mismatch: 'API_VERSION_MISMATCH',
+    headerInvalid: 'API_VERSION_HEADER_INVALID',
+  },
+  auth: {
+    invalidCredentials: 'INVALID_CREDENTIALS',
+    tokenInvalid: 'TOKEN_INVALID',
+    tokenExpired: 'TOKEN_EXPIRED',
+    userNotActive: 'USER_NOT_ACTIVE',
+    userNotFound: 'USER_NOT_FOUND',
+    userBlocked: 'USER_BLOCKED',
+    authSessionNotFound: 'AUTH_SESSION_NOT_FOUND',
+    authSessionAlreadyRevoked: 'AUTH_SESSION_ALREADY_REVOKED',
+    authSessionRevokeForbidden: 'AUTH_SESSION_REVOKE_FORBIDDEN',
+    authSessionLimitExceeded: 'AUTH_SESSION_LIMIT_EXCEEDED',
+    switchUserForbidden: 'SWITCH_USER_FORBIDDEN',
+    switchUserTargetNotFound: 'SWITCH_USER_TARGET_NOT_FOUND',
+    switchUserReasonRequired: 'SWITCH_USER_REASON_REQUIRED',
+    mfaRequired: 'MFA_REQUIRED',
+    resetTokenNotFound: 'RESET_TOKEN_NOT_FOUND',
+    resetTokenExpired: 'RESET_TOKEN_EXPIRED',
+    resetTokenInvalid: 'RESET_TOKEN_INVALID',
+    emailVerificationTokenExpired: 'EMAIL_VERIFICATION_TOKEN_EXPIRED',
+    emailVerificationTokenInvalid: 'EMAIL_VERIFICATION_TOKEN_INVALID',
+    emailAlreadyVerified: 'EMAIL_ALREADY_VERIFIED',
+  },
 } as const;
 
-export type ErrorCode = (typeof errorCodes)[keyof typeof errorCodes];
+type ErrorCodeGroupValues<T extends Record<string, string>> = T[keyof T];
+
+export type ErrorCode =
+  | ErrorCodeGroupValues<(typeof errorCodes)['common']>
+  | ErrorCodeGroupValues<(typeof errorCodes)['apiVersion']>
+  | ErrorCodeGroupValues<(typeof errorCodes)['auth']>;

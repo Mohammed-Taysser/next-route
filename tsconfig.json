@@ -12,7 +12,11 @@
     "rootDir": "src",
     "types": ["node"],
     "baseUrl": "./src",
-    "outDir": "dist"
+    "outDir": "dist",
+    "paths": {
+      "@/*": ["*"],
+      "@prisma": ["generated"]
+    }
   },
-  "include": ["src/**/*.ts", "src/**/*.d.ts"]
+  "include": ["src", "__tests__", "prisma"]
 }

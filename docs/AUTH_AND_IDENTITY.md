@@ -226,13 +226,13 @@ Rules:
 
 ## 8. Endpoint to Error Coverage
 
-| Endpoint Group | Required Error Coverage |
-| --- | --- |
-| `POST /login`, social exchange | `INVALID_CREDENTIALS`, `USER_BLOCKED`, social codes, `MFA_REQUIRED`, `AUTH_SESSION_LIMIT_EXCEEDED` |
-| `POST /token/refresh` | `UNAUTHORIZED`, `TOKEN_EXPIRED`, `TOKEN_INVALID`, `AUTH_SESSION_NOT_FOUND`, `AUTH_SESSION_ALREADY_REVOKED` |
-| MFA endpoints | MFA code family + `RATE_LIMITED` + `UNAUTHORIZED` where applicable |
-| Device endpoints | `AUTH_SESSION_NOT_FOUND`, `AUTH_SESSION_ALREADY_REVOKED`, `AUTH_SESSION_REVOKE_FORBIDDEN` |
-| `POST /auth/switch-user` | `SWITCH_USER_FORBIDDEN`, `SWITCH_USER_TARGET_NOT_FOUND`, `SWITCH_USER_REASON_REQUIRED`, `AUTH_SESSION_LIMIT_EXCEEDED` |
+| Endpoint Group                 | Required Error Coverage                                                                                               |
+| ------------------------------ | --------------------------------------------------------------------------------------------------------------------- |
+| `POST /login`, social exchange | `INVALID_CREDENTIALS`, `USER_BLOCKED`, social codes, `MFA_REQUIRED`, `AUTH_SESSION_LIMIT_EXCEEDED`                    |
+| `POST /token/refresh`          | `UNAUTHORIZED`, `TOKEN_EXPIRED`, `TOKEN_INVALID`, `AUTH_SESSION_NOT_FOUND`, `AUTH_SESSION_ALREADY_REVOKED`            |
+| MFA endpoints                  | MFA code family + `RATE_LIMITED` + `UNAUTHORIZED` where applicable                                                    |
+| Device endpoints               | `AUTH_SESSION_NOT_FOUND`, `AUTH_SESSION_ALREADY_REVOKED`, `AUTH_SESSION_REVOKE_FORBIDDEN`                             |
+| `POST /auth/switch-user`       | `SWITCH_USER_FORBIDDEN`, `SWITCH_USER_TARGET_NOT_FOUND`, `SWITCH_USER_REASON_REQUIRED`, `AUTH_SESSION_LIMIT_EXCEEDED` |
 
 Reference:
 
