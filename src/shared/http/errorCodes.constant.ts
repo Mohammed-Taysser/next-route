@@ -41,6 +41,12 @@ export const errorCodes = {
   hub: {
     notFound: 'HUB_NOT_FOUND',
   },
+  store: {
+    notFound: 'STORE_NOT_FOUND',
+  },
+  storeUser: {
+    notFound: 'STORE_USER_NOT_FOUND',
+  },
 } as const;
 
 type ErrorCodeGroupValues<T extends Record<string, string>> = T[keyof T];
@@ -48,4 +54,7 @@ type ErrorCodeGroupValues<T extends Record<string, string>> = T[keyof T];
 export type ErrorCode =
   | ErrorCodeGroupValues<(typeof errorCodes)['common']>
   | ErrorCodeGroupValues<(typeof errorCodes)['apiVersion']>
-  | ErrorCodeGroupValues<(typeof errorCodes)['auth']>;
+  | ErrorCodeGroupValues<(typeof errorCodes)['auth']>
+  | ErrorCodeGroupValues<(typeof errorCodes)['hub']>
+  | ErrorCodeGroupValues<(typeof errorCodes)['store']>
+  | ErrorCodeGroupValues<(typeof errorCodes)['storeUser']>;

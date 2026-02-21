@@ -1,3 +1,4 @@
+import { UserRole } from '@/generated';
 import { resourceIdSchema } from '@/shared/dto/filter.dto';
 import userDTO from '@/shared/dto/user.dto';
 import { z } from 'zod';
@@ -9,6 +10,7 @@ const getHubManagersListSchema = {
 const createHubManagerSchema = {
   body: userDTO.createUser.body.extend({
     hubIds: z.array(resourceIdSchema),
+    role: z.literal(UserRole.HUB_MANAGER).default(UserRole.HUB_MANAGER),
   }),
 };
 

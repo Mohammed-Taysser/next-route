@@ -1,0 +1,107 @@
+import prisma from '@/apps/prisma';
+import tokenService from '@/shared/services/token.service';
+import { connectIfExists } from '@/shared/utils/prisma.utils';
+import { StoreUserCreateBody, StoreUserQueryFilter, StoreUserUpdateBody } from './store-user.dto';
+import { buildStoreUserFilters } from './store-user.utils';
+
+interface GetStoreUserListOptions {
+  page: number;
+  limit: number;
+  filters: StoreUserQueryFilter;
+}
+
+class StoreUserService {
+  async getStoreUserBasicList(filters: StoreUserQueryFilter) {
+    const where = buildStoreUserFilters(filters);
+
+    return prisma.storeUser
+      .findMany({
+        select: {
+          id: true,
+          user: {
+            select: {
+              id: true,
+              name: true,
+            },
+          },
+        },
+        where,
+      })
+      .then((storeUsers) =>
+        storeUsers.map((s) => ({
+          id: s.id,
+          name: s.user.name,
+        }))
+      );
+  }
+
+  async getStoreUserList(options: GetStoreUserListOptions) {
+    const { page, limit, filters } = options;
+
+    const skip = (page - 1) * limit;
+
+    const where = buildStoreUserFilters(filters);
+
+    return prisma.$transaction([
+      prisma.storeUser.findMany({
+        skip,
+        take: limit,
+        orderBy: { createdAt: 'desc' },
+        where,
+        include: {
+          user: true,
+        },
+      }),
+      prisma.storeUser.count({ where }),
+    ]);
+  }
+
+  async getStoreUserById(id: bigint) {
+    return prisma.storeUser.findUnique({ where: { id } });
+  }
+
+  async createStoreUser(data: StoreUserCreateBody) {
+    const hashedPassword = await tokenService.hash(data.password);
+
+    return prisma.storeUser.create({
+      data: {
+        store: {
+          connect: { id: data.storeId },
+        },
+
+        user: {
+          create: {
+            email: data.email,
+            name: data.name,
+            password: hashedPassword,
+            role: data.role,
+            phone: data.phone,
+          },
+        },
+      },
+    });
+  }
+
+  async updateStoreUser(id: bigint, data: StoreUserUpdateBody) {
+    return prisma.storeUser.update({
+      where: { id },
+      data: {
+        store: connectIfExists(data.storeId),
+
+        user: {
+          update: {
+            email: data.email,
+            name: data.name,
+            phone: data.phone,
+          },
+        },
+      },
+    });
+  }
+
+  async deleteStoreUser(id: bigint) {
+    return prisma.storeUser.delete({ where: { id } });
+  }
+}
+
+export default new StoreUserService();

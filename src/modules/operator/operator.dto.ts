@@ -1,3 +1,4 @@
+import { UserRole } from '@/generated';
 import { resourceIdSchema } from '@/shared/dto/filter.dto';
 import userDTO from '@/shared/dto/user.dto';
 import { z } from 'zod';
@@ -7,7 +8,9 @@ const getOperatorsListSchema = {
 };
 
 const createOperatorSchema = {
-  body: userDTO.createUser.body,
+  body: userDTO.createUser.body.extend({
+    role: z.literal(UserRole.OPERATOR).default(UserRole.OPERATOR),
+  }),
 };
 
 const getOperatorByIdSchema = {
