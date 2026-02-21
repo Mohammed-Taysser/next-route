@@ -1,0 +1,47 @@
+import { resourceIdSchema } from '@/shared/dto/filter.dto';
+import userDTO from '@/shared/dto/user.dto';
+import { z } from 'zod';
+
+const getHubManagersListSchema = {
+  query: userDTO.getUsersList.query,
+};
+
+const createHubManagerSchema = {
+  body: userDTO.createUser.body.extend({
+    hubIds: z.array(resourceIdSchema),
+  }),
+};
+
+const getHubManagerByIdSchema = {
+  params: z.object({
+    hubManagerId: resourceIdSchema,
+  }),
+};
+
+const updateHubManagerSchema = {
+  params: getHubManagerByIdSchema.params,
+  body: userDTO.updateUser.body.extend({
+    hubIds: z.array(resourceIdSchema),
+  }),
+};
+
+const hubManagerDTO = {
+  createHubManager: createHubManagerSchema,
+  getHubManagersList: getHubManagersListSchema,
+  updateHubManager: updateHubManagerSchema,
+  getHubManagerById: getHubManagerByIdSchema,
+};
+
+type HubManagerQueryFilter = z.infer<HubManagerDTO['getHubManagersList']['query']>;
+type HubManagerCreateBody = z.infer<HubManagerDTO['createHubManager']['body']>;
+type HubManagerUpdateBody = z.infer<HubManagerDTO['updateHubManager']['body']>;
+
+export type HubManagerDTO = {
+  createHubManager: typeof createHubManagerSchema;
+  getHubManagersList: typeof getHubManagersListSchema;
+  updateHubManager: typeof updateHubManagerSchema;
+  getHubManagerById: typeof getHubManagerByIdSchema;
+};
+export type { HubManagerCreateBody, HubManagerQueryFilter, HubManagerUpdateBody };
+
+export default hubManagerDTO;

@@ -21,6 +21,7 @@ export const errorCodes = {
     userBlocked: 'USER_BLOCKED',
     riderNotFound: 'RIDER_NOT_FOUND',
     hubNotFound: 'HUB_NOT_FOUND',
+    hubManagerNotFound: 'HUB_MANAGER_NOT_FOUND',
     operatorNotFound: 'OPERATOR_NOT_FOUND',
     authSessionNotFound: 'AUTH_SESSION_NOT_FOUND',
     authSessionAlreadyRevoked: 'AUTH_SESSION_ALREADY_REVOKED',
@@ -36,6 +37,9 @@ export const errorCodes = {
     emailVerificationTokenExpired: 'EMAIL_VERIFICATION_TOKEN_EXPIRED',
     emailVerificationTokenInvalid: 'EMAIL_VERIFICATION_TOKEN_INVALID',
     emailAlreadyVerified: 'EMAIL_ALREADY_VERIFIED',
+  },
+  hub: {
+    notFound: 'HUB_NOT_FOUND',
   },
 } as const;
 

@@ -78,7 +78,7 @@ model Rider {
   isAvailable Boolean @default(false)
 
   tripId BigInt?
-  trip   Trip?    @relation(fields: [tripId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  trip   Trip?   @relation(fields: [tripId], references: [id], onDelete: NoAction, onUpdate: NoAction)
 
   userId BigInt @unique
   user   User   @relation(fields: [userId], references: [id], onDelete: NoAction, onUpdate: NoAction)
@@ -154,8 +154,7 @@ model Hub {
   zoneId BigInt
   zone   Zone   @relation(fields: [zoneId], references: [id], onDelete: NoAction, onUpdate: NoAction)
 
-  hubManagerId BigInt
-  hubManager   HubManager @relation(fields: [hubManagerId], references: [id])
+  hubManager HubManager[]
 
   stores           Store[]
   pricingTemplates PricingTemplate[]
