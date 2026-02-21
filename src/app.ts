@@ -9,6 +9,8 @@ import { httpLogger } from './apps/logger';
 import authRoutes from './modules/auth/auth.route';
 import riderRoutes from './modules/rider/rider.route';
 import operatorRoutes from './modules/operator/operator.route';
+import storeUserRoutes from './modules/store-user/store-user.route';
+import brandUserRoutes from './modules/brand-user/brand-user.route';
 import { systemRoutes } from './modules/system/system.route';
 import { apiVersionMiddleware } from './shared/middleware/apiVersion.middleware';
 import { errorHandlerMiddleware } from './shared/middleware/errorHandler.middleware';
@@ -37,6 +39,8 @@ app.use(systemRoutes);
 app.use(`${env.api.prefix}/${env.api.version}/auth`, authRoutes);
 app.use(`${env.api.prefix}/${env.api.version}/rider`, riderRoutes);
 app.use(`${env.api.prefix}/${env.api.version}/operator`, operatorRoutes);
+app.use(`${env.api.prefix}/${env.api.version}/store-user`, storeUserRoutes);
+app.use(`${env.api.prefix}/${env.api.version}/brand-user`, brandUserRoutes);
 
 app.use(notFoundMiddleware);
 app.use(errorHandlerMiddleware);
