@@ -7,18 +7,14 @@ import authenticateMiddleware from '@/shared/middleware/authenticate.middleware'
 
 const authRoutes = Router();
 
-authRoutes.post('/login', validateRequest(authDTO.login), authController.login);
-authRoutes.post(
-  '/refresh-token',
-  validateRequest(authDTO.refreshToken),
-  authController.refreshToken
-);
+authRoutes.route('/login').post(validateRequest(authDTO.login), authController.login);
+authRoutes
+  .route('/refresh-token')
+  .post(validateRequest(authDTO.refreshToken), authController.refreshToken);
 
-authRoutes.post(
-  '/switch-user',
-  authenticateMiddleware,
-  validateRequest(authDTO.switchUser),
-  authController.switchUser
-);
+// Private Routes
+authRoutes
+  .route('/switch-user')
+  .post(authenticateMiddleware, validateRequest(authDTO.switchUser), authController.switchUser);
 
 export default authRoutes;

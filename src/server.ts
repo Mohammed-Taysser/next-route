@@ -35,7 +35,6 @@ httpServer.listen(env.runtime.port, () => {
     {
       port: env.runtime.port,
       apiBasePath: `${env.api.prefix}/${env.api.version}`,
-      stage: env.runtime.appStage,
     },
     'Trust Node API started'
   );

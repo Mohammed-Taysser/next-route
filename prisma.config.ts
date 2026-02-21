@@ -1,4 +1,4 @@
-import 'dotenv-flow/config';
+import 'dotenv/config';
 
 import { defineConfig } from 'prisma/config';
 

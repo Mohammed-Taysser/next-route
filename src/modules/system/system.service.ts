@@ -4,7 +4,6 @@ export function buildHealthPayload() {
   return {
     status: 'ok',
     service: 'trust-node-api',
-    stage: env.runtime.appStage,
     timestamp: new Date().toISOString(),
   };
 }

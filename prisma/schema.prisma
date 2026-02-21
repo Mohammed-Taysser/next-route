@@ -31,12 +31,11 @@ model User {
   id BigInt @id @default(autoincrement())
 
   email    String @unique
-  username String @unique
 
   role     UserRole
   password String
   name     String
-  mobile   String
+  phone   String
 
   isActive Boolean @default(true)
 
@@ -58,7 +57,7 @@ model User {
 model Rider {
   id BigInt @id @default(autoincrement())
 
-  nationality String
+  nationalityId String
 
   hrCode     String
   hiringDate DateTime
@@ -220,7 +219,7 @@ model Brand {
 model Store {
   id        BigInt @id @default(autoincrement())
   name      String
-  mobile    String
+  phone    String
   maxOrders Int    @default(1)
 
   isActive Boolean @default(true)
@@ -296,7 +295,7 @@ model Customer {
   id BigInt @id @default(autoincrement())
 
   name   String
-  mobile String
+  phone String
 
   isActive Boolean @default(true)
 
@@ -314,7 +313,7 @@ model Customer {
 
   @@index([id])
   @@index([name])
-  @@index([mobile])
+  @@index([phone])
   @@index([latitude, longitude])
 }
 

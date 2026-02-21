@@ -1,7 +1,7 @@
 import prisma from '@/apps/prisma';
 
 class AuthService {
-  getUserById(id: number) {
+  getUserById(id: bigint) {
     return prisma.user.findUnique({ where: { id } });
   }
 

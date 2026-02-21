@@ -5,7 +5,6 @@ interface PaginationMeta {
   total: number;
   page: number;
   limit: number;
-  totalPages: number;
 }
 
 interface SuccessResponseOptions<T> {
@@ -35,7 +34,9 @@ class ResponseService {
   paginated<T>(res: Response, options: PaginatedResponseOptions<T>) {
     const { statusCode = StatusCodes.OK, message, data, metadata } = options;
 
-    const hasNext = metadata.page < metadata.totalPages;
+    const totalPages = Math.ceil(metadata.total / metadata.limit);
+
+    const hasNext = metadata.page < totalPages;
     const hasPrev = metadata.page > 1;
 
     return res.status(statusCode).json({
@@ -45,6 +46,10 @@ class ResponseService {
         data,
         metadata: {
           ...metadata,
+          total: metadata.total,
+          page: metadata.page,
+          limit: metadata.limit,
+          totalPages,
           hasNext,
           hasPrev,
         },

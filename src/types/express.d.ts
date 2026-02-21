@@ -14,6 +14,11 @@ interface AuthenticatedUser {
   email: string;
 }
 
+interface DateRangeInput {
+  startDate?: Date;
+  endDate?: Date;
+}
+
 declare module 'express-serve-static-core' {
   interface Request {
     requestId?: string;

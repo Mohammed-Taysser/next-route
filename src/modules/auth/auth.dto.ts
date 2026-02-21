@@ -1,3 +1,4 @@
+import { resourceIdSchema } from '@/shared/dto/filter.dto';
 import { z } from 'zod';
 
 const registerSchema = {
@@ -23,7 +24,7 @@ const refreshTokenSchema = {
 
 const switchUserSchema = {
   body: z.object({
-    userId: z.number().int().positive(),
+    userId: resourceIdSchema,
   }),
 };
 
