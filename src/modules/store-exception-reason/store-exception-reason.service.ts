@@ -8,7 +8,7 @@ import {
   GetStoreExceptionReasonListOptions,
   StoreExceptionReasonCreateBody,
   StoreExceptionReasonQueryFilter,
-  UpdateStoreExceptionReasonOptions
+  UpdateStoreExceptionReasonOptions,
 } from './store-exception-reason.type';
 import { buildStoreExceptionReasonFilters } from './store-exception-reason.utils';
 

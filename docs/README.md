@@ -16,6 +16,7 @@ This folder is the pre-build documentation set for the Node implementation.
 - `docs/RIDER_SELECTION_AND_CONCURRENCY.md`: Rider selection strategies, nearest-rider approach, and race-condition mitigations.
 - `docs/SERIALIZER_GUIDE.md`: Standard pattern for building request/response serializers in Node.
 - `docs/ERROR_CATALOG.md`: Standard API error model and domain-specific error codes.
+- `docs/ERROR_CODES_REFERENCE.md`: Flat grouped reference of all currently implemented error codes from source constants.
 - `docs/EVENT_CONTRACTS.md`: Queue and socket event payload contracts and rules.
 - `docs/AUTH_AND_IDENTITY.md`: Login, social auth, MFA, device tracking, and switch-user contracts.
 - `docs/AUDIT_LOGGING.md`: Unified audit log model for API, worker, and system actions.
@@ -34,6 +35,7 @@ This folder is the pre-build documentation set for the Node implementation.
 - `docs/RISK_REGISTER.md`: Top delivery and technical risks with mitigations.
 - `docs/QA_BUSINESS_RULES.md`: Entity-based business Q&A and decision checklist before feature freeze.
 - `docs/MULTI_TENANCY.md`: Multi-tenant model, isolation rules, and migration contract.
+- `docs/SOFT_DELETE_PLAN.md`: Soft-delete implementation phases, schema pattern, read/write policy, and rollout checklist.
 - `docs/DEVOPS.md`: Docker/Compose, Nginx/PM2, and GitHub Actions CI/CD baseline.
 - `docs/DEPLOYMENT_RUNBOOK.md`: Production deployment and rollback procedure.
 - `docs/BACKUP_AND_RECOVERY.md`: Backup policy, restore steps, retention, and drill process.

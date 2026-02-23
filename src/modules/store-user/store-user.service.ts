@@ -10,7 +10,7 @@ import {
   GetStoreUserListOptions,
   StoreUserCreateBody,
   StoreUserQueryFilter,
-  UpdateStoreUserOptions
+  UpdateStoreUserOptions,
 } from './store-user.type';
 import { buildStoreUserFilters } from './store-user.utils';
 

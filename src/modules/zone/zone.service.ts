@@ -9,7 +9,7 @@ import {
   GetZoneListOptions,
   UpdateZoneOptions,
   ZoneCreateBody,
-  ZoneQueryFilter
+  ZoneQueryFilter,
 } from './zone.type';
 import { buildZoneFilters } from './zone.utils';
 
