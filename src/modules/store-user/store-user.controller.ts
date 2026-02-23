@@ -1,8 +1,6 @@
 import { Request, Response } from 'express';
 import { StatusCodes } from 'http-status-codes';
 
-import { ApiError } from '@/shared/http/apiError.error';
-import { errorCodes } from '@/shared/http/errorCodes.constant';
 import responseService from '@/shared/services/response.service';
 import { TypedAuthenticatedRequest } from '@/types/express';
 import type { StoreUserDTO } from './store-user.dto';
@@ -47,11 +45,7 @@ async function getStoreUserById(req: Request, response: Response) {
 
   const { parsedParams: params } = request;
 
-  const storeUser = await storeUserService.getStoreUserById(params.storeUserId);
-
-  if (!storeUser) {
-    throw new ApiError(errorCodes.store.notFound, 'StoreUser not found', StatusCodes.NOT_FOUND);
-  }
+  const storeUser = await storeUserService.getStoreUserByIdOrThrow(params.storeUserId);
 
   responseService.success(response, {
     message: 'StoreUser fetched successfully',
@@ -78,16 +72,6 @@ async function updateStoreUser(req: Request, response: Response) {
 
   const { parsedBody: body, parsedParams: params } = request;
 
-  const storeUser = await storeUserService.getStoreUserById(params.storeUserId);
-
-  if (!storeUser) {
-    throw new ApiError(
-      errorCodes.storeUser.notFound,
-      'Store User not found',
-      StatusCodes.NOT_FOUND
-    );
-  }
-
   const updatedStoreUser = await storeUserService.updateStoreUser(params.storeUserId, body);
 
   responseService.success(response, {
@@ -100,12 +84,6 @@ async function deleteStoreUser(req: Request, response: Response) {
   const request = req as TypedAuthenticatedRequest<StoreUserDTO['getStoreUserById']>;
 
   const { parsedParams: params } = request;
-
-  const storeUser = await storeUserService.getStoreUserById(params.storeUserId);
-
-  if (!storeUser) {
-    throw new ApiError(errorCodes.storeUser.notFound, 'StoreUser not found', StatusCodes.NOT_FOUND);
-  }
 
   const deletedStoreUser = await storeUserService.deleteStoreUser(params.storeUserId);
 

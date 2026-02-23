@@ -1,4 +1,7 @@
 import prisma from '@/apps/prisma';
+import { StatusCodes } from 'http-status-codes';
+import { ApiError } from '@/shared/http/apiError.error';
+import { errorCodes } from '@/shared/http/errorCodes.constant';
 import { OrderCreateBody, OrderQueryFilter, OrderUpdateBody } from './order.dto';
 import { buildOrderFilters } from './order.utils';
 
@@ -45,6 +48,16 @@ class OrderService {
     return prisma.order.findUnique({ where: { id } });
   }
 
+  async getOrderByIdOrThrow(id: bigint) {
+    const order = await this.getOrderById(id);
+
+    if (!order) {
+      throw new ApiError(errorCodes.order.notFound, 'Order not found', StatusCodes.NOT_FOUND);
+    }
+
+    return order;
+  }
+
   async createOrder(data: OrderCreateBody) {
     return prisma.order.create({
       data: {
@@ -60,6 +73,8 @@ class OrderService {
   }
 
   async updateOrder(id: bigint, data: OrderUpdateBody) {
+    await this.getOrderByIdOrThrow(id);
+
     return prisma.order.update({
       where: { id },
       data: {
@@ -75,6 +90,8 @@ class OrderService {
   }
 
   async deleteOrder(id: bigint) {
+    await this.getOrderByIdOrThrow(id);
+
     return prisma.order.delete({ where: { id } });
   }
 }

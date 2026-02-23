@@ -66,6 +66,20 @@ class HubManagerService {
     return prisma.hubManager.findUnique({ where: { id } });
   }
 
+  async getHubManagerByIdOrThrow(id: bigint) {
+    const hubManager = await this.getHubManagerById(id);
+
+    if (!hubManager) {
+      throw new ApiError(
+        errorCodes.auth.hubManagerNotFound,
+        'HubManager not found',
+        StatusCodes.NOT_FOUND
+      );
+    }
+
+    return hubManager;
+  }
+
   async createHubManager(data: HubManagerCreateBody) {
     await this.validateHubsExist(data.hubIds);
 
@@ -88,6 +102,7 @@ class HubManagerService {
   }
 
   async updateHubManager(id: bigint, data: HubManagerUpdateBody) {
+    await this.getHubManagerByIdOrThrow(id);
     await this.validateHubsExist(data.hubIds);
 
     return prisma.hubManager.update({
@@ -106,6 +121,8 @@ class HubManagerService {
   }
 
   async deleteHubManager(id: bigint) {
+    await this.getHubManagerByIdOrThrow(id);
+
     return prisma.hubManager.delete({ where: { id } });
   }
 

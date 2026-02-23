@@ -1,4 +1,7 @@
 import prisma from '@/apps/prisma';
+import { StatusCodes } from 'http-status-codes';
+import { ApiError } from '@/shared/http/apiError.error';
+import { errorCodes } from '@/shared/http/errorCodes.constant';
 import { StoreCreateBody, StoreQueryFilter, StoreUpdateBody } from './store.dto';
 import { buildStoreFilters } from './store.utils';
 
@@ -43,6 +46,16 @@ class StoreService {
     return prisma.store.findUnique({ where: { id } });
   }
 
+  async getStoreByIdOrThrow(id: bigint) {
+    const store = await this.getStoreById(id);
+
+    if (!store) {
+      throw new ApiError(errorCodes.store.notFound, 'Store not found', StatusCodes.NOT_FOUND);
+    }
+
+    return store;
+  }
+
   async createStore(data: StoreCreateBody) {
     return prisma.store.create({
       data: {
@@ -61,6 +74,8 @@ class StoreService {
   }
 
   async updateStore(id: bigint, data: StoreUpdateBody) {
+    await this.getStoreByIdOrThrow(id);
+
     return prisma.store.update({
       where: { id },
       data: {
@@ -78,6 +93,8 @@ class StoreService {
   }
 
   async deleteStore(id: bigint) {
+    await this.getStoreByIdOrThrow(id);
+
     return prisma.store.delete({ where: { id } });
   }
 }

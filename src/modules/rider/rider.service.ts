@@ -63,6 +63,16 @@ class RiderService {
     return prisma.rider.findUnique({ where: { id } });
   }
 
+  async getRiderByIdOrThrow(id: bigint) {
+    const rider = await this.getRiderById(id);
+
+    if (!rider) {
+      throw new ApiError(errorCodes.auth.riderNotFound, 'Rider not found', StatusCodes.NOT_FOUND);
+    }
+
+    return rider;
+  }
+
   async createRider(data: RiderCreateBody) {
     await this.validateHubExist(data.hubId);
 
@@ -92,6 +102,8 @@ class RiderService {
   }
 
   async updateRider(id: bigint, data: RiderUpdateBody) {
+    await this.getRiderByIdOrThrow(id);
+
     if (data.hubId) {
       await this.validateHubExist(data.hubId);
     }
@@ -117,6 +129,8 @@ class RiderService {
   }
 
   async deleteRider(id: bigint) {
+    await this.getRiderByIdOrThrow(id);
+
     return prisma.rider.delete({ where: { id } });
   }
 

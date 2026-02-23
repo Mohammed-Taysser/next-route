@@ -1,4 +1,7 @@
 import prisma from '@/apps/prisma';
+import { StatusCodes } from 'http-status-codes';
+import { ApiError } from '@/shared/http/apiError.error';
+import { errorCodes } from '@/shared/http/errorCodes.constant';
 import { BrandCreateBody, BrandQueryFilter, BrandUpdateBody } from './brand.dto';
 import { buildBrandFilters } from './brand.utils';
 
@@ -43,6 +46,16 @@ class BrandService {
     return prisma.brand.findUnique({ where: { id } });
   }
 
+  async getBrandByIdOrThrow(id: bigint) {
+    const brand = await this.getBrandById(id);
+
+    if (!brand) {
+      throw new ApiError(errorCodes.brand.notFound, 'Brand not found', StatusCodes.NOT_FOUND);
+    }
+
+    return brand;
+  }
+
   async createBrand(data: BrandCreateBody) {
     return prisma.brand.create({
       data: {
@@ -55,6 +68,8 @@ class BrandService {
   }
 
   async updateBrand(id: bigint, data: BrandUpdateBody) {
+    await this.getBrandByIdOrThrow(id);
+
     return prisma.brand.update({
       where: { id },
       data: {
@@ -67,6 +82,8 @@ class BrandService {
   }
 
   async deleteBrand(id: bigint) {
+    await this.getBrandByIdOrThrow(id);
+
     return prisma.brand.delete({ where: { id } });
   }
 }

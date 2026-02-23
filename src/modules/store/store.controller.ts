@@ -1,8 +1,6 @@
 import { Request, Response } from 'express';
 import { StatusCodes } from 'http-status-codes';
 
-import { ApiError } from '@/shared/http/apiError.error';
-import { errorCodes } from '@/shared/http/errorCodes.constant';
 import responseService from '@/shared/services/response.service';
 import { TypedAuthenticatedRequest } from '@/types/express';
 import type { StoreDTO } from './store.dto';
@@ -43,11 +41,7 @@ async function getStoreById(req: Request, response: Response) {
 
   const { parsedParams: params } = request;
 
-  const store = await storeService.getStoreById(params.storeId);
-
-  if (!store) {
-    throw new ApiError(errorCodes.store.notFound, 'Store not found', StatusCodes.NOT_FOUND);
-  }
+  const store = await storeService.getStoreByIdOrThrow(params.storeId);
 
   responseService.success(response, {
     message: 'Store fetched successfully',
@@ -74,12 +68,6 @@ async function updateStore(req: Request, response: Response) {
 
   const { parsedBody: body, parsedParams: params } = request;
 
-  const store = await storeService.getStoreById(params.storeId);
-
-  if (!store) {
-    throw new ApiError(errorCodes.store.notFound, 'Store not found', StatusCodes.NOT_FOUND);
-  }
-
   const updatedStore = await storeService.updateStore(params.storeId, body);
 
   responseService.success(response, {
@@ -92,12 +80,6 @@ async function deleteStore(req: Request, response: Response) {
   const request = req as TypedAuthenticatedRequest<StoreDTO['getStoreById']>;
 
   const { parsedParams: params } = request;
-
-  const store = await storeService.getStoreById(params.storeId);
-
-  if (!store) {
-    throw new ApiError(errorCodes.store.notFound, 'Store not found', StatusCodes.NOT_FOUND);
-  }
 
   const deletedStore = await storeService.deleteStore(params.storeId);
 

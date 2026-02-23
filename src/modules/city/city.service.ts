@@ -1,4 +1,7 @@
 import prisma from '@/apps/prisma';
+import { StatusCodes } from 'http-status-codes';
+import { ApiError } from '@/shared/http/apiError.error';
+import { errorCodes } from '@/shared/http/errorCodes.constant';
 import { CityCreateBody, CityQueryFilter, CityUpdateBody } from './city.dto';
 import { buildCityFilters } from './city.utils';
 
@@ -43,6 +46,16 @@ class CityService {
     return prisma.city.findUnique({ where: { id } });
   }
 
+  async getCityByIdOrThrow(id: bigint) {
+    const city = await this.getCityById(id);
+
+    if (!city) {
+      throw new ApiError(errorCodes.city.notFound, 'City not found', StatusCodes.NOT_FOUND);
+    }
+
+    return city;
+  }
+
   async createCity(data: CityCreateBody) {
     return prisma.city.create({
       data: {
@@ -53,6 +66,8 @@ class CityService {
   }
 
   async updateCity(id: bigint, data: CityUpdateBody) {
+    await this.getCityByIdOrThrow(id);
+
     return prisma.city.update({
       where: { id },
       data: {
@@ -63,6 +78,8 @@ class CityService {
   }
 
   async deleteCity(id: bigint) {
+    await this.getCityByIdOrThrow(id);
+
     return prisma.city.delete({ where: { id } });
   }
 }

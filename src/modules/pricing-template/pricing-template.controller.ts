@@ -1,8 +1,6 @@
 import { Request, Response } from 'express';
 import { StatusCodes } from 'http-status-codes';
 
-import { ApiError } from '@/shared/http/apiError.error';
-import { errorCodes } from '@/shared/http/errorCodes.constant';
 import responseService from '@/shared/services/response.service';
 import { TypedAuthenticatedRequest } from '@/types/express';
 import type { PricingTemplateDTO } from './pricing-template.dto';
@@ -47,15 +45,9 @@ async function getPricingTemplateById(req: Request, response: Response) {
 
   const { parsedParams: params } = request;
 
-  const pricingTemplate = await pricingTemplateService.getPricingTemplateById(params.pricingTemplateId);
-
-  if (!pricingTemplate) {
-    throw new ApiError(
-      errorCodes.pricingTemplate.notFound,
-      'Pricing template not found',
-      StatusCodes.NOT_FOUND
-    );
-  }
+  const pricingTemplate = await pricingTemplateService.getPricingTemplateByIdOrThrow(
+    params.pricingTemplateId
+  );
 
   responseService.success(response, {
     message: 'Pricing template fetched successfully',
@@ -82,16 +74,6 @@ async function updatePricingTemplate(req: Request, response: Response) {
 
   const { parsedBody: body, parsedParams: params } = request;
 
-  const pricingTemplate = await pricingTemplateService.getPricingTemplateById(params.pricingTemplateId);
-
-  if (!pricingTemplate) {
-    throw new ApiError(
-      errorCodes.pricingTemplate.notFound,
-      'Pricing template not found',
-      StatusCodes.NOT_FOUND
-    );
-  }
-
   const updatedPricingTemplate = await pricingTemplateService.updatePricingTemplate(
     params.pricingTemplateId,
     body
@@ -108,16 +90,6 @@ async function deletePricingTemplate(req: Request, response: Response) {
 
   const { parsedParams: params } = request;
 
-  const pricingTemplate = await pricingTemplateService.getPricingTemplateById(params.pricingTemplateId);
-
-  if (!pricingTemplate) {
-    throw new ApiError(
-      errorCodes.pricingTemplate.notFound,
-      'Pricing template not found',
-      StatusCodes.NOT_FOUND
-    );
-  }
-
   const deletedPricingTemplate = await pricingTemplateService.deletePricingTemplate(
     params.pricingTemplateId
   );
@@ -132,16 +104,6 @@ async function getPricingTemplateZones(req: Request, response: Response) {
   const request = req as TypedAuthenticatedRequest<PricingTemplateDTO['getPricingTemplateById']>;
 
   const { parsedParams: params } = request;
-
-  const pricingTemplate = await pricingTemplateService.getPricingTemplateById(params.pricingTemplateId);
-
-  if (!pricingTemplate) {
-    throw new ApiError(
-      errorCodes.pricingTemplate.notFound,
-      'Pricing template not found',
-      StatusCodes.NOT_FOUND
-    );
-  }
 
   const pricingTemplateZones = await pricingTemplateService.getPricingTemplateZones(
     params.pricingTemplateId

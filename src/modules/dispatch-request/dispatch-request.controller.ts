@@ -1,8 +1,5 @@
 import { Request, Response } from 'express';
-import { StatusCodes } from 'http-status-codes';
 
-import { ApiError } from '@/shared/http/apiError.error';
-import { errorCodes } from '@/shared/http/errorCodes.constant';
 import responseService from '@/shared/services/response.service';
 import { TypedAuthenticatedRequest } from '@/types/express';
 import type { DispatchRequestDTO } from './dispatch-request.dto';
@@ -49,17 +46,9 @@ async function getDispatchRequestById(req: Request, response: Response) {
 
   const { parsedParams: params } = request;
 
-  const dispatchRequest = await dispatchRequestService.getDispatchRequestById(
+  const dispatchRequest = await dispatchRequestService.getDispatchRequestByIdOrThrow(
     params.dispatchRequestId
   );
-
-  if (!dispatchRequest) {
-    throw new ApiError(
-      errorCodes.dispatchRequest.notFound,
-      'Dispatch request not found',
-      StatusCodes.NOT_FOUND
-    );
-  }
 
   responseService.success(response, {
     message: 'Dispatch request fetched successfully',
@@ -71,18 +60,6 @@ async function deleteDispatchRequest(req: Request, response: Response) {
   const request = req as TypedAuthenticatedRequest<DispatchRequestDTO['getDispatchRequestById']>;
 
   const { parsedParams: params } = request;
-
-  const dispatchRequest = await dispatchRequestService.getDispatchRequestById(
-    params.dispatchRequestId
-  );
-
-  if (!dispatchRequest) {
-    throw new ApiError(
-      errorCodes.dispatchRequest.notFound,
-      'Dispatch request not found',
-      StatusCodes.NOT_FOUND
-    );
-  }
 
   const deletedDispatchRequest = await dispatchRequestService.deleteDispatchRequest(
     params.dispatchRequestId

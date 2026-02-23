@@ -63,6 +63,16 @@ class StoreUserService {
     return prisma.storeUser.findUnique({ where: { id } });
   }
 
+  async getStoreUserByIdOrThrow(id: bigint) {
+    const storeUser = await this.getStoreUserById(id);
+
+    if (!storeUser) {
+      throw new ApiError(errorCodes.storeUser.notFound, 'Store user not found', StatusCodes.NOT_FOUND);
+    }
+
+    return storeUser;
+  }
+
   async createStoreUser(data: StoreUserCreateBody) {
     await this.validateStoreExist(data.storeId);
 
@@ -88,6 +98,8 @@ class StoreUserService {
   }
 
   async updateStoreUser(id: bigint, data: StoreUserUpdateBody) {
+    await this.getStoreUserByIdOrThrow(id);
+
     if (data.storeId) {
       await this.validateStoreExist(data.storeId);
     }
@@ -109,6 +121,8 @@ class StoreUserService {
   }
 
   async deleteStoreUser(id: bigint) {
+    await this.getStoreUserByIdOrThrow(id);
+
     return prisma.storeUser.delete({ where: { id } });
   }
 

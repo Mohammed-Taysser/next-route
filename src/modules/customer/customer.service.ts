@@ -1,4 +1,7 @@
 import prisma from '@/apps/prisma';
+import { StatusCodes } from 'http-status-codes';
+import { ApiError } from '@/shared/http/apiError.error';
+import { errorCodes } from '@/shared/http/errorCodes.constant';
 import { CustomerCreateBody, CustomerQueryFilter, CustomerUpdateBody } from './customer.dto';
 import { buildCustomerFilters } from './customer.utils';
 
@@ -43,6 +46,16 @@ class CustomerService {
     return prisma.customer.findUnique({ where: { id } });
   }
 
+  async getCustomerByIdOrThrow(id: bigint) {
+    const customer = await this.getCustomerById(id);
+
+    if (!customer) {
+      throw new ApiError(errorCodes.customer.notFound, 'Customer not found', StatusCodes.NOT_FOUND);
+    }
+
+    return customer;
+  }
+
   async createCustomer(data: CustomerCreateBody) {
     return prisma.customer.create({
       data: {
@@ -57,6 +70,8 @@ class CustomerService {
   }
 
   async updateCustomer(id: bigint, data: CustomerUpdateBody) {
+    await this.getCustomerByIdOrThrow(id);
+
     return prisma.customer.update({
       where: { id },
       data: {
@@ -70,6 +85,8 @@ class CustomerService {
   }
 
   async deleteCustomer(id: bigint) {
+    await this.getCustomerByIdOrThrow(id);
+
     return prisma.customer.delete({ where: { id } });
   }
 }

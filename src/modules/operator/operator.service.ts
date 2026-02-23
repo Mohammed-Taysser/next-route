@@ -1,4 +1,7 @@
 import prisma from '@/apps/prisma';
+import { StatusCodes } from 'http-status-codes';
+import { ApiError } from '@/shared/http/apiError.error';
+import { errorCodes } from '@/shared/http/errorCodes.constant';
 import tokenService from '@/shared/services/token.service';
 import { OperatorCreateBody, OperatorQueryFilter, OperatorUpdateBody } from './operator.dto';
 import { buildOperatorFilters } from './operator.utils';
@@ -59,6 +62,16 @@ class OperatorService {
     return prisma.operator.findUnique({ where: { id } });
   }
 
+  async getOperatorByIdOrThrow(id: bigint) {
+    const operator = await this.getOperatorById(id);
+
+    if (!operator) {
+      throw new ApiError(errorCodes.auth.operatorNotFound, 'Operator not found', StatusCodes.NOT_FOUND);
+    }
+
+    return operator;
+  }
+
   async createOperator(data: OperatorCreateBody) {
     const hashedPassword = await tokenService.hash(data.password);
 
@@ -78,6 +91,8 @@ class OperatorService {
   }
 
   async updateOperator(id: bigint, data: OperatorUpdateBody) {
+    await this.getOperatorByIdOrThrow(id);
+
     return prisma.operator.update({
       where: { id },
       data: {
@@ -93,6 +108,8 @@ class OperatorService {
   }
 
   async deleteOperator(id: bigint) {
+    await this.getOperatorByIdOrThrow(id);
+
     return prisma.operator.delete({ where: { id } });
   }
 }

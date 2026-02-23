@@ -1,8 +1,6 @@
 import { Request, Response } from 'express';
 import { StatusCodes } from 'http-status-codes';
 
-import { ApiError } from '@/shared/http/apiError.error';
-import { errorCodes } from '@/shared/http/errorCodes.constant';
 import responseService from '@/shared/services/response.service';
 import { TypedAuthenticatedRequest } from '@/types/express';
 import type { HubDTO } from './hub.dto';
@@ -43,11 +41,7 @@ async function getHubById(req: Request, response: Response) {
 
   const { parsedParams: params } = request;
 
-  const hub = await hubService.getHubById(params.hubId);
-
-  if (!hub) {
-    throw new ApiError(errorCodes.auth.hubNotFound, 'Hub not found', StatusCodes.NOT_FOUND);
-  }
+  const hub = await hubService.getHubByIdOrThrow(params.hubId);
 
   responseService.success(response, {
     message: 'Hub fetched successfully',
@@ -86,12 +80,6 @@ async function deleteHub(req: Request, response: Response) {
   const request = req as TypedAuthenticatedRequest<HubDTO['getHubById']>;
 
   const { parsedParams: params } = request;
-
-  const hub = await hubService.getHubById(params.hubId);
-
-  if (!hub) {
-    throw new ApiError(errorCodes.auth.hubNotFound, 'Hub not found', StatusCodes.NOT_FOUND);
-  }
 
   const deletedHub = await hubService.deleteHub(params.hubId);
 

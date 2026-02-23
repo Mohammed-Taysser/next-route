@@ -1,8 +1,6 @@
 import { Request, Response } from 'express';
 import { StatusCodes } from 'http-status-codes';
 
-import { ApiError } from '@/shared/http/apiError.error';
-import { errorCodes } from '@/shared/http/errorCodes.constant';
 import responseService from '@/shared/services/response.service';
 import { TypedAuthenticatedRequest } from '@/types/express';
 import type { InvoiceDTO } from './invoice.dto';
@@ -43,11 +41,7 @@ async function getInvoiceById(req: Request, response: Response) {
 
   const { parsedParams: params } = request;
 
-  const invoice = await invoiceService.getInvoiceById(params.invoiceId);
-
-  if (!invoice) {
-    throw new ApiError(errorCodes.invoice.notFound, 'Invoice not found', StatusCodes.NOT_FOUND);
-  }
+  const invoice = await invoiceService.getInvoiceByIdOrThrow(params.invoiceId);
 
   responseService.success(response, {
     message: 'Invoice fetched successfully',
@@ -74,12 +68,6 @@ async function updateInvoice(req: Request, response: Response) {
 
   const { parsedBody: body, parsedParams: params } = request;
 
-  const invoice = await invoiceService.getInvoiceById(params.invoiceId);
-
-  if (!invoice) {
-    throw new ApiError(errorCodes.invoice.notFound, 'Invoice not found', StatusCodes.NOT_FOUND);
-  }
-
   const updatedInvoice = await invoiceService.updateInvoice(params.invoiceId, body);
 
   responseService.success(response, {
@@ -92,12 +80,6 @@ async function deleteInvoice(req: Request, response: Response) {
   const request = req as TypedAuthenticatedRequest<InvoiceDTO['getInvoiceById']>;
 
   const { parsedParams: params } = request;
-
-  const invoice = await invoiceService.getInvoiceById(params.invoiceId);
-
-  if (!invoice) {
-    throw new ApiError(errorCodes.invoice.notFound, 'Invoice not found', StatusCodes.NOT_FOUND);
-  }
 
   const deletedInvoice = await invoiceService.deleteInvoice(params.invoiceId);
 

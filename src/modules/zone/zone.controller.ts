@@ -1,8 +1,6 @@
 import { Request, Response } from 'express';
 import { StatusCodes } from 'http-status-codes';
 
-import { ApiError } from '@/shared/http/apiError.error';
-import { errorCodes } from '@/shared/http/errorCodes.constant';
 import responseService from '@/shared/services/response.service';
 import { TypedAuthenticatedRequest } from '@/types/express';
 import type { ZoneDTO } from './zone.dto';
@@ -43,11 +41,7 @@ async function getZoneById(req: Request, response: Response) {
 
   const { parsedParams: params } = request;
 
-  const zone = await zoneService.getZoneById(params.zoneId);
-
-  if (!zone) {
-    throw new ApiError(errorCodes.zone.notFound, 'Zone not found', StatusCodes.NOT_FOUND);
-  }
+  const zone = await zoneService.getZoneByIdOrThrow(params.zoneId);
 
   responseService.success(response, {
     message: 'Zone fetched successfully',
@@ -74,12 +68,6 @@ async function updateZone(req: Request, response: Response) {
 
   const { parsedBody: body, parsedParams: params } = request;
 
-  const zone = await zoneService.getZoneById(params.zoneId);
-
-  if (!zone) {
-    throw new ApiError(errorCodes.zone.notFound, 'Zone not found', StatusCodes.NOT_FOUND);
-  }
-
   const updatedZone = await zoneService.updateZone(params.zoneId, body);
 
   responseService.success(response, {
@@ -92,12 +80,6 @@ async function deleteZone(req: Request, response: Response) {
   const request = req as TypedAuthenticatedRequest<ZoneDTO['getZoneById']>;
 
   const { parsedParams: params } = request;
-
-  const zone = await zoneService.getZoneById(params.zoneId);
-
-  if (!zone) {
-    throw new ApiError(errorCodes.zone.notFound, 'Zone not found', StatusCodes.NOT_FOUND);
-  }
 
   const deletedZone = await zoneService.deleteZone(params.zoneId);
 

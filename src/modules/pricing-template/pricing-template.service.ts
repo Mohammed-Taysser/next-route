@@ -50,6 +50,20 @@ class PricingTemplateService {
     return prisma.pricingTemplate.findUnique({ where: { id } });
   }
 
+  async getPricingTemplateByIdOrThrow(id: bigint) {
+    const pricingTemplate = await this.getPricingTemplateById(id);
+
+    if (!pricingTemplate) {
+      throw new ApiError(
+        errorCodes.pricingTemplate.notFound,
+        'Pricing template not found',
+        StatusCodes.NOT_FOUND
+      );
+    }
+
+    return pricingTemplate;
+  }
+
   async createPricingTemplate(data: PricingTemplateCreateBody) {
     await this.validateHubExist(data.hubId);
 
@@ -83,6 +97,8 @@ class PricingTemplateService {
   }
 
   async updatePricingTemplate(id: bigint, data: PricingTemplateUpdateBody) {
+    await this.getPricingTemplateByIdOrThrow(id);
+
     if (data.hubId) {
       await this.validateHubExist(data.hubId);
     }
@@ -123,10 +139,14 @@ class PricingTemplateService {
   }
 
   async deletePricingTemplate(id: bigint) {
+    await this.getPricingTemplateByIdOrThrow(id);
+
     return prisma.pricingTemplate.delete({ where: { id } });
   }
 
   async getPricingTemplateZones(pricingTemplateId: bigint) {
+    await this.getPricingTemplateByIdOrThrow(pricingTemplateId);
+
     return prisma.pricingTemplateZone.findMany({
       where: { pricingTemplateId },
       include: {

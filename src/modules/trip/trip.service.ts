@@ -1,4 +1,7 @@
 import prisma from '@/apps/prisma';
+import { StatusCodes } from 'http-status-codes';
+import { ApiError } from '@/shared/http/apiError.error';
+import { errorCodes } from '@/shared/http/errorCodes.constant';
 import { TripQueryFilter } from './trip.dto';
 import { buildTripFilters } from './trip.utils';
 
@@ -44,15 +47,31 @@ class TripService {
     return prisma.trip.findUnique({ where: { id } });
   }
 
+  async getTripByIdOrThrow(id: bigint) {
+    const trip = await this.getTripById(id);
+
+    if (!trip) {
+      throw new ApiError(errorCodes.trip.notFound, 'Trip not found', StatusCodes.NOT_FOUND);
+    }
+
+    return trip;
+  }
+
   async deleteTrip(id: bigint) {
+    await this.getTripByIdOrThrow(id);
+
     return prisma.trip.delete({ where: { id } });
   }
 
   async getTripOrders(tripId: bigint) {
+    await this.getTripByIdOrThrow(tripId);
+
     return prisma.trip.findUnique({ where: { id: tripId } }).orders();
   }
 
   async getTripRoutes(tripId: bigint) {
+    await this.getTripByIdOrThrow(tripId);
+
     return prisma.trip.findUnique({ where: { id: tripId } }).tripLocations();
   }
 }

@@ -77,11 +77,7 @@ async function switchUser(req: Request, response: Response) {
   const request = req as TypedRequest<AuthDTO['switchUser']>;
   const { userId } = request.parsedBody;
 
-  const user = await authService.getUserById(userId);
-
-  if (!user) {
-    throw new ApiError(errorCodes.auth.userNotFound, 'User not found', StatusCodes.NOT_FOUND);
-  }
+  const user = await authService.getUserByIdOrThrow(userId);
 
   const payload = { id: user.id, email: user.email };
 

@@ -1,8 +1,6 @@
 import { Request, Response } from 'express';
 import { StatusCodes } from 'http-status-codes';
 
-import { ApiError } from '@/shared/http/apiError.error';
-import { errorCodes } from '@/shared/http/errorCodes.constant';
 import responseService from '@/shared/services/response.service';
 import { TypedAuthenticatedRequest } from '@/types/express';
 import type { CustomerDTO } from './customer.dto';
@@ -43,11 +41,7 @@ async function getCustomerById(req: Request, response: Response) {
 
   const { parsedParams: params } = request;
 
-  const customer = await customerService.getCustomerById(params.customerId);
-
-  if (!customer) {
-    throw new ApiError(errorCodes.customer.notFound, 'Customer not found', StatusCodes.NOT_FOUND);
-  }
+  const customer = await customerService.getCustomerByIdOrThrow(params.customerId);
 
   responseService.success(response, {
     message: 'Customer fetched successfully',
@@ -74,12 +68,6 @@ async function updateCustomer(req: Request, response: Response) {
 
   const { parsedBody: body, parsedParams: params } = request;
 
-  const customer = await customerService.getCustomerById(params.customerId);
-
-  if (!customer) {
-    throw new ApiError(errorCodes.customer.notFound, 'Customer not found', StatusCodes.NOT_FOUND);
-  }
-
   const updatedCustomer = await customerService.updateCustomer(params.customerId, body);
 
   responseService.success(response, {
@@ -92,12 +80,6 @@ async function deleteCustomer(req: Request, response: Response) {
   const request = req as TypedAuthenticatedRequest<CustomerDTO['getCustomerById']>;
 
   const { parsedParams: params } = request;
-
-  const customer = await customerService.getCustomerById(params.customerId);
-
-  if (!customer) {
-    throw new ApiError(errorCodes.customer.notFound, 'Customer not found', StatusCodes.NOT_FOUND);
-  }
 
   const deletedCustomer = await customerService.deleteCustomer(params.customerId);
 

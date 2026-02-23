@@ -47,6 +47,16 @@ class HubService {
     return prisma.hub.findUnique({ where: { id } });
   }
 
+  async getHubByIdOrThrow(id: bigint) {
+    const hub = await this.getHubById(id);
+
+    if (!hub) {
+      throw new ApiError(errorCodes.hub.notFound, 'Hub not found', StatusCodes.NOT_FOUND);
+    }
+
+    return hub;
+  }
+
   async createHub(data: HubCreateBody) {
     await this.validateZoneExist(data.zoneId);
     await this.validateZonesExist(data.servedZoneIds);
@@ -70,6 +80,8 @@ class HubService {
   }
 
   async updateHub(id: bigint, data: HubUpdateBody) {
+    await this.getHubByIdOrThrow(id);
+
     if (data.zoneId) {
       await this.validateZoneExist(data.zoneId);
     }
@@ -101,6 +113,8 @@ class HubService {
   }
 
   async deleteHub(id: bigint) {
+    await this.getHubByIdOrThrow(id);
+
     return prisma.hub.delete({ where: { id } });
   }
 

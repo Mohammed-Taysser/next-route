@@ -1,8 +1,5 @@
 import { Request, Response } from 'express';
-import { StatusCodes } from 'http-status-codes';
 
-import { ApiError } from '@/shared/http/apiError.error';
-import { errorCodes } from '@/shared/http/errorCodes.constant';
 import responseService from '@/shared/services/response.service';
 import { TypedAuthenticatedRequest } from '@/types/express';
 import type { TripDTO } from './trip.dto';
@@ -43,11 +40,7 @@ async function getTripById(req: Request, response: Response) {
 
   const { parsedParams: params } = request;
 
-  const trip = await tripService.getTripById(params.tripId);
-
-  if (!trip) {
-    throw new ApiError(errorCodes.trip.notFound, 'Trip not found', StatusCodes.NOT_FOUND);
-  }
+  const trip = await tripService.getTripByIdOrThrow(params.tripId);
 
   responseService.success(response, {
     message: 'Trip fetched successfully',
@@ -59,12 +52,6 @@ async function deleteTrip(req: Request, response: Response) {
   const request = req as TypedAuthenticatedRequest<TripDTO['getTripById']>;
 
   const { parsedParams: params } = request;
-
-  const trip = await tripService.getTripById(params.tripId);
-
-  if (!trip) {
-    throw new ApiError(errorCodes.trip.notFound, 'Trip not found', StatusCodes.NOT_FOUND);
-  }
 
   const deletedTrip = await tripService.deleteTrip(params.tripId);
 

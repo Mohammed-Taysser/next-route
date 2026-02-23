@@ -1,8 +1,6 @@
 import { Request, Response } from 'express';
 import { StatusCodes } from 'http-status-codes';
 
-import { ApiError } from '@/shared/http/apiError.error';
-import { errorCodes } from '@/shared/http/errorCodes.constant';
 import responseService from '@/shared/services/response.service';
 import { TypedAuthenticatedRequest } from '@/types/express';
 import type { BrandDTO } from './brand.dto';
@@ -43,11 +41,7 @@ async function getBrandById(req: Request, response: Response) {
 
   const { parsedParams: params } = request;
 
-  const brand = await brandService.getBrandById(params.brandId);
-
-  if (!brand) {
-    throw new ApiError(errorCodes.brand.notFound, 'Brand not found', StatusCodes.NOT_FOUND);
-  }
+  const brand = await brandService.getBrandByIdOrThrow(params.brandId);
 
   responseService.success(response, {
     message: 'Brand fetched successfully',
@@ -74,12 +68,6 @@ async function updateBrand(req: Request, response: Response) {
 
   const { parsedBody: body, parsedParams: params } = request;
 
-  const brand = await brandService.getBrandById(params.brandId);
-
-  if (!brand) {
-    throw new ApiError(errorCodes.brand.notFound, 'Brand not found', StatusCodes.NOT_FOUND);
-  }
-
   const updatedBrand = await brandService.updateBrand(params.brandId, body);
 
   responseService.success(response, {
@@ -92,12 +80,6 @@ async function deleteBrand(req: Request, response: Response) {
   const request = req as TypedAuthenticatedRequest<BrandDTO['getBrandById']>;
 
   const { parsedParams: params } = request;
-
-  const brand = await brandService.getBrandById(params.brandId);
-
-  if (!brand) {
-    throw new ApiError(errorCodes.brand.notFound, 'Brand not found', StatusCodes.NOT_FOUND);
-  }
 
   const deletedBrand = await brandService.deleteBrand(params.brandId);
 

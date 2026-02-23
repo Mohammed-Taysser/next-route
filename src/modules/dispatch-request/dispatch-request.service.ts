@@ -1,4 +1,7 @@
 import prisma from '@/apps/prisma';
+import { StatusCodes } from 'http-status-codes';
+import { ApiError } from '@/shared/http/apiError.error';
+import { errorCodes } from '@/shared/http/errorCodes.constant';
 import { DispatchRequestQueryFilter } from './dispatch-request.dto';
 import { buildDispatchRequestFilters } from './dispatch-request.utils';
 
@@ -49,15 +52,35 @@ class DispatchRequestService {
     return prisma.dispatchRequest.findUnique({ where: { id } });
   }
 
+  async getDispatchRequestByIdOrThrow(id: bigint) {
+    const dispatchRequest = await this.getDispatchRequestById(id);
+
+    if (!dispatchRequest) {
+      throw new ApiError(
+        errorCodes.dispatchRequest.notFound,
+        'Dispatch request not found',
+        StatusCodes.NOT_FOUND
+      );
+    }
+
+    return dispatchRequest;
+  }
+
   async deleteDispatchRequest(id: bigint) {
+    await this.getDispatchRequestByIdOrThrow(id);
+
     return prisma.dispatchRequest.delete({ where: { id } });
   }
 
   async getDispatchRequestOrders(dispatchRequestId: bigint) {
+    await this.getDispatchRequestByIdOrThrow(dispatchRequestId);
+
     return prisma.dispatchRequest.findUnique({ where: { id: dispatchRequestId } }).orders();
   }
 
   async getDispatchRequestActiveTrip(dispatchRequestId: bigint) {
+    await this.getDispatchRequestByIdOrThrow(dispatchRequestId);
+
     return prisma.trip.findFirst({
       where: {
         orders: {

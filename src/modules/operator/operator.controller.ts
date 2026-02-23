@@ -1,8 +1,6 @@
 import { Request, Response } from 'express';
 import { StatusCodes } from 'http-status-codes';
 
-import { ApiError } from '@/shared/http/apiError.error';
-import { errorCodes } from '@/shared/http/errorCodes.constant';
 import responseService from '@/shared/services/response.service';
 import { TypedAuthenticatedRequest } from '@/types/express';
 import type { OperatorDTO } from './operator.dto';
@@ -43,15 +41,7 @@ async function getOperatorById(req: Request, response: Response) {
 
   const { parsedParams: params } = request;
 
-  const operator = await operatorService.getOperatorById(params.operatorId);
-
-  if (!operator) {
-    throw new ApiError(
-      errorCodes.auth.operatorNotFound,
-      'Operator not found',
-      StatusCodes.NOT_FOUND
-    );
-  }
+  const operator = await operatorService.getOperatorByIdOrThrow(params.operatorId);
 
   responseService.success(response, {
     message: 'Operator fetched successfully',
@@ -78,16 +68,6 @@ async function updateOperator(req: Request, response: Response) {
 
   const { parsedBody: body, parsedParams: params } = request;
 
-  const operator = await operatorService.getOperatorById(params.operatorId);
-
-  if (!operator) {
-    throw new ApiError(
-      errorCodes.auth.operatorNotFound,
-      'Operator not found',
-      StatusCodes.NOT_FOUND
-    );
-  }
-
   const updatedOperator = await operatorService.updateOperator(params.operatorId, body);
 
   responseService.success(response, {
@@ -100,16 +80,6 @@ async function deleteOperator(req: Request, response: Response) {
   const request = req as TypedAuthenticatedRequest<OperatorDTO['getOperatorById']>;
 
   const { parsedParams: params } = request;
-
-  const operator = await operatorService.getOperatorById(params.operatorId);
-
-  if (!operator) {
-    throw new ApiError(
-      errorCodes.auth.operatorNotFound,
-      'Operator not found',
-      StatusCodes.NOT_FOUND
-    );
-  }
 
   const deletedOperator = await operatorService.deleteOperator(params.operatorId);
 

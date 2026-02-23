@@ -1,4 +1,5 @@
 import prisma from '@/apps/prisma';
+import { StatusCodes } from 'http-status-codes';
 import { InvoiceCreateBody, InvoiceQueryFilter, InvoiceUpdateBody } from './invoice.dto';
 import { buildInvoiceFilters } from './invoice.utils';
 import { ApiError } from '@/shared/http/apiError.error';
@@ -47,6 +48,16 @@ class InvoiceService {
     return prisma.invoice.findUnique({ where: { id } });
   }
 
+  async getInvoiceByIdOrThrow(id: bigint) {
+    const invoice = await this.getInvoiceById(id);
+
+    if (!invoice) {
+      throw new ApiError(errorCodes.invoice.notFound, 'Invoice not found', StatusCodes.NOT_FOUND);
+    }
+
+    return invoice;
+  }
+
   async createInvoice(data: InvoiceCreateBody) {
     await this.validateOrdersExist(data.orderIds);
 
@@ -62,6 +73,8 @@ class InvoiceService {
   }
 
   async updateInvoice(id: bigint, data: InvoiceUpdateBody) {
+    await this.getInvoiceByIdOrThrow(id);
+
     if (data.orderIds) {
       await this.validateOrdersExist(data.orderIds);
     }
@@ -79,6 +92,8 @@ class InvoiceService {
   }
 
   async deleteInvoice(id: bigint) {
+    await this.getInvoiceByIdOrThrow(id);
+
     return prisma.invoice.delete({ where: { id } });
   }
 
@@ -93,7 +108,11 @@ class InvoiceService {
     const invalidIds = orderIds.filter((id) => !existingIds.has(id));
 
     if (invalidIds.length > 0) {
-      throw new ApiError(errorCodes.order.notFound, `Invalid order IDs: ${invalidIds.join(' | ')}`);
+      throw new ApiError(
+        errorCodes.order.notFound,
+        `Invalid order IDs: ${invalidIds.join(' | ')}`,
+        StatusCodes.NOT_FOUND
+      );
     }
 
     return true;

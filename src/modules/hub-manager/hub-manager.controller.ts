@@ -1,8 +1,6 @@
 import { Request, Response } from 'express';
 import { StatusCodes } from 'http-status-codes';
 
-import { ApiError } from '@/shared/http/apiError.error';
-import { errorCodes } from '@/shared/http/errorCodes.constant';
 import responseService from '@/shared/services/response.service';
 import { TypedAuthenticatedRequest } from '@/types/express';
 import type { HubManagerDTO } from './hub-manager.dto';
@@ -47,15 +45,7 @@ async function getHubManagerById(req: Request, response: Response) {
 
   const { parsedParams: params } = request;
 
-  const hubManager = await hubManagerService.getHubManagerById(params.hubManagerId);
-
-  if (!hubManager) {
-    throw new ApiError(
-      errorCodes.auth.hubManagerNotFound,
-      'HubManager not found',
-      StatusCodes.NOT_FOUND
-    );
-  }
+  const hubManager = await hubManagerService.getHubManagerByIdOrThrow(params.hubManagerId);
 
   responseService.success(response, {
     message: 'HubManager fetched successfully',
@@ -82,16 +72,6 @@ async function updateHubManager(req: Request, response: Response) {
 
   const { parsedBody: body, parsedParams: params } = request;
 
-  const hubManager = await hubManagerService.getHubManagerById(params.hubManagerId);
-
-  if (!hubManager) {
-    throw new ApiError(
-      errorCodes.auth.hubManagerNotFound,
-      'HubManager not found',
-      StatusCodes.NOT_FOUND
-    );
-  }
-
   const updatedHubManager = await hubManagerService.updateHubManager(params.hubManagerId, body);
 
   responseService.success(response, {
@@ -104,16 +84,6 @@ async function deleteHubManager(req: Request, response: Response) {
   const request = req as TypedAuthenticatedRequest<HubManagerDTO['getHubManagerById']>;
 
   const { parsedParams: params } = request;
-
-  const hubManager = await hubManagerService.getHubManagerById(params.hubManagerId);
-
-  if (!hubManager) {
-    throw new ApiError(
-      errorCodes.auth.hubManagerNotFound,
-      'HubManager not found',
-      StatusCodes.NOT_FOUND
-    );
-  }
 
   const deletedHubManager = await hubManagerService.deleteHubManager(params.hubManagerId);
 

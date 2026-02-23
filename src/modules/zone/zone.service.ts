@@ -1,4 +1,7 @@
 import prisma from '@/apps/prisma';
+import { StatusCodes } from 'http-status-codes';
+import { ApiError } from '@/shared/http/apiError.error';
+import { errorCodes } from '@/shared/http/errorCodes.constant';
 import { connectIfExists } from '@/shared/utils/prisma.utils';
 import { ZoneCreateBody, ZoneQueryFilter, ZoneUpdateBody } from './zone.dto';
 import { buildZoneFilters } from './zone.utils';
@@ -44,6 +47,16 @@ class ZoneService {
     return prisma.zone.findUnique({ where: { id } });
   }
 
+  async getZoneByIdOrThrow(id: bigint) {
+    const zone = await this.getZoneById(id);
+
+    if (!zone) {
+      throw new ApiError(errorCodes.zone.notFound, 'Zone not found', StatusCodes.NOT_FOUND);
+    }
+
+    return zone;
+  }
+
   async createZone(data: ZoneCreateBody) {
     return prisma.zone.create({
       data: {
@@ -55,6 +68,8 @@ class ZoneService {
   }
 
   async updateZone(id: bigint, data: ZoneUpdateBody) {
+    await this.getZoneByIdOrThrow(id);
+
     return prisma.zone.update({
       where: { id },
       data: {
@@ -66,6 +81,8 @@ class ZoneService {
   }
 
   async deleteZone(id: bigint) {
+    await this.getZoneByIdOrThrow(id);
+
     return prisma.zone.delete({ where: { id } });
   }
 }

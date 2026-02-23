@@ -1,8 +1,6 @@
 import { Request, Response } from 'express';
 import { StatusCodes } from 'http-status-codes';
 
-import { ApiError } from '@/shared/http/apiError.error';
-import { errorCodes } from '@/shared/http/errorCodes.constant';
 import responseService from '@/shared/services/response.service';
 import { TypedAuthenticatedRequest } from '@/types/express';
 import type { RiderDTO } from './rider.dto';
@@ -43,11 +41,7 @@ async function getRiderById(req: Request, response: Response) {
 
   const { parsedParams: params } = request;
 
-  const rider = await riderService.getRiderById(params.riderId);
-
-  if (!rider) {
-    throw new ApiError(errorCodes.auth.riderNotFound, 'Rider not found', StatusCodes.NOT_FOUND);
-  }
+  const rider = await riderService.getRiderByIdOrThrow(params.riderId);
 
   responseService.success(response, {
     message: 'Rider fetched successfully',
@@ -74,12 +68,6 @@ async function updateRider(req: Request, response: Response) {
 
   const { parsedBody: body, parsedParams: params } = request;
 
-  const rider = await riderService.getRiderById(params.riderId);
-
-  if (!rider) {
-    throw new ApiError(errorCodes.auth.riderNotFound, 'Rider not found', StatusCodes.NOT_FOUND);
-  }
-
   const updatedRider = await riderService.updateRider(params.riderId, body);
 
   responseService.success(response, {
@@ -92,12 +80,6 @@ async function deleteRider(req: Request, response: Response) {
   const request = req as TypedAuthenticatedRequest<RiderDTO['getRiderById']>;
 
   const { parsedParams: params } = request;
-
-  const rider = await riderService.getRiderById(params.riderId);
-
-  if (!rider) {
-    throw new ApiError(errorCodes.auth.riderNotFound, 'Rider not found', StatusCodes.NOT_FOUND);
-  }
 
   const deletedRider = await riderService.deleteRider(params.riderId);
 

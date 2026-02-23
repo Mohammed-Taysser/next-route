@@ -1,8 +1,6 @@
 import { Request, Response } from 'express';
 import { StatusCodes } from 'http-status-codes';
 
-import { ApiError } from '@/shared/http/apiError.error';
-import { errorCodes } from '@/shared/http/errorCodes.constant';
 import responseService from '@/shared/services/response.service';
 import { TypedAuthenticatedRequest } from '@/types/express';
 import type { BrandUserDTO } from './brand-user.dto';
@@ -47,11 +45,7 @@ async function getBrandUserById(req: Request, response: Response) {
 
   const { parsedParams: params } = request;
 
-  const brandUser = await brandUserService.getBrandUserById(params.brandUserId);
-
-  if (!brandUser) {
-    throw new ApiError(errorCodes.store.notFound, 'Brand User not found', StatusCodes.NOT_FOUND);
-  }
+  const brandUser = await brandUserService.getBrandUserByIdOrThrow(params.brandUserId);
 
   responseService.success(response, {
     message: 'BrandUser fetched successfully',
@@ -78,16 +72,6 @@ async function updateBrandUser(req: Request, response: Response) {
 
   const { parsedBody: body, parsedParams: params } = request;
 
-  const brandUser = await brandUserService.getBrandUserById(params.brandUserId);
-
-  if (!brandUser) {
-    throw new ApiError(
-      errorCodes.brandUser.notFound,
-      'Brand User not found',
-      StatusCodes.NOT_FOUND
-    );
-  }
-
   const updatedBrandUser = await brandUserService.updateBrandUser(params.brandUserId, body);
 
   responseService.success(response, {
@@ -100,16 +84,6 @@ async function deleteBrandUser(req: Request, response: Response) {
   const request = req as TypedAuthenticatedRequest<BrandUserDTO['getBrandUserById']>;
 
   const { parsedParams: params } = request;
-
-  const brandUser = await brandUserService.getBrandUserById(params.brandUserId);
-
-  if (!brandUser) {
-    throw new ApiError(
-      errorCodes.brandUser.notFound,
-      'Brand User not found',
-      StatusCodes.NOT_FOUND
-    );
-  }
 
   const deletedBrandUser = await brandUserService.deleteBrandUser(params.brandUserId);
 

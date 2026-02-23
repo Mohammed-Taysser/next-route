@@ -1,8 +1,6 @@
 import { Request, Response } from 'express';
 import { StatusCodes } from 'http-status-codes';
 
-import { ApiError } from '@/shared/http/apiError.error';
-import { errorCodes } from '@/shared/http/errorCodes.constant';
 import responseService from '@/shared/services/response.service';
 import { TypedAuthenticatedRequest } from '@/types/express';
 import type { CityDTO } from './city.dto';
@@ -43,11 +41,7 @@ async function getCityById(req: Request, response: Response) {
 
   const { parsedParams: params } = request;
 
-  const city = await cityService.getCityById(params.cityId);
-
-  if (!city) {
-    throw new ApiError(errorCodes.city.notFound, 'City not found', StatusCodes.NOT_FOUND);
-  }
+  const city = await cityService.getCityByIdOrThrow(params.cityId);
 
   responseService.success(response, {
     message: 'City fetched successfully',
@@ -74,12 +68,6 @@ async function updateCity(req: Request, response: Response) {
 
   const { parsedBody: body, parsedParams: params } = request;
 
-  const city = await cityService.getCityById(params.cityId);
-
-  if (!city) {
-    throw new ApiError(errorCodes.city.notFound, 'City not found', StatusCodes.NOT_FOUND);
-  }
-
   const updatedCity = await cityService.updateCity(params.cityId, body);
 
   responseService.success(response, {
@@ -92,12 +80,6 @@ async function deleteCity(req: Request, response: Response) {
   const request = req as TypedAuthenticatedRequest<CityDTO['getCityById']>;
 
   const { parsedParams: params } = request;
-
-  const city = await cityService.getCityById(params.cityId);
-
-  if (!city) {
-    throw new ApiError(errorCodes.city.notFound, 'City not found', StatusCodes.NOT_FOUND);
-  }
 
   const deletedCity = await cityService.deleteCity(params.cityId);
 

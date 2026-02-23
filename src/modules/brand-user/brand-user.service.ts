@@ -63,6 +63,16 @@ class BrandUserService {
     return prisma.brandUser.findUnique({ where: { id } });
   }
 
+  async getBrandUserByIdOrThrow(id: bigint) {
+    const brandUser = await this.getBrandUserById(id);
+
+    if (!brandUser) {
+      throw new ApiError(errorCodes.brandUser.notFound, 'Brand user not found', StatusCodes.NOT_FOUND);
+    }
+
+    return brandUser;
+  }
+
   async createBrandUser(data: BrandUserCreateBody) {
     await this.validateBrandExist(data.brandId);
     await this.validateStoresExist(data.storeIds);
@@ -93,6 +103,8 @@ class BrandUserService {
   }
 
   async updateBrandUser(id: bigint, data: BrandUserUpdateBody) {
+    await this.getBrandUserByIdOrThrow(id);
+
     if (data.brandId) {
       await this.validateBrandExist(data.brandId);
     }
@@ -122,6 +134,8 @@ class BrandUserService {
   }
 
   async deleteBrandUser(id: bigint) {
+    await this.getBrandUserByIdOrThrow(id);
+
     return prisma.brandUser.delete({ where: { id } });
   }
 

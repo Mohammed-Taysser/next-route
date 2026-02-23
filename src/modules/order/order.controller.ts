@@ -1,8 +1,6 @@
 import { Request, Response } from 'express';
 import { StatusCodes } from 'http-status-codes';
 
-import { ApiError } from '@/shared/http/apiError.error';
-import { errorCodes } from '@/shared/http/errorCodes.constant';
 import responseService from '@/shared/services/response.service';
 import { TypedAuthenticatedRequest } from '@/types/express';
 import type { OrderDTO } from './order.dto';
@@ -43,11 +41,7 @@ async function getOrderById(req: Request, response: Response) {
 
   const { parsedParams: params } = request;
 
-  const order = await orderService.getOrderById(params.orderId);
-
-  if (!order) {
-    throw new ApiError(errorCodes.order.notFound, 'Order not found', StatusCodes.NOT_FOUND);
-  }
+  const order = await orderService.getOrderByIdOrThrow(params.orderId);
 
   responseService.success(response, {
     message: 'Order fetched successfully',
@@ -74,12 +68,6 @@ async function updateOrder(req: Request, response: Response) {
 
   const { parsedBody: body, parsedParams: params } = request;
 
-  const order = await orderService.getOrderById(params.orderId);
-
-  if (!order) {
-    throw new ApiError(errorCodes.order.notFound, 'Order not found', StatusCodes.NOT_FOUND);
-  }
-
   const updatedOrder = await orderService.updateOrder(params.orderId, body);
 
   responseService.success(response, {
@@ -92,12 +80,6 @@ async function deleteOrder(req: Request, response: Response) {
   const request = req as TypedAuthenticatedRequest<OrderDTO['getOrderById']>;
 
   const { parsedParams: params } = request;
-
-  const order = await orderService.getOrderById(params.orderId);
-
-  if (!order) {
-    throw new ApiError(errorCodes.order.notFound, 'Order not found', StatusCodes.NOT_FOUND);
-  }
 
   const deletedOrder = await orderService.deleteOrder(params.orderId);
 
