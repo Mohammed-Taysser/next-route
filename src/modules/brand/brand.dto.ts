@@ -1,4 +1,4 @@
-import { basePaginationSchema, resourceIdSchema } from '@/shared/dto/filter.dto';
+import { basePaginationSchema, dateRangeSchema, resourceIdSchema } from '@/shared/dto/filter.dto';
 import { z } from 'zod';
 
 const getBrandsListSchema = {
@@ -7,6 +7,7 @@ const getBrandsListSchema = {
     isActive: z.boolean().default(true),
     maxOrdersPerTrip: z.number().int().optional(),
     isReceiptRequired: z.boolean().optional(),
+    createdAt: dateRangeSchema.optional(),
   }),
 };
 
@@ -41,17 +42,5 @@ const brandDTO = {
   updateBrand: updateBrandSchema,
   getBrandById: getBrandByIdSchema,
 };
-
-type BrandQueryFilter = z.infer<BrandDTO['getBrandsList']['query']>;
-type BrandCreateBody = z.infer<BrandDTO['createBrand']['body']>;
-type BrandUpdateBody = z.infer<BrandDTO['updateBrand']['body']>;
-
-export type BrandDTO = {
-  createBrand: typeof createBrandSchema;
-  getBrandsList: typeof getBrandsListSchema;
-  updateBrand: typeof updateBrandSchema;
-  getBrandById: typeof getBrandByIdSchema;
-};
-export type { BrandCreateBody, BrandQueryFilter, BrandUpdateBody };
 
 export default brandDTO;

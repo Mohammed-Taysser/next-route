@@ -1,18 +1,19 @@
 import prisma from '@/apps/prisma';
-import { StatusCodes } from 'http-status-codes';
+import type { BasicListItem } from '@/shared/dto/list-options.dto';
 import { ApiError } from '@/shared/http/apiError.error';
 import { errorCodes } from '@/shared/http/errorCodes.constant';
-import { OrderCreateBody, OrderQueryFilter, OrderUpdateBody } from './order.dto';
+import { StatusCodes } from 'http-status-codes';
+import {
+  DeleteOrderOptions,
+  GetOrderListOptions,
+  OrderCreateBody,
+  OrderQueryFilter,
+  UpdateOrderOptions,
+} from './order.type';
 import { buildOrderFilters } from './order.utils';
 
-interface GetOrderListOptions {
-  page: number;
-  limit: number;
-  filters: OrderQueryFilter;
-}
-
 class OrderService {
-  async getOrderBasicList(filters: OrderQueryFilter) {
+  async getOrderBasicList(filters: OrderQueryFilter): Promise<BasicListItem[]> {
     const where = buildOrderFilters(filters);
 
     return prisma.order
@@ -76,7 +77,8 @@ class OrderService {
     });
   }
 
-  async updateOrder(id: bigint, data: OrderUpdateBody) {
+  async updateOrder(options: UpdateOrderOptions) {
+    const { id, data } = options;
     await this.getOrderByIdOrThrow(id);
 
     if (data.storeId) {
@@ -105,7 +107,8 @@ class OrderService {
     });
   }
 
-  async deleteOrder(id: bigint) {
+  async deleteOrder(options: DeleteOrderOptions) {
+    const { id } = options;
     await this.getOrderByIdOrThrow(id);
 
     return prisma.order.delete({ where: { id } });
@@ -118,11 +121,19 @@ class OrderService {
     });
 
     if (!store) {
-      throw new ApiError(errorCodes.store.notFound, `Invalid store ID: ${storeId}`, StatusCodes.NOT_FOUND);
+      throw new ApiError(
+        errorCodes.store.notFound,
+        `Invalid store ID: ${storeId}`,
+        StatusCodes.NOT_FOUND
+      );
     }
 
     if (!store.isActive) {
-      throw new ApiError(errorCodes.store.inactive, `Inactive store ID: ${storeId}`, StatusCodes.BAD_REQUEST);
+      throw new ApiError(
+        errorCodes.store.inactive,
+        `Inactive store ID: ${storeId}`,
+        StatusCodes.BAD_REQUEST
+      );
     }
 
     return true;
@@ -160,11 +171,19 @@ class OrderService {
     });
 
     if (!zone) {
-      throw new ApiError(errorCodes.zone.notFound, `Invalid zone ID: ${zoneId}`, StatusCodes.NOT_FOUND);
+      throw new ApiError(
+        errorCodes.zone.notFound,
+        `Invalid zone ID: ${zoneId}`,
+        StatusCodes.NOT_FOUND
+      );
     }
 
     if (!zone.isActive) {
-      throw new ApiError(errorCodes.zone.inactive, `Inactive zone ID: ${zoneId}`, StatusCodes.BAD_REQUEST);
+      throw new ApiError(
+        errorCodes.zone.inactive,
+        `Inactive zone ID: ${zoneId}`,
+        StatusCodes.BAD_REQUEST
+      );
     }
 
     return true;

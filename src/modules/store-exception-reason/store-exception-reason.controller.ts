@@ -3,11 +3,13 @@ import { StatusCodes } from 'http-status-codes';
 
 import responseService from '@/shared/services/response.service';
 import { TypedAuthenticatedRequest } from '@/types/express';
-import type { StoreExceptionReasonDTO } from './store-exception-reason.dto';
+import type { StoreExceptionReasonDTO } from './store-exception-reason.type';
 import storeExceptionReasonService from './store-exception-reason.service';
 
 async function getStoreExceptionReasons(req: Request, response: Response) {
-  const request = req as TypedAuthenticatedRequest<StoreExceptionReasonDTO['getStoreExceptionReasonsList']>;
+  const request = req as TypedAuthenticatedRequest<
+    StoreExceptionReasonDTO['getStoreExceptionReasonsList']
+  >;
   const query = request.parsedQuery;
 
   const { limit, page } = query;
@@ -30,9 +32,13 @@ async function getStoreExceptionReasons(req: Request, response: Response) {
 }
 
 async function getStoreExceptionReasonsList(req: Request, response: Response) {
-  const request = req as TypedAuthenticatedRequest<StoreExceptionReasonDTO['getStoreExceptionReasonsList']>;
+  const request = req as TypedAuthenticatedRequest<
+    StoreExceptionReasonDTO['getStoreExceptionReasonsList']
+  >;
 
-  const reasons = await storeExceptionReasonService.getStoreExceptionReasonBasicList(request.parsedQuery);
+  const reasons = await storeExceptionReasonService.getStoreExceptionReasonBasicList(
+    request.parsedQuery
+  );
 
   responseService.success(response, {
     message: 'Store exception reasons fetched successfully',
@@ -41,7 +47,9 @@ async function getStoreExceptionReasonsList(req: Request, response: Response) {
 }
 
 async function getStoreExceptionReasonById(req: Request, response: Response) {
-  const request = req as TypedAuthenticatedRequest<StoreExceptionReasonDTO['getStoreExceptionReasonById']>;
+  const request = req as TypedAuthenticatedRequest<
+    StoreExceptionReasonDTO['getStoreExceptionReasonById']
+  >;
 
   const { parsedParams: params } = request;
 
@@ -56,7 +64,9 @@ async function getStoreExceptionReasonById(req: Request, response: Response) {
 }
 
 async function createStoreExceptionReason(req: Request, response: Response) {
-  const request = req as TypedAuthenticatedRequest<StoreExceptionReasonDTO['createStoreExceptionReason']>;
+  const request = req as TypedAuthenticatedRequest<
+    StoreExceptionReasonDTO['createStoreExceptionReason']
+  >;
 
   const body = request.parsedBody;
 
@@ -70,14 +80,16 @@ async function createStoreExceptionReason(req: Request, response: Response) {
 }
 
 async function updateStoreExceptionReason(req: Request, response: Response) {
-  const request = req as TypedAuthenticatedRequest<StoreExceptionReasonDTO['updateStoreExceptionReason']>;
+  const request = req as TypedAuthenticatedRequest<
+    StoreExceptionReasonDTO['updateStoreExceptionReason']
+  >;
 
   const { parsedBody: body, parsedParams: params } = request;
 
-  const updatedReason = await storeExceptionReasonService.updateStoreExceptionReason(
-    params.storeExceptionReasonId,
-    body
-  );
+  const updatedReason = await storeExceptionReasonService.updateStoreExceptionReason({
+    id: params.storeExceptionReasonId,
+    data: body,
+  });
 
   responseService.success(response, {
     message: 'Store exception reason updated successfully',
@@ -86,13 +98,15 @@ async function updateStoreExceptionReason(req: Request, response: Response) {
 }
 
 async function deleteStoreExceptionReason(req: Request, response: Response) {
-  const request = req as TypedAuthenticatedRequest<StoreExceptionReasonDTO['getStoreExceptionReasonById']>;
+  const request = req as TypedAuthenticatedRequest<
+    StoreExceptionReasonDTO['getStoreExceptionReasonById']
+  >;
 
   const { parsedParams: params } = request;
 
-  const deletedReason = await storeExceptionReasonService.deleteStoreExceptionReason(
-    params.storeExceptionReasonId
-  );
+  const deletedReason = await storeExceptionReasonService.deleteStoreExceptionReason({
+    id: params.storeExceptionReasonId,
+  });
 
   responseService.success(response, {
     message: 'Store exception reason deleted successfully',

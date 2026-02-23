@@ -294,9 +294,9 @@ Use this table when API returns domain errors.
 
 | Code                                 | Typical Cause                                      | Immediate Checks                                       | Fix                                                          |
 | ------------------------------------ | -------------------------------------------------- | ------------------------------------------------------ | ------------------------------------------------------------ |
-| `DISPATCH_REQUEST_ALREADY_ACCEPTED`           | second rider accepted after winner                 | dispatch request status/timestamps, lock logs          | keep idempotent accept, return existing winner context       |
-| `DISPATCH_REQUEST_OFFER_EXPIRED`              | accept after TTL window                            | offer time, TTL config, clock drift                    | sync clocks, enforce single TTL source                       |
-| `DISPATCH_REQUEST_NOT_PENDING`                | dispatch request in invalid status                 | dispatch request current state                         | block transition with clear message                          |
+| `DISPATCH_REQUEST_ALREADY_ACCEPTED`  | second rider accepted after winner                 | dispatch request status/timestamps, lock logs          | keep idempotent accept, return existing winner context       |
+| `DISPATCH_REQUEST_OFFER_EXPIRED`     | accept after TTL window                            | offer time, TTL config, clock drift                    | sync clocks, enforce single TTL source                       |
+| `DISPATCH_REQUEST_NOT_PENDING`       | dispatch request in invalid status                 | dispatch request current state                         | block transition with clear message                          |
 | `RIDER_NOT_ELIGIBLE`                 | rider not in allowed state/hub                     | rider `isAvailable`, `onTrip`, hub match               | repair eligibility checks and scope filters                  |
 | `NO_ELIGIBLE_RIDERS`                 | empty candidate pool                               | queue state, rider availability                        | verify queue updater and fallback strategy                   |
 | `DISPATCH_LOCK_TIMEOUT`              | lock contention / slow tx                          | lock wait time, long tx logs                           | shorten critical section, tune lock TTL                      |

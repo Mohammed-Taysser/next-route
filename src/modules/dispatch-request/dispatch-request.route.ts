@@ -42,9 +42,11 @@ dispatchRequestRoutes
     dispatchRequestController.getDispatchRequestActiveTrip
   );
 
-dispatchRequestRoutes.route('/basic').get(
-  validateRequest(dispatchRequestDTO.getDispatchRequestsList),
-  dispatchRequestController.getDispatchRequestsList
-);
+dispatchRequestRoutes
+  .route('/basic')
+  .get(
+    validateRequest(dispatchRequestDTO.getDispatchRequestsList),
+    dispatchRequestController.getDispatchRequestsList
+  );
 
 export default dispatchRequestRoutes;

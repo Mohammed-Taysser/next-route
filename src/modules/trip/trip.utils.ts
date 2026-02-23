@@ -1,5 +1,5 @@
 import { Prisma } from '@/generated';
-import { TripQueryFilter } from './trip.dto';
+import { TripQueryFilter } from './trip.type';
 import { toDateTimeFilter } from '@/shared/utils/prisma.utils';
 
 const buildTripFilters = (filters: TripQueryFilter): Prisma.TripWhereInput => {

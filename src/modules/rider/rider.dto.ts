@@ -88,6 +88,10 @@ const riderShiftTimeRangeUpdateSchema = z
     endedAt: z.coerce.date().optional(),
     duration: z.number().min(0).optional(),
   })
+  .refine((data) => (data.startedAt === undefined) === (data.endedAt === undefined), {
+    message: 'startedAt and endedAt must be provided together',
+    path: ['endedAt'],
+  })
   .refine((data) => !data.startedAt || !data.endedAt || data.endedAt >= data.startedAt, {
     message: 'endedAt must be greater than or equal to startedAt',
     path: ['endedAt'],
@@ -150,52 +154,6 @@ const riderDTO = {
   getRiderShiftBreakById: getRiderShiftBreakByIdSchema,
   createRiderShiftBreak: createRiderShiftBreakSchema,
   updateRiderShiftBreak: updateRiderShiftBreakSchema,
-};
-
-type RiderQueryFilter = z.infer<RiderDTO['getRidersList']['query']>;
-type RiderCreateBody = z.infer<RiderDTO['createRider']['body']>;
-type RiderUpdateBody = z.infer<RiderDTO['updateRider']['body']>;
-type RiderShiftQueryFilter = z.infer<RiderDTO['getRiderShiftsList']['query']>;
-type RiderShiftCreateBody = z.infer<RiderDTO['createRiderShift']['body']>;
-type RiderShiftUpdateBody = z.infer<RiderDTO['updateRiderShift']['body']>;
-type RiderShiftOvertimeQueryFilter = z.infer<RiderDTO['getRiderShiftOvertimesList']['query']>;
-type RiderShiftOvertimeCreateBody = z.infer<RiderDTO['createRiderShiftOvertime']['body']>;
-type RiderShiftOvertimeUpdateBody = z.infer<RiderDTO['updateRiderShiftOvertime']['body']>;
-type RiderShiftBreakQueryFilter = z.infer<RiderDTO['getRiderShiftBreaksList']['query']>;
-type RiderShiftBreakCreateBody = z.infer<RiderDTO['createRiderShiftBreak']['body']>;
-type RiderShiftBreakUpdateBody = z.infer<RiderDTO['updateRiderShiftBreak']['body']>;
-
-export type RiderDTO = {
-  createRider: typeof createRiderSchema;
-  getRidersList: typeof getRidersListSchema;
-  updateRider: typeof updateRiderSchema;
-  getRiderById: typeof getRiderByIdSchema;
-  getRiderShiftsList: typeof getRiderShiftsListSchema;
-  getRiderShiftById: typeof getRiderShiftByIdSchema;
-  createRiderShift: typeof createRiderShiftSchema;
-  updateRiderShift: typeof updateRiderShiftSchema;
-  getRiderShiftOvertimesList: typeof getRiderShiftOvertimesListSchema;
-  getRiderShiftOvertimeById: typeof getRiderShiftOvertimeByIdSchema;
-  createRiderShiftOvertime: typeof createRiderShiftOvertimeSchema;
-  updateRiderShiftOvertime: typeof updateRiderShiftOvertimeSchema;
-  getRiderShiftBreaksList: typeof getRiderShiftBreaksListSchema;
-  getRiderShiftBreakById: typeof getRiderShiftBreakByIdSchema;
-  createRiderShiftBreak: typeof createRiderShiftBreakSchema;
-  updateRiderShiftBreak: typeof updateRiderShiftBreakSchema;
-};
-export type {
-  RiderQueryFilter,
-  RiderCreateBody,
-  RiderUpdateBody,
-  RiderShiftQueryFilter,
-  RiderShiftCreateBody,
-  RiderShiftUpdateBody,
-  RiderShiftOvertimeQueryFilter,
-  RiderShiftOvertimeCreateBody,
-  RiderShiftOvertimeUpdateBody,
-  RiderShiftBreakQueryFilter,
-  RiderShiftBreakCreateBody,
-  RiderShiftBreakUpdateBody,
 };
 
 export default riderDTO;

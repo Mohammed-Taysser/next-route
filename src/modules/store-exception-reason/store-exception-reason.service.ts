@@ -1,22 +1,21 @@
 import prisma from '@/apps/prisma';
-import { StatusCodes } from 'http-status-codes';
+import type { BasicListItem } from '@/shared/dto/list-options.dto';
 import { ApiError } from '@/shared/http/apiError.error';
 import { errorCodes } from '@/shared/http/errorCodes.constant';
+import { StatusCodes } from 'http-status-codes';
 import {
+  DeleteStoreExceptionReasonOptions,
+  GetStoreExceptionReasonListOptions,
   StoreExceptionReasonCreateBody,
   StoreExceptionReasonQueryFilter,
-  StoreExceptionReasonUpdateBody,
-} from './store-exception-reason.dto';
+  UpdateStoreExceptionReasonOptions
+} from './store-exception-reason.type';
 import { buildStoreExceptionReasonFilters } from './store-exception-reason.utils';
 
-interface GetStoreExceptionReasonListOptions {
-  page: number;
-  limit: number;
-  filters: StoreExceptionReasonQueryFilter;
-}
-
 class StoreExceptionReasonService {
-  async getStoreExceptionReasonBasicList(filters: StoreExceptionReasonQueryFilter) {
+  async getStoreExceptionReasonBasicList(
+    filters: StoreExceptionReasonQueryFilter
+  ): Promise<BasicListItem[]> {
     const where = buildStoreExceptionReasonFilters(filters);
 
     return prisma.storeExceptionReason.findMany({
@@ -71,7 +70,8 @@ class StoreExceptionReasonService {
     });
   }
 
-  async updateStoreExceptionReason(id: bigint, data: StoreExceptionReasonUpdateBody) {
+  async updateStoreExceptionReason(options: UpdateStoreExceptionReasonOptions) {
+    const { id, data } = options;
     await this.getStoreExceptionReasonByIdOrThrow(id);
 
     return prisma.storeExceptionReason.update({
@@ -83,7 +83,8 @@ class StoreExceptionReasonService {
     });
   }
 
-  async deleteStoreExceptionReason(id: bigint) {
+  async deleteStoreExceptionReason(options: DeleteStoreExceptionReasonOptions) {
+    const { id } = options;
     await this.getStoreExceptionReasonByIdOrThrow(id);
 
     return prisma.storeExceptionReason.delete({ where: { id } });

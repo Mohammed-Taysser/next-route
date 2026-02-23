@@ -3,7 +3,7 @@ import { StatusCodes } from 'http-status-codes';
 
 import responseService from '@/shared/services/response.service';
 import { TypedAuthenticatedRequest } from '@/types/express';
-import type { StoreDTO } from './store.dto';
+import type { StoreDTO } from './store.type';
 import storeService from './store.service';
 
 async function getStores(req: Request, response: Response) {
@@ -68,7 +68,7 @@ async function updateStore(req: Request, response: Response) {
 
   const { parsedBody: body, parsedParams: params } = request;
 
-  const updatedStore = await storeService.updateStore(params.storeId, body);
+  const updatedStore = await storeService.updateStore({ id: params.storeId, data: body });
 
   responseService.success(response, {
     message: 'Store updated successfully',
@@ -81,7 +81,7 @@ async function deleteStore(req: Request, response: Response) {
 
   const { parsedParams: params } = request;
 
-  const deletedStore = await storeService.deleteStore(params.storeId);
+  const deletedStore = await storeService.deleteStore({ id: params.storeId });
 
   responseService.success(response, {
     message: 'Store deleted successfully',

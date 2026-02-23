@@ -1,5 +1,6 @@
 import { Prisma } from '@/generated';
-import { ZoneQueryFilter } from './zone.dto';
+import { toDateTimeFilter } from '@/shared/utils/prisma.utils';
+import { ZoneQueryFilter } from './zone.type';
 
 const buildZoneFilters = (filters: ZoneQueryFilter): Prisma.ZoneWhereInput => {
   const where: Prisma.ZoneWhereInput = {
@@ -8,6 +9,7 @@ const buildZoneFilters = (filters: ZoneQueryFilter): Prisma.ZoneWhereInput => {
     },
 
     cityId: filters.cityId,
+    createdAt: toDateTimeFilter(filters.createdAt),
 
     isActive: filters.isActive,
   };

@@ -1,5 +1,6 @@
 import { Prisma } from '@/generated';
-import { CustomerQueryFilter } from './customer.dto';
+import { toDateTimeFilter } from '@/shared/utils/prisma.utils';
+import { CustomerQueryFilter } from './customer.type';
 
 const buildCustomerFilters = (filters: CustomerQueryFilter): Prisma.CustomerWhereInput => {
   const where: Prisma.CustomerWhereInput = {
@@ -13,6 +14,7 @@ const buildCustomerFilters = (filters: CustomerQueryFilter): Prisma.CustomerWher
 
     latitude: filters.latitude,
     longitude: filters.longitude,
+    createdAt: toDateTimeFilter(filters.createdAt),
 
     isActive: filters.isActive,
   };

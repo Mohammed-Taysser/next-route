@@ -1,6 +1,6 @@
 import { Prisma } from '@/generated';
 import { toDateTimeFilter } from '@/shared/utils/prisma.utils';
-import { PricingListQueryFilter } from './pricing-list.dto';
+import { PricingListQueryFilter } from './pricing-list.type';
 
 const buildPricingListFilters = (filters: PricingListQueryFilter): Prisma.PricingListWhereInput => {
   const where: Prisma.PricingListWhereInput = {

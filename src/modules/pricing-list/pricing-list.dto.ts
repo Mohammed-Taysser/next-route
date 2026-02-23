@@ -58,17 +58,4 @@ const pricingListDTO = {
   updatePricingList: updatePricingListSchema,
 };
 
-type PricingListQueryFilter = z.infer<PricingListDTO['getPricingListsList']['query']>;
-type PricingListCreateBody = z.infer<PricingListDTO['createPricingList']['body']>;
-type PricingListUpdateBody = z.infer<PricingListDTO['updatePricingList']['body']>;
-
-export type PricingListDTO = {
-  createPricingList: typeof createPricingListSchema;
-  getPricingListsList: typeof getPricingListsListSchema;
-  getPricingListById: typeof getPricingListByIdSchema;
-  updatePricingList: typeof updatePricingListSchema;
-};
-
-export type { PricingListCreateBody, PricingListQueryFilter, PricingListUpdateBody };
-
 export default pricingListDTO;

@@ -1,20 +1,21 @@
 import prisma from '@/apps/prisma';
-import { StatusCodes } from 'http-status-codes';
+import type { BasicListItem } from '@/shared/dto/list-options.dto';
 import { ApiError } from '@/shared/http/apiError.error';
 import { errorCodes } from '@/shared/http/errorCodes.constant';
 import tokenService from '@/shared/services/token.service';
 import { connectIfExists } from '@/shared/utils/prisma.utils';
-import { StoreUserCreateBody, StoreUserQueryFilter, StoreUserUpdateBody } from './store-user.dto';
+import { StatusCodes } from 'http-status-codes';
+import {
+  DeleteStoreUserOptions,
+  GetStoreUserListOptions,
+  StoreUserCreateBody,
+  StoreUserQueryFilter,
+  UpdateStoreUserOptions
+} from './store-user.type';
 import { buildStoreUserFilters } from './store-user.utils';
 
-interface GetStoreUserListOptions {
-  page: number;
-  limit: number;
-  filters: StoreUserQueryFilter;
-}
-
 class StoreUserService {
-  async getStoreUserBasicList(filters: StoreUserQueryFilter) {
+  async getStoreUserBasicList(filters: StoreUserQueryFilter): Promise<BasicListItem[]> {
     const where = buildStoreUserFilters(filters);
 
     return prisma.storeUser
@@ -67,7 +68,11 @@ class StoreUserService {
     const storeUser = await this.getStoreUserById(id);
 
     if (!storeUser) {
-      throw new ApiError(errorCodes.storeUser.notFound, 'Store user not found', StatusCodes.NOT_FOUND);
+      throw new ApiError(
+        errorCodes.storeUser.notFound,
+        'Store user not found',
+        StatusCodes.NOT_FOUND
+      );
     }
 
     return storeUser;
@@ -97,7 +102,8 @@ class StoreUserService {
     });
   }
 
-  async updateStoreUser(id: bigint, data: StoreUserUpdateBody) {
+  async updateStoreUser(options: UpdateStoreUserOptions) {
+    const { id, data } = options;
     await this.getStoreUserByIdOrThrow(id);
 
     if (data.storeId) {
@@ -120,7 +126,8 @@ class StoreUserService {
     });
   }
 
-  async deleteStoreUser(id: bigint) {
+  async deleteStoreUser(options: DeleteStoreUserOptions) {
+    const { id } = options;
     await this.getStoreUserByIdOrThrow(id);
 
     return prisma.storeUser.delete({ where: { id } });
@@ -141,7 +148,11 @@ class StoreUserService {
     }
 
     if (!store.isActive) {
-      throw new ApiError(errorCodes.store.inactive, `Inactive store ID: ${storeId}`, StatusCodes.BAD_REQUEST);
+      throw new ApiError(
+        errorCodes.store.inactive,
+        `Inactive store ID: ${storeId}`,
+        StatusCodes.BAD_REQUEST
+      );
     }
 
     return true;

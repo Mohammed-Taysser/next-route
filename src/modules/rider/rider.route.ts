@@ -28,10 +28,7 @@ riderRoutes
 
 riderRoutes
   .route('/:riderId/shifts/:riderShiftId/overtimes')
-  .get(
-    validateRequest(riderDTO.getRiderShiftOvertimesList),
-    riderController.getRiderShiftOvertimes
-  )
+  .get(validateRequest(riderDTO.getRiderShiftOvertimesList), riderController.getRiderShiftOvertimes)
   .post(
     validateRequest(riderDTO.createRiderShiftOvertime),
     riderController.createRiderShiftOvertime
@@ -61,10 +58,7 @@ riderRoutes
   .route('/:riderId/shifts/:riderShiftId/breaks/:riderShiftBreakId')
   .get(validateRequest(riderDTO.getRiderShiftBreakById), riderController.getRiderShiftBreakById)
   .patch(validateRequest(riderDTO.updateRiderShiftBreak), riderController.updateRiderShiftBreak)
-  .delete(
-    validateRequest(riderDTO.getRiderShiftBreakById),
-    riderController.deleteRiderShiftBreak
-  );
+  .delete(validateRequest(riderDTO.getRiderShiftBreakById), riderController.deleteRiderShiftBreak);
 
 riderRoutes
   .route('/:riderId')

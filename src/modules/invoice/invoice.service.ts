@@ -1,18 +1,19 @@
 import prisma from '@/apps/prisma';
-import { StatusCodes } from 'http-status-codes';
-import { InvoiceCreateBody, InvoiceQueryFilter, InvoiceUpdateBody } from './invoice.dto';
-import { buildInvoiceFilters } from './invoice.utils';
+import type { BasicListItem } from '@/shared/dto/list-options.dto';
 import { ApiError } from '@/shared/http/apiError.error';
 import { errorCodes } from '@/shared/http/errorCodes.constant';
-
-interface GetInvoiceListOptions {
-  page: number;
-  limit: number;
-  filters: InvoiceQueryFilter;
-}
+import { StatusCodes } from 'http-status-codes';
+import {
+  DeleteInvoiceOptions,
+  GetInvoiceListOptions,
+  InvoiceCreateBody,
+  InvoiceQueryFilter,
+  UpdateInvoiceOptions,
+} from './invoice.type';
+import { buildInvoiceFilters } from './invoice.utils';
 
 class InvoiceService {
-  async getInvoiceBasicList(filters: InvoiceQueryFilter) {
+  async getInvoiceBasicList(filters: InvoiceQueryFilter): Promise<BasicListItem[]> {
     const where = buildInvoiceFilters(filters);
 
     return prisma.invoice
@@ -72,7 +73,8 @@ class InvoiceService {
     });
   }
 
-  async updateInvoice(id: bigint, data: InvoiceUpdateBody) {
+  async updateInvoice(options: UpdateInvoiceOptions) {
+    const { id, data } = options;
     await this.getInvoiceByIdOrThrow(id);
 
     if (data.orderIds) {
@@ -91,7 +93,8 @@ class InvoiceService {
     });
   }
 
-  async deleteInvoice(id: bigint) {
+  async deleteInvoice(options: DeleteInvoiceOptions) {
+    const { id } = options;
     await this.getInvoiceByIdOrThrow(id);
 
     return prisma.invoice.delete({ where: { id } });

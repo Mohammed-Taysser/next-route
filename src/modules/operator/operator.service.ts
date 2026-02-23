@@ -1,19 +1,20 @@
 import prisma from '@/apps/prisma';
-import { StatusCodes } from 'http-status-codes';
+import type { BasicListItem } from '@/shared/dto/list-options.dto';
 import { ApiError } from '@/shared/http/apiError.error';
 import { errorCodes } from '@/shared/http/errorCodes.constant';
 import tokenService from '@/shared/services/token.service';
-import { OperatorCreateBody, OperatorQueryFilter, OperatorUpdateBody } from './operator.dto';
+import { StatusCodes } from 'http-status-codes';
+import {
+  DeleteOperatorOptions,
+  GetOperatorListOptions,
+  OperatorCreateBody,
+  OperatorQueryFilter,
+  UpdateOperatorOptions,
+} from './operator.type';
 import { buildOperatorFilters } from './operator.utils';
 
-interface GetOperatorListOptions {
-  page: number;
-  limit: number;
-  filters: OperatorQueryFilter;
-}
-
 class OperatorService {
-  async getOperatorBasicList(filters: OperatorQueryFilter) {
+  async getOperatorBasicList(filters: OperatorQueryFilter): Promise<BasicListItem[]> {
     const where = buildOperatorFilters(filters);
 
     return prisma.operator
@@ -90,7 +91,8 @@ class OperatorService {
     });
   }
 
-  async updateOperator(id: bigint, data: OperatorUpdateBody) {
+  async updateOperator(options: UpdateOperatorOptions) {
+    const { id, data } = options;
     await this.getOperatorByIdOrThrow(id);
 
     return prisma.operator.update({
@@ -107,7 +109,8 @@ class OperatorService {
     });
   }
 
-  async deleteOperator(id: bigint) {
+  async deleteOperator(options: DeleteOperatorOptions) {
+    const { id } = options;
     await this.getOperatorByIdOrThrow(id);
 
     return prisma.operator.delete({ where: { id } });

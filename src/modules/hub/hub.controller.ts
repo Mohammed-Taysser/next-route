@@ -3,7 +3,7 @@ import { StatusCodes } from 'http-status-codes';
 
 import responseService from '@/shared/services/response.service';
 import { TypedAuthenticatedRequest } from '@/types/express';
-import type { HubDTO } from './hub.dto';
+import type { HubDTO } from './hub.type';
 import hubService from './hub.service';
 
 async function getHubs(req: Request, response: Response) {
@@ -68,7 +68,7 @@ async function updateHub(req: Request, response: Response) {
 
   const { parsedBody: body, parsedParams: params } = request;
 
-  const updatedHub = await hubService.updateHub(params.hubId, body);
+  const updatedHub = await hubService.updateHub({ id: params.hubId, data: body });
 
   responseService.success(response, {
     message: 'Hub updated successfully',
@@ -81,7 +81,7 @@ async function deleteHub(req: Request, response: Response) {
 
   const { parsedParams: params } = request;
 
-  const deletedHub = await hubService.deleteHub(params.hubId);
+  const deletedHub = await hubService.deleteHub({ id: params.hubId });
 
   responseService.success(response, {
     message: 'Hub deleted successfully',

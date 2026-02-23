@@ -1,5 +1,6 @@
 import { Prisma } from '@/generated';
-import { OrderQueryFilter } from './order.dto';
+import { toDateTimeFilter } from '@/shared/utils/prisma.utils';
+import { OrderQueryFilter } from './order.type';
 
 const buildOrderFilters = (filters: OrderQueryFilter): Prisma.OrderWhereInput => {
   const where: Prisma.OrderWhereInput = {
@@ -17,6 +18,7 @@ const buildOrderFilters = (filters: OrderQueryFilter): Prisma.OrderWhereInput =>
     invoiceId: filters.invoiceId,
     tripId: filters.tripId,
     dispatchRequestId: filters.dispatchRequestId,
+    createdAt: toDateTimeFilter(filters.createdAt),
   };
 
   return where;

@@ -56,16 +56,4 @@ const invoiceDTO = {
   getInvoiceById: getInvoiceByIdSchema,
 };
 
-type InvoiceQueryFilter = z.infer<InvoiceDTO['getInvoicesList']['query']>;
-type InvoiceCreateBody = z.infer<InvoiceDTO['createInvoice']['body']>;
-type InvoiceUpdateBody = z.infer<InvoiceDTO['updateInvoice']['body']>;
-
-export type InvoiceDTO = {
-  createInvoice: typeof createInvoiceSchema;
-  getInvoicesList: typeof getInvoicesListSchema;
-  updateInvoice: typeof updateInvoiceSchema;
-  getInvoiceById: typeof getInvoiceByIdSchema;
-};
-export type { InvoiceCreateBody, InvoiceQueryFilter, InvoiceUpdateBody };
-
 export default invoiceDTO;

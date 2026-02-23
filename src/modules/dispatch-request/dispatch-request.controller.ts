@@ -2,7 +2,7 @@ import { Request, Response } from 'express';
 
 import responseService from '@/shared/services/response.service';
 import { TypedAuthenticatedRequest } from '@/types/express';
-import type { DispatchRequestDTO } from './dispatch-request.dto';
+import type { DispatchRequestDTO } from './dispatch-request.type';
 import dispatchRequestService from './dispatch-request.service';
 
 async function getDispatchRequests(req: Request, response: Response) {
@@ -61,9 +61,9 @@ async function deleteDispatchRequest(req: Request, response: Response) {
 
   const { parsedParams: params } = request;
 
-  const deletedDispatchRequest = await dispatchRequestService.deleteDispatchRequest(
-    params.dispatchRequestId
-  );
+  const deletedDispatchRequest = await dispatchRequestService.deleteDispatchRequest({
+    id: params.dispatchRequestId,
+  });
 
   responseService.success(response, {
     message: 'Dispatch request deleted successfully',

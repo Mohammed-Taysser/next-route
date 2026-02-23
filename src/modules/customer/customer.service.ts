@@ -1,18 +1,19 @@
 import prisma from '@/apps/prisma';
-import { StatusCodes } from 'http-status-codes';
+import type { BasicListItem } from '@/shared/dto/list-options.dto';
 import { ApiError } from '@/shared/http/apiError.error';
 import { errorCodes } from '@/shared/http/errorCodes.constant';
-import { CustomerCreateBody, CustomerQueryFilter, CustomerUpdateBody } from './customer.dto';
+import { StatusCodes } from 'http-status-codes';
+import {
+  CustomerCreateBody,
+  CustomerQueryFilter,
+  DeleteCustomerOptions,
+  GetCustomerListOptions,
+  UpdateCustomerOptions,
+} from './customer.type';
 import { buildCustomerFilters } from './customer.utils';
 
-interface GetCustomerListOptions {
-  page: number;
-  limit: number;
-  filters: CustomerQueryFilter;
-}
-
 class CustomerService {
-  async getCustomerBasicList(filters: CustomerQueryFilter) {
+  async getCustomerBasicList(filters: CustomerQueryFilter): Promise<BasicListItem[]> {
     const where = buildCustomerFilters(filters);
 
     return prisma.customer.findMany({
@@ -69,7 +70,8 @@ class CustomerService {
     });
   }
 
-  async updateCustomer(id: bigint, data: CustomerUpdateBody) {
+  async updateCustomer(options: UpdateCustomerOptions) {
+    const { id, data } = options;
     await this.getCustomerByIdOrThrow(id);
 
     return prisma.customer.update({
@@ -84,7 +86,8 @@ class CustomerService {
     });
   }
 
-  async deleteCustomer(id: bigint) {
+  async deleteCustomer(options: DeleteCustomerOptions) {
+    const { id } = options;
     await this.getCustomerByIdOrThrow(id);
 
     return prisma.customer.delete({ where: { id } });

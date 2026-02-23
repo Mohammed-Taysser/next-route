@@ -2,7 +2,7 @@ import { Request, Response } from 'express';
 
 import responseService from '@/shared/services/response.service';
 import { TypedRequest } from '@/types/express';
-import { AuthDTO } from './auth.dto';
+import type { AuthDTO } from './auth.type';
 import authService from './auth.service';
 
 async function login(req: Request, response: Response) {

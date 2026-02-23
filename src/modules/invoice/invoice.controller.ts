@@ -3,7 +3,7 @@ import { StatusCodes } from 'http-status-codes';
 
 import responseService from '@/shared/services/response.service';
 import { TypedAuthenticatedRequest } from '@/types/express';
-import type { InvoiceDTO } from './invoice.dto';
+import type { InvoiceDTO } from './invoice.type';
 import invoiceService from './invoice.service';
 
 async function getInvoices(req: Request, response: Response) {
@@ -68,7 +68,7 @@ async function updateInvoice(req: Request, response: Response) {
 
   const { parsedBody: body, parsedParams: params } = request;
 
-  const updatedInvoice = await invoiceService.updateInvoice(params.invoiceId, body);
+  const updatedInvoice = await invoiceService.updateInvoice({ id: params.invoiceId, data: body });
 
   responseService.success(response, {
     message: 'Invoice updated successfully',
@@ -81,7 +81,7 @@ async function deleteInvoice(req: Request, response: Response) {
 
   const { parsedParams: params } = request;
 
-  const deletedInvoice = await invoiceService.deleteInvoice(params.invoiceId);
+  const deletedInvoice = await invoiceService.deleteInvoice({ id: params.invoiceId });
 
   responseService.success(response, {
     message: 'Invoice deleted successfully',

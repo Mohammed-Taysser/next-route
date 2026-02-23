@@ -1,22 +1,21 @@
 import prisma from '@/apps/prisma';
-import { StatusCodes } from 'http-status-codes';
+import type { BasicListItem } from '@/shared/dto/list-options.dto';
 import { ApiError } from '@/shared/http/apiError.error';
 import { errorCodes } from '@/shared/http/errorCodes.constant';
+import { StatusCodes } from 'http-status-codes';
 import {
+  DeleteRiderExceptionReasonOptions,
+  GetRiderExceptionReasonListOptions,
   RiderExceptionReasonCreateBody,
   RiderExceptionReasonQueryFilter,
-  RiderExceptionReasonUpdateBody,
-} from './rider-exception-reason.dto';
+  UpdateRiderExceptionReasonOptions,
+} from './rider-exception-reason.type';
 import { buildRiderExceptionReasonFilters } from './rider-exception-reason.utils';
 
-interface GetRiderExceptionReasonListOptions {
-  page: number;
-  limit: number;
-  filters: RiderExceptionReasonQueryFilter;
-}
-
 class RiderExceptionReasonService {
-  async getRiderExceptionReasonBasicList(filters: RiderExceptionReasonQueryFilter) {
+  async getRiderExceptionReasonBasicList(
+    filters: RiderExceptionReasonQueryFilter
+  ): Promise<BasicListItem[]> {
     const where = buildRiderExceptionReasonFilters(filters);
 
     return prisma.riderExceptionReason.findMany({
@@ -71,7 +70,8 @@ class RiderExceptionReasonService {
     });
   }
 
-  async updateRiderExceptionReason(id: bigint, data: RiderExceptionReasonUpdateBody) {
+  async updateRiderExceptionReason(options: UpdateRiderExceptionReasonOptions) {
+    const { id, data } = options;
     await this.getRiderExceptionReasonByIdOrThrow(id);
 
     return prisma.riderExceptionReason.update({
@@ -83,7 +83,8 @@ class RiderExceptionReasonService {
     });
   }
 
-  async deleteRiderExceptionReason(id: bigint) {
+  async deleteRiderExceptionReason(options: DeleteRiderExceptionReasonOptions) {
+    const { id } = options;
     await this.getRiderExceptionReasonByIdOrThrow(id);
 
     return prisma.riderExceptionReason.delete({ where: { id } });

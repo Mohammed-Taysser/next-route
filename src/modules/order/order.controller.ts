@@ -3,7 +3,7 @@ import { StatusCodes } from 'http-status-codes';
 
 import responseService from '@/shared/services/response.service';
 import { TypedAuthenticatedRequest } from '@/types/express';
-import type { OrderDTO } from './order.dto';
+import type { OrderDTO } from './order.type';
 import orderService from './order.service';
 
 async function getOrders(req: Request, response: Response) {
@@ -68,7 +68,7 @@ async function updateOrder(req: Request, response: Response) {
 
   const { parsedBody: body, parsedParams: params } = request;
 
-  const updatedOrder = await orderService.updateOrder(params.orderId, body);
+  const updatedOrder = await orderService.updateOrder({ id: params.orderId, data: body });
 
   responseService.success(response, {
     message: 'Order updated successfully',
@@ -81,7 +81,7 @@ async function deleteOrder(req: Request, response: Response) {
 
   const { parsedParams: params } = request;
 
-  const deletedOrder = await orderService.deleteOrder(params.orderId);
+  const deletedOrder = await orderService.deleteOrder({ id: params.orderId });
 
   responseService.success(response, {
     message: 'Order deleted successfully',

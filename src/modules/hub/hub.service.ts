@@ -1,19 +1,20 @@
 import prisma from '@/apps/prisma';
-import { StatusCodes } from 'http-status-codes';
+import type { BasicListItem } from '@/shared/dto/list-options.dto';
 import { ApiError } from '@/shared/http/apiError.error';
 import { errorCodes } from '@/shared/http/errorCodes.constant';
 import { connectIfExists } from '@/shared/utils/prisma.utils';
-import { HubCreateBody, HubQueryFilter, HubUpdateBody } from './hub.dto';
+import { StatusCodes } from 'http-status-codes';
+import {
+  DeleteHubOptions,
+  GetHubListOptions,
+  HubCreateBody,
+  HubQueryFilter,
+  UpdateHubOptions,
+} from './hub.type';
 import { buildHubFilters } from './hub.utils';
 
-interface GetHubListOptions {
-  page: number;
-  limit: number;
-  filters: HubQueryFilter;
-}
-
 class HubService {
-  async getHubBasicList(filters: HubQueryFilter) {
+  async getHubBasicList(filters: HubQueryFilter): Promise<BasicListItem[]> {
     const where = buildHubFilters(filters);
 
     return prisma.hub.findMany({
@@ -79,7 +80,8 @@ class HubService {
     });
   }
 
-  async updateHub(id: bigint, data: HubUpdateBody) {
+  async updateHub(options: UpdateHubOptions) {
+    const { id, data } = options;
     await this.getHubByIdOrThrow(id);
 
     if (data.zoneId) {
@@ -112,7 +114,8 @@ class HubService {
     });
   }
 
-  async deleteHub(id: bigint) {
+  async deleteHub(options: DeleteHubOptions) {
+    const { id } = options;
     await this.getHubByIdOrThrow(id);
 
     return prisma.hub.delete({ where: { id } });
@@ -155,11 +158,19 @@ class HubService {
     });
 
     if (!zone) {
-      throw new ApiError(errorCodes.zone.notFound, `Invalid zone ID: ${zoneId}`, StatusCodes.NOT_FOUND);
+      throw new ApiError(
+        errorCodes.zone.notFound,
+        `Invalid zone ID: ${zoneId}`,
+        StatusCodes.NOT_FOUND
+      );
     }
 
     if (!zone.isActive) {
-      throw new ApiError(errorCodes.zone.inactive, `Inactive zone ID: ${zoneId}`, StatusCodes.BAD_REQUEST);
+      throw new ApiError(
+        errorCodes.zone.inactive,
+        `Inactive zone ID: ${zoneId}`,
+        StatusCodes.BAD_REQUEST
+      );
     }
 
     return true;

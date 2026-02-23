@@ -1,5 +1,6 @@
 import { Prisma } from '@/generated';
-import { StoreUserQueryFilter } from './store-user.dto';
+import { toDateTimeFilter } from '@/shared/utils/prisma.utils';
+import { StoreUserQueryFilter } from './store-user.type';
 
 const buildStoreUserFilters = (filters: StoreUserQueryFilter): Prisma.StoreUserWhereInput => {
   const where: Prisma.StoreUserWhereInput = {
@@ -13,6 +14,7 @@ const buildStoreUserFilters = (filters: StoreUserQueryFilter): Prisma.StoreUserW
       phone: {
         contains: filters.phone,
       },
+      createdAt: toDateTimeFilter(filters.createdAt),
       isActive: filters.isActive,
     },
   };

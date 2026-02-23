@@ -1,5 +1,6 @@
 import { Prisma } from '@/generated';
-import { BrandQueryFilter } from './brand.dto';
+import { toDateTimeFilter } from '@/shared/utils/prisma.utils';
+import { BrandQueryFilter } from './brand.type';
 
 const buildBrandFilters = (filters: BrandQueryFilter): Prisma.BrandWhereInput => {
   const where: Prisma.BrandWhereInput = {
@@ -9,6 +10,7 @@ const buildBrandFilters = (filters: BrandQueryFilter): Prisma.BrandWhereInput =>
 
     maxOrdersPerTrip: filters.maxOrdersPerTrip,
     isReceiptRequired: filters.isReceiptRequired,
+    createdAt: toDateTimeFilter(filters.createdAt),
 
     isActive: filters.isActive,
   };

@@ -17,16 +17,25 @@ pricingListRoutes
 
 pricingListRoutes
   .route('/basic')
-  .get(validateRequest(pricingListDTO.getPricingListsList), pricingListController.getPricingListsList);
+  .get(
+    validateRequest(pricingListDTO.getPricingListsList),
+    pricingListController.getPricingListsList
+  );
 
 pricingListRoutes
   .route('/:pricingListId/zones')
-  .get(validateRequest(pricingListDTO.getPricingListById), pricingListController.getPricingListZones);
+  .get(
+    validateRequest(pricingListDTO.getPricingListById),
+    pricingListController.getPricingListZones
+  );
 
 pricingListRoutes
   .route('/:pricingListId')
   .get(validateRequest(pricingListDTO.getPricingListById), pricingListController.getPricingListById)
   .patch(validateRequest(pricingListDTO.updatePricingList), pricingListController.updatePricingList)
-  .delete(validateRequest(pricingListDTO.getPricingListById), pricingListController.deletePricingList);
+  .delete(
+    validateRequest(pricingListDTO.getPricingListById),
+    pricingListController.deletePricingList
+  );
 
 export default pricingListRoutes;

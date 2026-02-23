@@ -3,7 +3,7 @@ import { StatusCodes } from 'http-status-codes';
 
 import responseService from '@/shared/services/response.service';
 import { TypedAuthenticatedRequest } from '@/types/express';
-import type { ZoneDTO } from './zone.dto';
+import type { ZoneDTO } from './zone.type';
 import zoneService from './zone.service';
 
 async function getZones(req: Request, response: Response) {
@@ -68,7 +68,7 @@ async function updateZone(req: Request, response: Response) {
 
   const { parsedBody: body, parsedParams: params } = request;
 
-  const updatedZone = await zoneService.updateZone(params.zoneId, body);
+  const updatedZone = await zoneService.updateZone({ id: params.zoneId, data: body });
 
   responseService.success(response, {
     message: 'Zone updated successfully',
@@ -81,7 +81,7 @@ async function deleteZone(req: Request, response: Response) {
 
   const { parsedParams: params } = request;
 
-  const deletedZone = await zoneService.deleteZone(params.zoneId);
+  const deletedZone = await zoneService.deleteZone({ id: params.zoneId });
 
   responseService.success(response, {
     message: 'Zone deleted successfully',

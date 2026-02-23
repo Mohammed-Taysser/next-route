@@ -31,16 +31,4 @@ const operatorDTO = {
   getOperatorById: getOperatorByIdSchema,
 };
 
-type OperatorQueryFilter = z.infer<OperatorDTO['getOperatorsList']['query']>;
-type OperatorCreateBody = z.infer<OperatorDTO['createOperator']['body']>;
-type OperatorUpdateBody = z.infer<OperatorDTO['updateOperator']['body']>;
-
-export type OperatorDTO = {
-  createOperator: typeof createOperatorSchema;
-  getOperatorsList: typeof getOperatorsListSchema;
-  updateOperator: typeof updateOperatorSchema;
-  getOperatorById: typeof getOperatorByIdSchema;
-};
-export type { OperatorCreateBody, OperatorQueryFilter, OperatorUpdateBody };
-
 export default operatorDTO;

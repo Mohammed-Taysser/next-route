@@ -1,70 +1,37 @@
 import prisma from '@/apps/prisma';
-import { StatusCodes } from 'http-status-codes';
+import type { BasicListItem } from '@/shared/dto/list-options.dto';
 import { ApiError } from '@/shared/http/apiError.error';
 import { errorCodes } from '@/shared/http/errorCodes.constant';
-import {
-  RiderCreateBody,
-  RiderQueryFilter,
-  RiderShiftBreakCreateBody,
-  RiderShiftBreakQueryFilter,
-  RiderShiftBreakUpdateBody,
-  RiderShiftCreateBody,
-  RiderShiftOvertimeQueryFilter,
-  RiderShiftOvertimeCreateBody,
-  RiderShiftOvertimeUpdateBody,
-  RiderShiftQueryFilter,
-  RiderShiftUpdateBody,
-  RiderUpdateBody,
-} from './rider.dto';
-import { buildRiderFilters } from './rider.utils';
 import tokenService from '@/shared/services/token.service';
 import { connectIfExists, toDateTimeFilter } from '@/shared/utils/prisma.utils';
-
-interface GetRiderListOptions {
-  page: number;
-  limit: number;
-  filters: RiderQueryFilter;
-}
-
-interface GetRiderShiftListOptions {
-  riderId: bigint;
-  page: number;
-  limit: number;
-  filters: RiderShiftQueryFilter;
-}
-
-interface GetRiderShiftOvertimeListOptions {
-  riderId: bigint;
-  riderShiftId: bigint;
-  page: number;
-  limit: number;
-  filters: RiderShiftOvertimeQueryFilter;
-}
-
-interface GetRiderShiftBreakListOptions {
-  riderId: bigint;
-  riderShiftId: bigint;
-  page: number;
-  limit: number;
-  filters: RiderShiftBreakQueryFilter;
-}
+import { StatusCodes } from 'http-status-codes';
+import {
+  CreateRiderShiftBreakOptions,
+  CreateRiderShiftOptions,
+  CreateRiderShiftOvertimeOptions,
+  DeleteRiderOptions,
+  DeleteRiderShiftBreakOptions,
+  DeleteRiderShiftOptions,
+  DeleteRiderShiftOvertimeOptions,
+  GetRiderListOptions,
+  GetRiderShiftBreakListOptions,
+  GetRiderShiftListOptions,
+  GetRiderShiftOvertimeListOptions,
+  RiderCreateBody,
+  RiderQueryFilter,
+  UpdateRiderOptions,
+  UpdateRiderShiftBreakOptions,
+  UpdateRiderShiftOptions,
+  UpdateRiderShiftOvertimeOptions,
+} from './rider.type';
+import { buildRiderFilters } from './rider.utils';
 
 class RiderService {
   private getDurationInHours(startedAt: Date, endedAt: Date) {
     return Math.max(0, (endedAt.getTime() - startedAt.getTime()) / (1000 * 60 * 60));
   }
 
-  private ensureValidRange(startedAt: Date, endedAt: Date) {
-    if (endedAt < startedAt) {
-      throw new ApiError(
-        errorCodes.common.validationError,
-        'endedAt must be greater than or equal to startedAt',
-        StatusCodes.BAD_REQUEST
-      );
-    }
-  }
-
-  async getRiderBasicList(filters: RiderQueryFilter) {
+  async getRiderBasicList(filters: RiderQueryFilter): Promise<BasicListItem[]> {
     const where = buildRiderFilters(filters);
 
     return prisma.rider
@@ -151,7 +118,8 @@ class RiderService {
     });
   }
 
-  async updateRider(id: bigint, data: RiderUpdateBody) {
+  async updateRider(options: UpdateRiderOptions) {
+    const { id, data } = options;
     await this.getRiderByIdOrThrow(id);
 
     if (data.hubId) {
@@ -178,15 +146,17 @@ class RiderService {
     });
   }
 
-  async deleteRider(id: bigint) {
+  async deleteRider(options: DeleteRiderOptions) {
+    const { id } = options;
     await this.getRiderByIdOrThrow(id);
 
     return prisma.rider.delete({ where: { id } });
   }
 
-  async createRiderShift(riderId: bigint, data: RiderShiftCreateBody) {
+  async createRiderShift(options: CreateRiderShiftOptions) {
+    const { riderId, data } = options;
+
     await this.getRiderByIdOrThrow(riderId);
-    this.ensureValidRange(data.startedAt, data.endedAt);
 
     return prisma.riderShift.create({
       data: {
@@ -248,13 +218,13 @@ class RiderService {
     return riderShift;
   }
 
-  async updateRiderShift(riderId: bigint, riderShiftId: bigint, data: RiderShiftUpdateBody) {
+  async updateRiderShift(options: UpdateRiderShiftOptions) {
+    const { riderId, riderShiftId, data } = options;
+
     const riderShift = await this.getRiderShiftByIdOrThrow(riderId, riderShiftId);
 
     const startedAt = data.startedAt ?? riderShift.startedAt;
     const endedAt = data.endedAt ?? riderShift.endedAt;
-
-    this.ensureValidRange(startedAt, endedAt);
 
     return prisma.riderShift.update({
       where: { id: riderShiftId },
@@ -263,24 +233,25 @@ class RiderService {
         endedAt: data.endedAt,
         duration:
           data.duration ??
-          (data.startedAt || data.endedAt ? this.getDurationInHours(startedAt, endedAt) : undefined),
+          (data.startedAt || data.endedAt
+            ? this.getDurationInHours(startedAt, endedAt)
+            : undefined),
       },
     });
   }
 
-  async deleteRiderShift(riderId: bigint, riderShiftId: bigint) {
+  async deleteRiderShift(options: DeleteRiderShiftOptions) {
+    const { riderId, riderShiftId } = options;
+
     await this.getRiderShiftByIdOrThrow(riderId, riderShiftId);
 
     return prisma.riderShift.delete({ where: { id: riderShiftId } });
   }
 
-  async createRiderShiftOvertime(
-    riderId: bigint,
-    riderShiftId: bigint,
-    data: RiderShiftOvertimeCreateBody
-  ) {
+  async createRiderShiftOvertime(options: CreateRiderShiftOvertimeOptions) {
+    const { riderId, riderShiftId, data } = options;
+
     await this.getRiderShiftByIdOrThrow(riderId, riderShiftId);
-    this.ensureValidRange(data.startedAt, data.endedAt);
 
     return prisma.riderShiftOvertime.create({
       data: {
@@ -317,7 +288,11 @@ class RiderService {
     ]);
   }
 
-  async getRiderShiftOvertimeById(riderId: bigint, riderShiftId: bigint, riderShiftOvertimeId: bigint) {
+  async getRiderShiftOvertimeById(
+    riderId: bigint,
+    riderShiftId: bigint,
+    riderShiftOvertimeId: bigint
+  ) {
     return prisma.riderShiftOvertime.findFirst({
       where: {
         id: riderShiftOvertimeId,
@@ -353,12 +328,9 @@ class RiderService {
     return riderShiftOvertime;
   }
 
-  async updateRiderShiftOvertime(
-    riderId: bigint,
-    riderShiftId: bigint,
-    riderShiftOvertimeId: bigint,
-    data: RiderShiftOvertimeUpdateBody
-  ) {
+  async updateRiderShiftOvertime(options: UpdateRiderShiftOvertimeOptions) {
+    const { riderId, riderShiftId, riderShiftOvertimeId, data } = options;
+
     const riderShiftOvertime = await this.getRiderShiftOvertimeByIdOrThrow(
       riderId,
       riderShiftId,
@@ -368,8 +340,6 @@ class RiderService {
     const startedAt = data.startedAt ?? riderShiftOvertime.startedAt;
     const endedAt = data.endedAt ?? riderShiftOvertime.endedAt;
 
-    this.ensureValidRange(startedAt, endedAt);
-
     return prisma.riderShiftOvertime.update({
       where: { id: riderShiftOvertimeId },
       data: {
@@ -377,20 +347,25 @@ class RiderService {
         endedAt: data.endedAt,
         duration:
           data.duration ??
-          (data.startedAt || data.endedAt ? this.getDurationInHours(startedAt, endedAt) : undefined),
+          (data.startedAt || data.endedAt
+            ? this.getDurationInHours(startedAt, endedAt)
+            : undefined),
       },
     });
   }
 
-  async deleteRiderShiftOvertime(riderId: bigint, riderShiftId: bigint, riderShiftOvertimeId: bigint) {
+  async deleteRiderShiftOvertime(options: DeleteRiderShiftOvertimeOptions) {
+    const { riderId, riderShiftId, riderShiftOvertimeId } = options;
+
     await this.getRiderShiftOvertimeByIdOrThrow(riderId, riderShiftId, riderShiftOvertimeId);
 
     return prisma.riderShiftOvertime.delete({ where: { id: riderShiftOvertimeId } });
   }
 
-  async createRiderShiftBreak(riderId: bigint, riderShiftId: bigint, data: RiderShiftBreakCreateBody) {
+  async createRiderShiftBreak(options: CreateRiderShiftBreakOptions) {
+    const { riderId, riderShiftId, data } = options;
+
     await this.getRiderShiftByIdOrThrow(riderId, riderShiftId);
-    this.ensureValidRange(data.startedAt, data.endedAt);
 
     return prisma.riderShiftBreak.create({
       data: {
@@ -439,10 +414,18 @@ class RiderService {
     });
   }
 
-  async getRiderShiftBreakByIdOrThrow(riderId: bigint, riderShiftId: bigint, riderShiftBreakId: bigint) {
+  async getRiderShiftBreakByIdOrThrow(
+    riderId: bigint,
+    riderShiftId: bigint,
+    riderShiftBreakId: bigint
+  ) {
     await this.getRiderShiftByIdOrThrow(riderId, riderShiftId);
 
-    const riderShiftBreak = await this.getRiderShiftBreakById(riderId, riderShiftId, riderShiftBreakId);
+    const riderShiftBreak = await this.getRiderShiftBreakById(
+      riderId,
+      riderShiftId,
+      riderShiftBreakId
+    );
 
     if (!riderShiftBreak) {
       throw new ApiError(
@@ -455,12 +438,9 @@ class RiderService {
     return riderShiftBreak;
   }
 
-  async updateRiderShiftBreak(
-    riderId: bigint,
-    riderShiftId: bigint,
-    riderShiftBreakId: bigint,
-    data: RiderShiftBreakUpdateBody
-  ) {
+  async updateRiderShiftBreak(options: UpdateRiderShiftBreakOptions) {
+    const { riderId, riderShiftId, riderShiftBreakId, data } = options;
+
     const riderShiftBreak = await this.getRiderShiftBreakByIdOrThrow(
       riderId,
       riderShiftId,
@@ -470,8 +450,6 @@ class RiderService {
     const startedAt = data.startedAt ?? riderShiftBreak.startedAt;
     const endedAt = data.endedAt ?? riderShiftBreak.endedAt;
 
-    this.ensureValidRange(startedAt, endedAt);
-
     return prisma.riderShiftBreak.update({
       where: { id: riderShiftBreakId },
       data: {
@@ -479,12 +457,16 @@ class RiderService {
         endedAt: data.endedAt,
         duration:
           data.duration ??
-          (data.startedAt || data.endedAt ? this.getDurationInHours(startedAt, endedAt) : undefined),
+          (data.startedAt || data.endedAt
+            ? this.getDurationInHours(startedAt, endedAt)
+            : undefined),
       },
     });
   }
 
-  async deleteRiderShiftBreak(riderId: bigint, riderShiftId: bigint, riderShiftBreakId: bigint) {
+  async deleteRiderShiftBreak(options: DeleteRiderShiftBreakOptions) {
+    const { riderId, riderShiftId, riderShiftBreakId } = options;
+
     await this.getRiderShiftBreakByIdOrThrow(riderId, riderShiftId, riderShiftBreakId);
 
     return prisma.riderShiftBreak.delete({ where: { id: riderShiftBreakId } });
@@ -497,11 +479,19 @@ class RiderService {
     });
 
     if (!hub) {
-      throw new ApiError(errorCodes.hub.notFound, `Invalid hub ID: ${hubId}`, StatusCodes.NOT_FOUND);
+      throw new ApiError(
+        errorCodes.hub.notFound,
+        `Invalid hub ID: ${hubId}`,
+        StatusCodes.NOT_FOUND
+      );
     }
 
     if (!hub.isActive) {
-      throw new ApiError(errorCodes.hub.inactive, `Inactive hub ID: ${hubId}`, StatusCodes.BAD_REQUEST);
+      throw new ApiError(
+        errorCodes.hub.inactive,
+        `Inactive hub ID: ${hubId}`,
+        StatusCodes.BAD_REQUEST
+      );
     }
 
     return true;

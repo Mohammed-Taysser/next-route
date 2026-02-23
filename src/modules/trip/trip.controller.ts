@@ -2,7 +2,7 @@ import { Request, Response } from 'express';
 
 import responseService from '@/shared/services/response.service';
 import { TypedAuthenticatedRequest } from '@/types/express';
-import type { TripDTO } from './trip.dto';
+import type { TripDTO } from './trip.type';
 import tripService from './trip.service';
 
 async function getTrips(req: Request, response: Response) {
@@ -53,7 +53,7 @@ async function deleteTrip(req: Request, response: Response) {
 
   const { parsedParams: params } = request;
 
-  const deletedTrip = await tripService.deleteTrip(params.tripId);
+  const deletedTrip = await tripService.deleteTrip({ id: params.tripId });
 
   responseService.success(response, {
     message: 'Trip deleted successfully',

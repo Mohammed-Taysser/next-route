@@ -1,5 +1,5 @@
 import { OrderStatus } from '@/generated';
-import { basePaginationSchema, resourceIdSchema } from '@/shared/dto/filter.dto';
+import { basePaginationSchema, dateRangeSchema, resourceIdSchema } from '@/shared/dto/filter.dto';
 import { zodParseEnumList } from '@/shared/utils/zod.utils';
 import { z } from 'zod';
 
@@ -13,6 +13,7 @@ const getOrdersListSchema = {
     invoiceId: resourceIdSchema.optional(),
     tripId: resourceIdSchema.optional(),
     dispatchRequestId: resourceIdSchema.optional(),
+    createdAt: dateRangeSchema.optional(),
   }),
 };
 
@@ -53,17 +54,5 @@ const orderDTO = {
   updateOrder: updateOrderSchema,
   getOrderById: getOrderByIdSchema,
 };
-
-type OrderQueryFilter = z.infer<OrderDTO['getOrdersList']['query']>;
-type OrderCreateBody = z.infer<OrderDTO['createOrder']['body']>;
-type OrderUpdateBody = z.infer<OrderDTO['updateOrder']['body']>;
-
-export type OrderDTO = {
-  createOrder: typeof createOrderSchema;
-  getOrdersList: typeof getOrdersListSchema;
-  updateOrder: typeof updateOrderSchema;
-  getOrderById: typeof getOrderByIdSchema;
-};
-export type { OrderCreateBody, OrderQueryFilter, OrderUpdateBody };
 
 export default orderDTO;

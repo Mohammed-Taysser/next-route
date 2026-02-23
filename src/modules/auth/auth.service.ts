@@ -5,15 +5,7 @@ import { ApiError } from '@/shared/http/apiError.error';
 import { errorCodes } from '@/shared/http/errorCodes.constant';
 import type { User } from '@/generated';
 import type { UserTokenPayload } from '@/types/express';
-
-type AuthTokens = {
-  accessToken: string;
-  refreshToken: string;
-};
-
-type AuthPayload = AuthTokens & {
-  user: Omit<User, 'password'>;
-};
+import type { AuthPayload, AuthTokens } from './auth.type';
 
 class AuthService {
   getUserById(id: bigint) {

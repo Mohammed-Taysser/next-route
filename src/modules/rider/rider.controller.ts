@@ -3,7 +3,7 @@ import { StatusCodes } from 'http-status-codes';
 
 import responseService from '@/shared/services/response.service';
 import { TypedAuthenticatedRequest } from '@/types/express';
-import type { RiderDTO } from './rider.dto';
+import type { RiderDTO } from './rider.type';
 import riderService from './rider.service';
 
 async function getRiders(req: Request, response: Response) {
@@ -68,7 +68,7 @@ async function updateRider(req: Request, response: Response) {
 
   const { parsedBody: body, parsedParams: params } = request;
 
-  const updatedRider = await riderService.updateRider(params.riderId, body);
+  const updatedRider = await riderService.updateRider({ id: params.riderId, data: body });
 
   responseService.success(response, {
     message: 'Rider updated successfully',
@@ -81,7 +81,7 @@ async function deleteRider(req: Request, response: Response) {
 
   const { parsedParams: params } = request;
 
-  const deletedRider = await riderService.deleteRider(params.riderId);
+  const deletedRider = await riderService.deleteRider({ id: params.riderId });
 
   responseService.success(response, {
     message: 'Rider deleted successfully',
@@ -128,7 +128,10 @@ async function createRiderShift(req: Request, response: Response) {
   const request = req as TypedAuthenticatedRequest<RiderDTO['createRiderShift']>;
   const { parsedParams: params, parsedBody: body } = request;
 
-  const shift = await riderService.createRiderShift(params.riderId, body);
+  const shift = await riderService.createRiderShift({
+    riderId: params.riderId,
+    data: body,
+  });
 
   responseService.success(response, {
     message: 'Rider shift created successfully',
@@ -141,7 +144,11 @@ async function updateRiderShift(req: Request, response: Response) {
   const request = req as TypedAuthenticatedRequest<RiderDTO['updateRiderShift']>;
   const { parsedParams: params, parsedBody: body } = request;
 
-  const shift = await riderService.updateRiderShift(params.riderId, params.riderShiftId, body);
+  const shift = await riderService.updateRiderShift({
+    riderId: params.riderId,
+    riderShiftId: params.riderShiftId,
+    data: body,
+  });
 
   responseService.success(response, {
     message: 'Rider shift updated successfully',
@@ -153,7 +160,10 @@ async function deleteRiderShift(req: Request, response: Response) {
   const request = req as TypedAuthenticatedRequest<RiderDTO['getRiderShiftById']>;
   const { parsedParams: params } = request;
 
-  const shift = await riderService.deleteRiderShift(params.riderId, params.riderShiftId);
+  const shift = await riderService.deleteRiderShift({
+    riderId: params.riderId,
+    riderShiftId: params.riderShiftId,
+  });
 
   responseService.success(response, {
     message: 'Rider shift deleted successfully',
@@ -205,7 +215,11 @@ async function createRiderShiftOvertime(req: Request, response: Response) {
   const request = req as TypedAuthenticatedRequest<RiderDTO['createRiderShiftOvertime']>;
   const { parsedParams: params, parsedBody: body } = request;
 
-  const overtime = await riderService.createRiderShiftOvertime(params.riderId, params.riderShiftId, body);
+  const overtime = await riderService.createRiderShiftOvertime({
+    riderId: params.riderId,
+    riderShiftId: params.riderShiftId,
+    data: body,
+  });
 
   responseService.success(response, {
     message: 'Rider shift overtime created successfully',
@@ -218,12 +232,12 @@ async function updateRiderShiftOvertime(req: Request, response: Response) {
   const request = req as TypedAuthenticatedRequest<RiderDTO['updateRiderShiftOvertime']>;
   const { parsedParams: params, parsedBody: body } = request;
 
-  const overtime = await riderService.updateRiderShiftOvertime(
-    params.riderId,
-    params.riderShiftId,
-    params.riderShiftOvertimeId,
-    body
-  );
+  const overtime = await riderService.updateRiderShiftOvertime({
+    riderId: params.riderId,
+    riderShiftId: params.riderShiftId,
+    riderShiftOvertimeId: params.riderShiftOvertimeId,
+    data: body,
+  });
 
   responseService.success(response, {
     message: 'Rider shift overtime updated successfully',
@@ -235,11 +249,11 @@ async function deleteRiderShiftOvertime(req: Request, response: Response) {
   const request = req as TypedAuthenticatedRequest<RiderDTO['getRiderShiftOvertimeById']>;
   const { parsedParams: params } = request;
 
-  const overtime = await riderService.deleteRiderShiftOvertime(
-    params.riderId,
-    params.riderShiftId,
-    params.riderShiftOvertimeId
-  );
+  const overtime = await riderService.deleteRiderShiftOvertime({
+    riderId: params.riderId,
+    riderShiftId: params.riderShiftId,
+    riderShiftOvertimeId: params.riderShiftOvertimeId,
+  });
 
   responseService.success(response, {
     message: 'Rider shift overtime deleted successfully',
@@ -291,7 +305,11 @@ async function createRiderShiftBreak(req: Request, response: Response) {
   const request = req as TypedAuthenticatedRequest<RiderDTO['createRiderShiftBreak']>;
   const { parsedParams: params, parsedBody: body } = request;
 
-  const shiftBreak = await riderService.createRiderShiftBreak(params.riderId, params.riderShiftId, body);
+  const shiftBreak = await riderService.createRiderShiftBreak({
+    riderId: params.riderId,
+    riderShiftId: params.riderShiftId,
+    data: body,
+  });
 
   responseService.success(response, {
     message: 'Rider shift break created successfully',
@@ -304,12 +322,12 @@ async function updateRiderShiftBreak(req: Request, response: Response) {
   const request = req as TypedAuthenticatedRequest<RiderDTO['updateRiderShiftBreak']>;
   const { parsedParams: params, parsedBody: body } = request;
 
-  const shiftBreak = await riderService.updateRiderShiftBreak(
-    params.riderId,
-    params.riderShiftId,
-    params.riderShiftBreakId,
-    body
-  );
+  const shiftBreak = await riderService.updateRiderShiftBreak({
+    riderId: params.riderId,
+    riderShiftId: params.riderShiftId,
+    riderShiftBreakId: params.riderShiftBreakId,
+    data: body,
+  });
 
   responseService.success(response, {
     message: 'Rider shift break updated successfully',
@@ -321,11 +339,11 @@ async function deleteRiderShiftBreak(req: Request, response: Response) {
   const request = req as TypedAuthenticatedRequest<RiderDTO['getRiderShiftBreakById']>;
   const { parsedParams: params } = request;
 
-  const shiftBreak = await riderService.deleteRiderShiftBreak(
-    params.riderId,
-    params.riderShiftId,
-    params.riderShiftBreakId
-  );
+  const shiftBreak = await riderService.deleteRiderShiftBreak({
+    riderId: params.riderId,
+    riderShiftId: params.riderShiftId,
+    riderShiftBreakId: params.riderShiftBreakId,
+  });
 
   responseService.success(response, {
     message: 'Rider shift break deleted successfully',

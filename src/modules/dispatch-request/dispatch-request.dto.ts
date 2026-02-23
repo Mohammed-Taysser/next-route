@@ -22,12 +22,4 @@ const dispatchRequestDTO = {
   getDispatchRequestById: getDispatchRequestByIdSchema,
 };
 
-type DispatchRequestQueryFilter = z.infer<DispatchRequestDTO['getDispatchRequestsList']['query']>;
-
-export type DispatchRequestDTO = {
-  getDispatchRequestsList: typeof getDispatchRequestsListSchema;
-  getDispatchRequestById: typeof getDispatchRequestByIdSchema;
-};
-export type { DispatchRequestQueryFilter };
-
 export default dispatchRequestDTO;

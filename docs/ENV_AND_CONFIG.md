@@ -68,10 +68,10 @@ Rules:
 
 ## 3. Redis and Queue
 
-| Variable                     | Required | Default      | Description                   |
-| ---------------------------- | -------- | ------------ | ----------------------------- |
-| `REDIS_URL`                  | Y        | -            | Redis connection string       |
-| `QUEUE_PREFIX`               | N        | `next-route` | BullMQ prefix                 |
+| Variable                              | Required | Default      | Description                   |
+| ------------------------------------- | -------- | ------------ | ----------------------------- |
+| `REDIS_URL`                           | Y        | -            | Redis connection string       |
+| `QUEUE_PREFIX`                        | N        | `next-route` | BullMQ prefix                 |
 | `DISPATCH_REQUEST_OFFER_TTL_SECONDS`  | N        | `30`         | Rider offer timeout           |
 | `DISPATCH_REQUEST_MAX_RETRY_CYCLES`   | N        | `5`          | Dispatch cycles before expire |
 | `DISPATCH_REQUEST_ACCEPT_LOCK_TTL_MS` | N        | `8000`       | Lock TTL for accept flow      |
@@ -120,7 +120,7 @@ Use explicit queue execution modes so behavior is deterministic when Redis is un
 | `QUEUE_KEEP_FAILED_JOBS_LIMIT`   | N        | `1000`  | Max failed jobs retained per queue for diagnostics                   |
 | `QUEUE_AUDIT_WRITE_ENABLED`      | N        | `true`  | Enable async audit retry queue                                       |
 | `QUEUE_REPORT_EXPORT_ENABLED`    | N        | `true`  | Enable report export async queue                                     |
-| `QUEUE_DISPATCH_REQUEST_ENABLED` | N        | `true`  | Enable dispatch-request-dispatch queue                                                  |
+| `QUEUE_DISPATCH_REQUEST_ENABLED` | N        | `true`  | Enable dispatch-request-dispatch queue                               |
 
 Required runtime rules:
 
@@ -273,12 +273,12 @@ Apply per-route-class limits instead of one global limiter:
 
 Suggested class policy:
 
-| Route Class        | Example Paths                          | Window | Max   |
-| ------------------ | -------------------------------------- | ------ | ----- |
-| `auth`             | `/login`, `/token/refresh`, `/auth/*`  | `5m`   | `10`  |
+| Route Class        | Example Paths                                   | Window | Max   |
+| ------------------ | ----------------------------------------------- | ------ | ----- |
+| `auth`             | `/login`, `/token/refresh`, `/auth/*`           | `5m`   | `10`  |
 | `mutationHighRisk` | `/dispatch-requests/*`, `/orders/*`, `/trips/*` | `1m`   | `30`  |
-| `mutationGeneral`  | general `POST/PATCH/DELETE` APIs       | `1m`   | `60`  |
-| `readGeneral`      | general `GET` APIs                     | `1m`   | `120` |
+| `mutationGeneral`  | general `POST/PATCH/DELETE` APIs                | `1m`   | `60`  |
+| `readGeneral`      | general `GET` APIs                              | `1m`   | `120` |
 
 Suggested env additions:
 

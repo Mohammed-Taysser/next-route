@@ -1,6 +1,6 @@
 import { Prisma } from '@/generated';
 import { toDateTimeFilter } from '@/shared/utils/prisma.utils';
-import { HubQueryFilter } from './hub.dto';
+import { HubQueryFilter } from './hub.type';
 
 const buildHubFilters = (filters: HubQueryFilter): Prisma.HubWhereInput => {
   const where: Prisma.HubWhereInput = {

@@ -69,10 +69,10 @@ Status:
 
 These are not strict conflicts; snapshot has resource-level paths that imply them.
 
-| #   | Method | OpenAPI Endpoint    | Snapshot Coverage               | Action                                                        |
-| --- | ------ | ------------------- | ------------------------------- | ------------------------------------------------------------- |
+| #   | Method | OpenAPI Endpoint             | Snapshot Coverage                        | Action                                                        |
+| --- | ------ | ---------------------------- | ---------------------------------------- | ------------------------------------------------------------- |
 | 1   | `GET`  | `/api/v1/dispatch-requests/` | path-only (`/api/v1/dispatch-requests/`) | mark as aligned after method is explicitly listed in snapshot |
-| 2   | `POST` | `/api/v1/invoices/` | path-only (`/api/v1/invoices/`) | mark as aligned after method is explicitly listed in snapshot |
+| 2   | `POST` | `/api/v1/invoices/`          | path-only (`/api/v1/invoices/`)          | mark as aligned after method is explicitly listed in snapshot |
 | 3   | `POST` | `/api/v1/dispatch-requests/` | path-only (`/api/v1/dispatch-requests/`) | mark as aligned after method is explicitly listed in snapshot |
 
 ## 6. Snapshot Resource Paths Missing in OpenAPI

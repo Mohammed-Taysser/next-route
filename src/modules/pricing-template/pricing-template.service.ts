@@ -1,22 +1,19 @@
 import prisma from '@/apps/prisma';
-import { StatusCodes } from 'http-status-codes';
+import type { BasicListItem } from '@/shared/dto/list-options.dto';
 import { ApiError } from '@/shared/http/apiError.error';
 import { errorCodes } from '@/shared/http/errorCodes.constant';
+import { StatusCodes } from 'http-status-codes';
 import {
+  DeletePricingTemplateOptions,
+  GetPricingTemplateListOptions,
   PricingTemplateCreateBody,
   PricingTemplateQueryFilter,
-  PricingTemplateUpdateBody,
-} from './pricing-template.dto';
+  UpdatePricingTemplateOptions,
+} from './pricing-template.type';
 import { buildPricingTemplateFilters } from './pricing-template.utils';
 
-interface GetPricingTemplateListOptions {
-  page: number;
-  limit: number;
-  filters: PricingTemplateQueryFilter;
-}
-
 class PricingTemplateService {
-  async getPricingTemplateBasicList(filters: PricingTemplateQueryFilter) {
+  async getPricingTemplateBasicList(filters: PricingTemplateQueryFilter): Promise<BasicListItem[]> {
     const where = buildPricingTemplateFilters(filters);
 
     return prisma.pricingTemplate.findMany({
@@ -96,7 +93,8 @@ class PricingTemplateService {
     });
   }
 
-  async updatePricingTemplate(id: bigint, data: PricingTemplateUpdateBody) {
+  async updatePricingTemplate(options: UpdatePricingTemplateOptions) {
+    const { id, data } = options;
     await this.getPricingTemplateByIdOrThrow(id);
 
     if (data.hubId) {
@@ -138,7 +136,8 @@ class PricingTemplateService {
     });
   }
 
-  async deletePricingTemplate(id: bigint) {
+  async deletePricingTemplate(options: DeletePricingTemplateOptions) {
+    const { id } = options;
     await this.getPricingTemplateByIdOrThrow(id);
 
     return prisma.pricingTemplate.delete({ where: { id } });
@@ -170,11 +169,19 @@ class PricingTemplateService {
     });
 
     if (!hub) {
-      throw new ApiError(errorCodes.hub.notFound, `Invalid hub ID: ${hubId}`, StatusCodes.NOT_FOUND);
+      throw new ApiError(
+        errorCodes.hub.notFound,
+        `Invalid hub ID: ${hubId}`,
+        StatusCodes.NOT_FOUND
+      );
     }
 
     if (!hub.isActive) {
-      throw new ApiError(errorCodes.hub.inactive, `Inactive hub ID: ${hubId}`, StatusCodes.BAD_REQUEST);
+      throw new ApiError(
+        errorCodes.hub.inactive,
+        `Inactive hub ID: ${hubId}`,
+        StatusCodes.BAD_REQUEST
+      );
     }
 
     return true;

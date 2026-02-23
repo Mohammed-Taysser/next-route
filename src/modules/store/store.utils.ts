@@ -1,5 +1,6 @@
 import { Prisma } from '@/generated';
-import { StoreQueryFilter } from './store.dto';
+import { toDateTimeFilter } from '@/shared/utils/prisma.utils';
+import { StoreQueryFilter } from './store.type';
 
 const buildStoreFilters = (filters: StoreQueryFilter): Prisma.StoreWhereInput => {
   const where: Prisma.StoreWhereInput = {
@@ -18,6 +19,7 @@ const buildStoreFilters = (filters: StoreQueryFilter): Prisma.StoreWhereInput =>
     brandId: filters.brandId,
     hubId: filters.hubId,
     zoneId: filters.zoneId,
+    createdAt: toDateTimeFilter(filters.createdAt),
 
     isActive: filters.isActive,
   };

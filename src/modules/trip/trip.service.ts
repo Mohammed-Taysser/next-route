@@ -1,18 +1,13 @@
 import prisma from '@/apps/prisma';
-import { StatusCodes } from 'http-status-codes';
+import type { BasicListItem } from '@/shared/dto/list-options.dto';
 import { ApiError } from '@/shared/http/apiError.error';
 import { errorCodes } from '@/shared/http/errorCodes.constant';
-import { TripQueryFilter } from './trip.dto';
+import { StatusCodes } from 'http-status-codes';
+import { DeleteTripOptions, GetTripListOptions, TripQueryFilter } from './trip.type';
 import { buildTripFilters } from './trip.utils';
 
-interface GetTripListOptions {
-  page: number;
-  limit: number;
-  filters: TripQueryFilter;
-}
-
 class TripService {
-  async getTripBasicList(filters: TripQueryFilter) {
+  async getTripBasicList(filters: TripQueryFilter): Promise<BasicListItem[]> {
     const where = buildTripFilters(filters);
 
     return prisma.trip
@@ -22,7 +17,7 @@ class TripService {
         },
         where,
       })
-      .then((trips) => trips.map((t) => ({ id: t.id, name: t.id })));
+      .then((trips) => trips.map((t) => ({ id: t.id, name: String(t.id) })));
   }
 
   async getTripList(options: GetTripListOptions) {
@@ -57,7 +52,8 @@ class TripService {
     return trip;
   }
 
-  async deleteTrip(id: bigint) {
+  async deleteTrip(options: DeleteTripOptions) {
+    const { id } = options;
     await this.getTripByIdOrThrow(id);
 
     return prisma.trip.delete({ where: { id } });

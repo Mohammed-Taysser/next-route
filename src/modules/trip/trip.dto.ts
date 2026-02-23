@@ -23,12 +23,4 @@ const tripDTO = {
   getTripById: getTripByIdSchema,
 };
 
-type TripQueryFilter = z.infer<TripDTO['getTripsList']['query']>;
-
-export type TripDTO = {
-  getTripsList: typeof getTripsListSchema;
-  getTripById: typeof getTripByIdSchema;
-};
-export type { TripQueryFilter };
-
 export default tripDTO;

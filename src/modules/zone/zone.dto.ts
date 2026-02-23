@@ -1,4 +1,4 @@
-import { basePaginationSchema, resourceIdSchema } from '@/shared/dto/filter.dto';
+import { basePaginationSchema, dateRangeSchema, resourceIdSchema } from '@/shared/dto/filter.dto';
 import { z } from 'zod';
 
 const getZonesListSchema = {
@@ -6,6 +6,7 @@ const getZonesListSchema = {
     name: z.string().trim().min(3).max(100).optional(),
     isActive: z.boolean().default(true),
     cityId: resourceIdSchema.optional(),
+    createdAt: dateRangeSchema.optional(),
   }),
 };
 
@@ -38,17 +39,5 @@ const zoneDTO = {
   updateZone: updateZoneSchema,
   getZoneById: getZoneByIdSchema,
 };
-
-type ZoneQueryFilter = z.infer<ZoneDTO['getZonesList']['query']>;
-type ZoneCreateBody = z.infer<ZoneDTO['createZone']['body']>;
-type ZoneUpdateBody = z.infer<ZoneDTO['updateZone']['body']>;
-
-export type ZoneDTO = {
-  createZone: typeof createZoneSchema;
-  getZonesList: typeof getZonesListSchema;
-  updateZone: typeof updateZoneSchema;
-  getZoneById: typeof getZoneByIdSchema;
-};
-export type { ZoneCreateBody, ZoneQueryFilter, ZoneUpdateBody };
 
 export default zoneDTO;

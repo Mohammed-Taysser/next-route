@@ -3,7 +3,7 @@ import { StatusCodes } from 'http-status-codes';
 
 import responseService from '@/shared/services/response.service';
 import { TypedAuthenticatedRequest } from '@/types/express';
-import type { PricingListDTO } from './pricing-list.dto';
+import type { PricingListDTO } from './pricing-list.type';
 import pricingListService from './pricing-list.service';
 
 async function getPricingLists(req: Request, response: Response) {
@@ -72,7 +72,10 @@ async function updatePricingList(req: Request, response: Response) {
 
   const { parsedBody: body, parsedParams: params } = request;
 
-  const updatedPricingList = await pricingListService.updatePricingList(params.pricingListId, body);
+  const updatedPricingList = await pricingListService.updatePricingList({
+    id: params.pricingListId,
+    data: body,
+  });
 
   responseService.success(response, {
     message: 'Pricing list updated successfully',
@@ -85,7 +88,9 @@ async function deletePricingList(req: Request, response: Response) {
 
   const { parsedParams: params } = request;
 
-  const deletedPricingList = await pricingListService.deletePricingList(params.pricingListId);
+  const deletedPricingList = await pricingListService.deletePricingList({
+    id: params.pricingListId,
+  });
 
   responseService.success(response, {
     message: 'Pricing list deleted successfully',

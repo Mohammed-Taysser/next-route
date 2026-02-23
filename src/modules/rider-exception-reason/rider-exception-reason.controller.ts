@@ -3,11 +3,13 @@ import { StatusCodes } from 'http-status-codes';
 
 import responseService from '@/shared/services/response.service';
 import { TypedAuthenticatedRequest } from '@/types/express';
-import type { RiderExceptionReasonDTO } from './rider-exception-reason.dto';
+import type { RiderExceptionReasonDTO } from './rider-exception-reason.type';
 import riderExceptionReasonService from './rider-exception-reason.service';
 
 async function getRiderExceptionReasons(req: Request, response: Response) {
-  const request = req as TypedAuthenticatedRequest<RiderExceptionReasonDTO['getRiderExceptionReasonsList']>;
+  const request = req as TypedAuthenticatedRequest<
+    RiderExceptionReasonDTO['getRiderExceptionReasonsList']
+  >;
   const query = request.parsedQuery;
 
   const { limit, page } = query;
@@ -30,9 +32,13 @@ async function getRiderExceptionReasons(req: Request, response: Response) {
 }
 
 async function getRiderExceptionReasonsList(req: Request, response: Response) {
-  const request = req as TypedAuthenticatedRequest<RiderExceptionReasonDTO['getRiderExceptionReasonsList']>;
+  const request = req as TypedAuthenticatedRequest<
+    RiderExceptionReasonDTO['getRiderExceptionReasonsList']
+  >;
 
-  const reasons = await riderExceptionReasonService.getRiderExceptionReasonBasicList(request.parsedQuery);
+  const reasons = await riderExceptionReasonService.getRiderExceptionReasonBasicList(
+    request.parsedQuery
+  );
 
   responseService.success(response, {
     message: 'Rider exception reasons fetched successfully',
@@ -41,7 +47,9 @@ async function getRiderExceptionReasonsList(req: Request, response: Response) {
 }
 
 async function getRiderExceptionReasonById(req: Request, response: Response) {
-  const request = req as TypedAuthenticatedRequest<RiderExceptionReasonDTO['getRiderExceptionReasonById']>;
+  const request = req as TypedAuthenticatedRequest<
+    RiderExceptionReasonDTO['getRiderExceptionReasonById']
+  >;
 
   const { parsedParams: params } = request;
 
@@ -56,7 +64,9 @@ async function getRiderExceptionReasonById(req: Request, response: Response) {
 }
 
 async function createRiderExceptionReason(req: Request, response: Response) {
-  const request = req as TypedAuthenticatedRequest<RiderExceptionReasonDTO['createRiderExceptionReason']>;
+  const request = req as TypedAuthenticatedRequest<
+    RiderExceptionReasonDTO['createRiderExceptionReason']
+  >;
 
   const body = request.parsedBody;
 
@@ -70,14 +80,16 @@ async function createRiderExceptionReason(req: Request, response: Response) {
 }
 
 async function updateRiderExceptionReason(req: Request, response: Response) {
-  const request = req as TypedAuthenticatedRequest<RiderExceptionReasonDTO['updateRiderExceptionReason']>;
+  const request = req as TypedAuthenticatedRequest<
+    RiderExceptionReasonDTO['updateRiderExceptionReason']
+  >;
 
   const { parsedBody: body, parsedParams: params } = request;
 
-  const updatedReason = await riderExceptionReasonService.updateRiderExceptionReason(
-    params.riderExceptionReasonId,
-    body
-  );
+  const updatedReason = await riderExceptionReasonService.updateRiderExceptionReason({
+    id: params.riderExceptionReasonId,
+    data: body,
+  });
 
   responseService.success(response, {
     message: 'Rider exception reason updated successfully',
@@ -86,13 +98,15 @@ async function updateRiderExceptionReason(req: Request, response: Response) {
 }
 
 async function deleteRiderExceptionReason(req: Request, response: Response) {
-  const request = req as TypedAuthenticatedRequest<RiderExceptionReasonDTO['getRiderExceptionReasonById']>;
+  const request = req as TypedAuthenticatedRequest<
+    RiderExceptionReasonDTO['getRiderExceptionReasonById']
+  >;
 
   const { parsedParams: params } = request;
 
-  const deletedReason = await riderExceptionReasonService.deleteRiderExceptionReason(
-    params.riderExceptionReasonId
-  );
+  const deletedReason = await riderExceptionReasonService.deleteRiderExceptionReason({
+    id: params.riderExceptionReasonId,
+  });
 
   responseService.success(response, {
     message: 'Rider exception reason deleted successfully',

@@ -1,5 +1,6 @@
 import { Prisma } from '@/generated';
-import { StoreExceptionReasonQueryFilter } from './store-exception-reason.dto';
+import { toDateTimeFilter } from '@/shared/utils/prisma.utils';
+import { StoreExceptionReasonQueryFilter } from './store-exception-reason.type';
 
 const buildStoreExceptionReasonFilters = (
   filters: StoreExceptionReasonQueryFilter
@@ -8,6 +9,7 @@ const buildStoreExceptionReasonFilters = (
     name: {
       contains: filters.name,
     },
+    createdAt: toDateTimeFilter(filters.createdAt),
     isActive: filters.isActive,
   };
 

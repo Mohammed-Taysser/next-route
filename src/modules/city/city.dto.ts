@@ -1,10 +1,11 @@
-import { basePaginationSchema, resourceIdSchema } from '@/shared/dto/filter.dto';
+import { basePaginationSchema, dateRangeSchema, resourceIdSchema } from '@/shared/dto/filter.dto';
 import { z } from 'zod';
 
 const getCitiesListSchema = {
   query: basePaginationSchema.extend({
     name: z.string().trim().min(3).max(100).optional(),
     isActive: z.boolean().default(true),
+    createdAt: dateRangeSchema.optional(),
   }),
 };
 
@@ -35,17 +36,5 @@ const cityDTO = {
   updateCity: updateCitySchema,
   getCityById: getCityByIdSchema,
 };
-
-type CityQueryFilter = z.infer<CityDTO['getCitiesList']['query']>;
-type CityCreateBody = z.infer<CityDTO['createCity']['body']>;
-type CityUpdateBody = z.infer<CityDTO['updateCity']['body']>;
-
-export type CityDTO = {
-  createCity: typeof createCitySchema;
-  getCitiesList: typeof getCitiesListSchema;
-  updateCity: typeof updateCitySchema;
-  getCityById: typeof getCityByIdSchema;
-};
-export type { CityCreateBody, CityQueryFilter, CityUpdateBody };
 
 export default cityDTO;

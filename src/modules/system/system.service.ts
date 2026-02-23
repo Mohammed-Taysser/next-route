@@ -1,4 +1,6 @@
-export function buildHealthPayload() {
+import type { HealthPayload, ReadyPayload } from './system.type';
+
+export function buildHealthPayload(): HealthPayload {
   return {
     status: 'ok',
     service: 'next-route-api',
@@ -6,7 +8,7 @@ export function buildHealthPayload() {
   };
 }
 
-export function buildReadyPayload() {
+export function buildReadyPayload(): ReadyPayload {
   return {
     status: 'ready',
     checks: {

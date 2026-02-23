@@ -199,11 +199,11 @@ Domain boundary:
 
 What each entity contains:
 
-| Entity | Contains |
-| --- | --- |
-| `Order` | Business order payload and order status (`created`, `pending`, `picked`, `onTheWay`, `delivered`, `returned`) plus links to dispatchRequest/trip contexts. |
-| `DispatchRequest` | Dispatch lifecycle (`pending`, `accepted`, `expired`), offer/accept context, and grouped orders for rider offering. |
-| `Trip` | Execution lifecycle (`started`, `onTheWay`, `ended`), active rider execution context, and route/location timeline. |
+| Entity            | Contains                                                                                                                                                   |
+| ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Order`           | Business order payload and order status (`created`, `pending`, `picked`, `onTheWay`, `delivered`, `returned`) plus links to dispatchRequest/trip contexts. |
+| `DispatchRequest` | Dispatch lifecycle (`pending`, `accepted`, `expired`), offer/accept context, and grouped orders for rider offering.                                        |
+| `Trip`            | Execution lifecycle (`started`, `onTheWay`, `ended`), active rider execution context, and route/location timeline.                                         |
 
 Relationship model:
 
@@ -585,7 +585,7 @@ Before adding or changing any state:
 | Machine                      | Primary endpoint(s)                                                                              | Allowed actor(s)                                          | Core error code(s)                                                                                                          |
 | ---------------------------- | ------------------------------------------------------------------------------------------------ | --------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
 | Order                        | `PATCH /orders/{orderId}/status`                                                                 | `RIDER`, `STORE_USER`, `OPERATOR`, `ADMIN`, `SUPER_ADMIN` | `INVALID_STATE_TRANSITION`, `RETURN_REASON_REQUIRED`, `FORBIDDEN`                                                           |
-| Dispatch request             | `POST /dispatch-requests`, `POST /dispatch-requests/{dispatchRequestId}/accept`                           | `RIDER`, `WORKER`, `ADMIN`, `SUPER_ADMIN`                 | `DISPATCH_REQUEST_OFFER_EXPIRED`, `DISPATCH_REQUEST_ALREADY_ACCEPTED`, `RIDER_NOT_ELIGIBLE`, `DISPATCH_REQUEST_NOT_PENDING`                            |
+| Dispatch request             | `POST /dispatch-requests`, `POST /dispatch-requests/{dispatchRequestId}/accept`                  | `RIDER`, `WORKER`, `ADMIN`, `SUPER_ADMIN`                 | `DISPATCH_REQUEST_OFFER_EXPIRED`, `DISPATCH_REQUEST_ALREADY_ACCEPTED`, `RIDER_NOT_ELIGIBLE`, `DISPATCH_REQUEST_NOT_PENDING` |
 | Trip                         | `PATCH /trips/{tripId}/status`, `PATCH /trips/{tripId}/end`                                      | `RIDER`, `OPERATOR`, `ADMIN`, `SUPER_ADMIN`               | `TRIP_HAS_ACTIVE_ORDERS`, `INVALID_STATE_TRANSITION`, `FORBIDDEN`                                                           |
 | Rider availability           | `PATCH /riders/me/availability`, assignment side-effects                                         | `RIDER`, `WORKER`, `OPERATOR`, `ADMIN`                    | `RIDER_ON_TRIP`, `SHIFT_ENDED_CANNOT_SET_AVAILABLE`, `FORBIDDEN`                                                            |
 | Rider shift                  | `POST /rider-shifts`, `PATCH /rider-shifts/{shiftId}/end`                                        | `RIDER`, `WORKER`, `OPERATOR`, `ADMIN`                    | `SHIFT_NOT_FOUND`, `SHIFT_ALREADY_ENDED`, `FORBIDDEN`                                                                       |

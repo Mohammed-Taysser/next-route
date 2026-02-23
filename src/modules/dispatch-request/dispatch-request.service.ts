@@ -1,18 +1,17 @@
+import type { BasicListItem } from '@/shared/dto/list-options.dto';
 import prisma from '@/apps/prisma';
 import { StatusCodes } from 'http-status-codes';
 import { ApiError } from '@/shared/http/apiError.error';
 import { errorCodes } from '@/shared/http/errorCodes.constant';
-import { DispatchRequestQueryFilter } from './dispatch-request.dto';
+import {
+  DispatchRequestQueryFilter,
+  GetDispatchRequestListOptions,
+  DeleteDispatchRequestOptions,
+} from './dispatch-request.type';
 import { buildDispatchRequestFilters } from './dispatch-request.utils';
 
-interface GetDispatchRequestListOptions {
-  page: number;
-  limit: number;
-  filters: DispatchRequestQueryFilter;
-}
-
 class DispatchRequestService {
-  async getDispatchRequestBasicList(filters: DispatchRequestQueryFilter) {
+  async getDispatchRequestBasicList(filters: DispatchRequestQueryFilter): Promise<BasicListItem[]> {
     const where = buildDispatchRequestFilters(filters);
 
     return prisma.dispatchRequest
@@ -25,7 +24,7 @@ class DispatchRequestService {
       .then((dispatchRequests) =>
         dispatchRequests.map((dispatchRequest) => ({
           id: dispatchRequest.id,
-          name: dispatchRequest.id,
+          name: String(dispatchRequest.id),
         }))
       );
   }
@@ -66,7 +65,8 @@ class DispatchRequestService {
     return dispatchRequest;
   }
 
-  async deleteDispatchRequest(id: bigint) {
+  async deleteDispatchRequest(options: DeleteDispatchRequestOptions) {
+    const { id } = options;
     await this.getDispatchRequestByIdOrThrow(id);
 
     return prisma.dispatchRequest.delete({ where: { id } });

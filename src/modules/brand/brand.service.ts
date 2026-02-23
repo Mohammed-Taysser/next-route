@@ -1,18 +1,19 @@
 import prisma from '@/apps/prisma';
-import { StatusCodes } from 'http-status-codes';
+import type { BasicListItem } from '@/shared/dto/list-options.dto';
 import { ApiError } from '@/shared/http/apiError.error';
 import { errorCodes } from '@/shared/http/errorCodes.constant';
-import { BrandCreateBody, BrandQueryFilter, BrandUpdateBody } from './brand.dto';
+import { StatusCodes } from 'http-status-codes';
+import {
+  BrandCreateBody,
+  BrandQueryFilter,
+  DeleteBrandOptions,
+  GetBrandListOptions,
+  UpdateBrandOptions,
+} from './brand.type';
 import { buildBrandFilters } from './brand.utils';
 
-interface GetBrandListOptions {
-  page: number;
-  limit: number;
-  filters: BrandQueryFilter;
-}
-
 class BrandService {
-  async getBrandBasicList(filters: BrandQueryFilter) {
+  async getBrandBasicList(filters: BrandQueryFilter): Promise<BasicListItem[]> {
     const where = buildBrandFilters(filters);
 
     return prisma.brand.findMany({
@@ -67,7 +68,8 @@ class BrandService {
     });
   }
 
-  async updateBrand(id: bigint, data: BrandUpdateBody) {
+  async updateBrand(options: UpdateBrandOptions) {
+    const { id, data } = options;
     await this.getBrandByIdOrThrow(id);
 
     return prisma.brand.update({
@@ -81,7 +83,8 @@ class BrandService {
     });
   }
 
-  async deleteBrand(id: bigint) {
+  async deleteBrand(options: DeleteBrandOptions) {
+    const { id } = options;
     await this.getBrandByIdOrThrow(id);
 
     return prisma.brand.delete({ where: { id } });

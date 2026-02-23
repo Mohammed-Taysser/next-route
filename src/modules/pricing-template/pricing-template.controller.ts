@@ -3,7 +3,7 @@ import { StatusCodes } from 'http-status-codes';
 
 import responseService from '@/shared/services/response.service';
 import { TypedAuthenticatedRequest } from '@/types/express';
-import type { PricingTemplateDTO } from './pricing-template.dto';
+import type { PricingTemplateDTO } from './pricing-template.type';
 import pricingTemplateService from './pricing-template.service';
 
 async function getPricingTemplates(req: Request, response: Response) {
@@ -32,7 +32,9 @@ async function getPricingTemplates(req: Request, response: Response) {
 async function getPricingTemplatesList(req: Request, response: Response) {
   const request = req as TypedAuthenticatedRequest<PricingTemplateDTO['getPricingTemplatesList']>;
 
-  const pricingTemplates = await pricingTemplateService.getPricingTemplateBasicList(request.parsedQuery);
+  const pricingTemplates = await pricingTemplateService.getPricingTemplateBasicList(
+    request.parsedQuery
+  );
 
   responseService.success(response, {
     message: 'Pricing templates fetched successfully',
@@ -74,10 +76,10 @@ async function updatePricingTemplate(req: Request, response: Response) {
 
   const { parsedBody: body, parsedParams: params } = request;
 
-  const updatedPricingTemplate = await pricingTemplateService.updatePricingTemplate(
-    params.pricingTemplateId,
-    body
-  );
+  const updatedPricingTemplate = await pricingTemplateService.updatePricingTemplate({
+    id: params.pricingTemplateId,
+    data: body,
+  });
 
   responseService.success(response, {
     message: 'Pricing template updated successfully',
@@ -90,9 +92,9 @@ async function deletePricingTemplate(req: Request, response: Response) {
 
   const { parsedParams: params } = request;
 
-  const deletedPricingTemplate = await pricingTemplateService.deletePricingTemplate(
-    params.pricingTemplateId
-  );
+  const deletedPricingTemplate = await pricingTemplateService.deletePricingTemplate({
+    id: params.pricingTemplateId,
+  });
 
   responseService.success(response, {
     message: 'Pricing template deleted successfully',

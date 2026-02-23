@@ -36,16 +36,4 @@ const storeUserDTO = {
   getStoreUserById: getStoreUserByIdSchema,
 };
 
-type StoreUserQueryFilter = z.infer<StoreUserDTO['getStoreUsersList']['query']>;
-type StoreUserCreateBody = z.infer<StoreUserDTO['createStoreUser']['body']>;
-type StoreUserUpdateBody = z.infer<StoreUserDTO['updateStoreUser']['body']>;
-
-export type StoreUserDTO = {
-  createStoreUser: typeof createStoreUserSchema;
-  getStoreUsersList: typeof getStoreUsersListSchema;
-  updateStoreUser: typeof updateStoreUserSchema;
-  getStoreUserById: typeof getStoreUserByIdSchema;
-};
-export type { StoreUserCreateBody, StoreUserQueryFilter, StoreUserUpdateBody };
-
 export default storeUserDTO;

@@ -1,18 +1,19 @@
 import prisma from '@/apps/prisma';
-import { StatusCodes } from 'http-status-codes';
+import type { BasicListItem } from '@/shared/dto/list-options.dto';
 import { ApiError } from '@/shared/http/apiError.error';
 import { errorCodes } from '@/shared/http/errorCodes.constant';
-import { PricingListCreateBody, PricingListQueryFilter, PricingListUpdateBody } from './pricing-list.dto';
+import { StatusCodes } from 'http-status-codes';
+import {
+  DeletePricingListOptions,
+  GetPricingListListOptions,
+  PricingListCreateBody,
+  PricingListQueryFilter,
+  UpdatePricingListOptions,
+} from './pricing-list.type';
 import { buildPricingListFilters } from './pricing-list.utils';
 
-interface GetPricingListListOptions {
-  page: number;
-  limit: number;
-  filters: PricingListQueryFilter;
-}
-
 class PricingListService {
-  async getPricingListBasicList(filters: PricingListQueryFilter) {
+  async getPricingListBasicList(filters: PricingListQueryFilter): Promise<BasicListItem[]> {
     const where = buildPricingListFilters(filters);
 
     return prisma.pricingList.findMany({
@@ -48,7 +49,11 @@ class PricingListService {
     const pricingList = await this.getPricingListById(id);
 
     if (!pricingList) {
-      throw new ApiError(errorCodes.pricingList.notFound, 'Pricing list not found', StatusCodes.NOT_FOUND);
+      throw new ApiError(
+        errorCodes.pricingList.notFound,
+        'Pricing list not found',
+        StatusCodes.NOT_FOUND
+      );
     }
 
     return pricingList;
@@ -87,7 +92,8 @@ class PricingListService {
     });
   }
 
-  async updatePricingList(id: bigint, data: PricingListUpdateBody) {
+  async updatePricingList(options: UpdatePricingListOptions) {
+    const { id, data } = options;
     await this.getPricingListByIdOrThrow(id);
 
     if (data.storeId) {
@@ -134,7 +140,8 @@ class PricingListService {
     });
   }
 
-  async deletePricingList(id: bigint) {
+  async deletePricingList(options: DeletePricingListOptions) {
+    const { id } = options;
     await this.getPricingListByIdOrThrow(id);
 
     return prisma.pricingList.delete({ where: { id } });
@@ -166,11 +173,19 @@ class PricingListService {
     });
 
     if (!store) {
-      throw new ApiError(errorCodes.store.notFound, `Invalid store ID: ${storeId}`, StatusCodes.NOT_FOUND);
+      throw new ApiError(
+        errorCodes.store.notFound,
+        `Invalid store ID: ${storeId}`,
+        StatusCodes.NOT_FOUND
+      );
     }
 
     if (!store.isActive) {
-      throw new ApiError(errorCodes.store.inactive, `Inactive store ID: ${storeId}`, StatusCodes.BAD_REQUEST);
+      throw new ApiError(
+        errorCodes.store.inactive,
+        `Inactive store ID: ${storeId}`,
+        StatusCodes.BAD_REQUEST
+      );
     }
 
     return true;

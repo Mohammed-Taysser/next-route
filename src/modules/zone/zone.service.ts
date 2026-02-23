@@ -1,19 +1,20 @@
 import prisma from '@/apps/prisma';
-import { StatusCodes } from 'http-status-codes';
+import type { BasicListItem } from '@/shared/dto/list-options.dto';
 import { ApiError } from '@/shared/http/apiError.error';
 import { errorCodes } from '@/shared/http/errorCodes.constant';
 import { connectIfExists } from '@/shared/utils/prisma.utils';
-import { ZoneCreateBody, ZoneQueryFilter, ZoneUpdateBody } from './zone.dto';
+import { StatusCodes } from 'http-status-codes';
+import {
+  DeleteZoneOptions,
+  GetZoneListOptions,
+  UpdateZoneOptions,
+  ZoneCreateBody,
+  ZoneQueryFilter
+} from './zone.type';
 import { buildZoneFilters } from './zone.utils';
 
-interface GetZoneListOptions {
-  page: number;
-  limit: number;
-  filters: ZoneQueryFilter;
-}
-
 class ZoneService {
-  async getZoneBasicList(filters: ZoneQueryFilter) {
+  async getZoneBasicList(filters: ZoneQueryFilter): Promise<BasicListItem[]> {
     const where = buildZoneFilters(filters);
 
     return prisma.zone.findMany({
@@ -69,7 +70,8 @@ class ZoneService {
     });
   }
 
-  async updateZone(id: bigint, data: ZoneUpdateBody) {
+  async updateZone(options: UpdateZoneOptions) {
+    const { id, data } = options;
     await this.getZoneByIdOrThrow(id);
 
     if (data.cityId) {
@@ -86,7 +88,8 @@ class ZoneService {
     });
   }
 
-  async deleteZone(id: bigint) {
+  async deleteZone(options: DeleteZoneOptions) {
+    const { id } = options;
     await this.getZoneByIdOrThrow(id);
 
     return prisma.zone.delete({ where: { id } });
@@ -99,11 +102,19 @@ class ZoneService {
     });
 
     if (!city) {
-      throw new ApiError(errorCodes.city.notFound, `Invalid city ID: ${cityId}`, StatusCodes.NOT_FOUND);
+      throw new ApiError(
+        errorCodes.city.notFound,
+        `Invalid city ID: ${cityId}`,
+        StatusCodes.NOT_FOUND
+      );
     }
 
     if (!city.isActive) {
-      throw new ApiError(errorCodes.city.inactive, `Inactive city ID: ${cityId}`, StatusCodes.BAD_REQUEST);
+      throw new ApiError(
+        errorCodes.city.inactive,
+        `Inactive city ID: ${cityId}`,
+        StatusCodes.BAD_REQUEST
+      );
     }
 
     return true;

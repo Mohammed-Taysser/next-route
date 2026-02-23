@@ -1,23 +1,20 @@
 import prisma from '@/apps/prisma';
-import { StatusCodes } from 'http-status-codes';
-import tokenService from '@/shared/services/token.service';
-import {
-  HubManagerCreateBody,
-  HubManagerQueryFilter,
-  HubManagerUpdateBody,
-} from './hub-manager.dto';
-import { buildHubManagerFilters } from './hub-manager.utils';
+import type { BasicListItem } from '@/shared/dto/list-options.dto';
 import { ApiError } from '@/shared/http/apiError.error';
 import { errorCodes } from '@/shared/http/errorCodes.constant';
-
-interface GetHubManagerListOptions {
-  page: number;
-  limit: number;
-  filters: HubManagerQueryFilter;
-}
+import tokenService from '@/shared/services/token.service';
+import { StatusCodes } from 'http-status-codes';
+import {
+  DeleteHubManagerOptions,
+  GetHubManagerListOptions,
+  HubManagerCreateBody,
+  HubManagerQueryFilter,
+  UpdateHubManagerOptions,
+} from './hub-manager.type';
+import { buildHubManagerFilters } from './hub-manager.utils';
 
 class HubManagerService {
-  async getHubManagerBasicList(filters: HubManagerQueryFilter) {
+  async getHubManagerBasicList(filters: HubManagerQueryFilter): Promise<BasicListItem[]> {
     const where = buildHubManagerFilters(filters);
 
     return prisma.hubManager
@@ -101,7 +98,8 @@ class HubManagerService {
     });
   }
 
-  async updateHubManager(id: bigint, data: HubManagerUpdateBody) {
+  async updateHubManager(options: UpdateHubManagerOptions) {
+    const { id, data } = options;
     await this.getHubManagerByIdOrThrow(id);
     await this.validateHubsExist(data.hubIds);
 
@@ -120,7 +118,8 @@ class HubManagerService {
     });
   }
 
-  async deleteHubManager(id: bigint) {
+  async deleteHubManager(options: DeleteHubManagerOptions) {
+    const { id } = options;
     await this.getHubManagerByIdOrThrow(id);
 
     return prisma.hubManager.delete({ where: { id } });

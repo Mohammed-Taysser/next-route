@@ -3,7 +3,7 @@ import { StatusCodes } from 'http-status-codes';
 
 import responseService from '@/shared/services/response.service';
 import { TypedAuthenticatedRequest } from '@/types/express';
-import type { BrandDTO } from './brand.dto';
+import type { BrandDTO } from './brand.type';
 import brandService from './brand.service';
 
 async function getBrands(req: Request, response: Response) {
@@ -68,7 +68,7 @@ async function updateBrand(req: Request, response: Response) {
 
   const { parsedBody: body, parsedParams: params } = request;
 
-  const updatedBrand = await brandService.updateBrand(params.brandId, body);
+  const updatedBrand = await brandService.updateBrand({ id: params.brandId, data: body });
 
   responseService.success(response, {
     message: 'Brand updated successfully',
@@ -81,7 +81,7 @@ async function deleteBrand(req: Request, response: Response) {
 
   const { parsedParams: params } = request;
 
-  const deletedBrand = await brandService.deleteBrand(params.brandId);
+  const deletedBrand = await brandService.deleteBrand({ id: params.brandId });
 
   responseService.success(response, {
     message: 'Brand deleted successfully',

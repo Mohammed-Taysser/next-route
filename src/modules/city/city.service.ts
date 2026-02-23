@@ -1,18 +1,19 @@
 import prisma from '@/apps/prisma';
-import { StatusCodes } from 'http-status-codes';
+import type { BasicListItem } from '@/shared/dto/list-options.dto';
 import { ApiError } from '@/shared/http/apiError.error';
 import { errorCodes } from '@/shared/http/errorCodes.constant';
-import { CityCreateBody, CityQueryFilter, CityUpdateBody } from './city.dto';
+import { StatusCodes } from 'http-status-codes';
+import {
+  CityCreateBody,
+  CityQueryFilter,
+  DeleteCityOptions,
+  GetCityListOptions,
+  UpdateCityOptions,
+} from './city.type';
 import { buildCityFilters } from './city.utils';
 
-interface GetCityListOptions {
-  page: number;
-  limit: number;
-  filters: CityQueryFilter;
-}
-
 class CityService {
-  async getCityBasicList(filters: CityQueryFilter) {
+  async getCityBasicList(filters: CityQueryFilter): Promise<BasicListItem[]> {
     const where = buildCityFilters(filters);
 
     return prisma.city.findMany({
@@ -65,7 +66,8 @@ class CityService {
     });
   }
 
-  async updateCity(id: bigint, data: CityUpdateBody) {
+  async updateCity(options: UpdateCityOptions) {
+    const { id, data } = options;
     await this.getCityByIdOrThrow(id);
 
     return prisma.city.update({
@@ -77,7 +79,8 @@ class CityService {
     });
   }
 
-  async deleteCity(id: bigint) {
+  async deleteCity(options: DeleteCityOptions) {
+    const { id } = options;
     await this.getCityByIdOrThrow(id);
 
     return prisma.city.delete({ where: { id } });

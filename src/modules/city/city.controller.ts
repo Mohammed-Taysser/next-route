@@ -3,7 +3,7 @@ import { StatusCodes } from 'http-status-codes';
 
 import responseService from '@/shared/services/response.service';
 import { TypedAuthenticatedRequest } from '@/types/express';
-import type { CityDTO } from './city.dto';
+import type { CityDTO } from './city.type';
 import cityService from './city.service';
 
 async function getCities(req: Request, response: Response) {
@@ -68,7 +68,7 @@ async function updateCity(req: Request, response: Response) {
 
   const { parsedBody: body, parsedParams: params } = request;
 
-  const updatedCity = await cityService.updateCity(params.cityId, body);
+  const updatedCity = await cityService.updateCity({ id: params.cityId, data: body });
 
   responseService.success(response, {
     message: 'City updated successfully',
@@ -81,7 +81,7 @@ async function deleteCity(req: Request, response: Response) {
 
   const { parsedParams: params } = request;
 
-  const deletedCity = await cityService.deleteCity(params.cityId);
+  const deletedCity = await cityService.deleteCity({ id: params.cityId });
 
   responseService.success(response, {
     message: 'City deleted successfully',

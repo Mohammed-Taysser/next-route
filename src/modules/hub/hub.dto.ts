@@ -12,12 +12,18 @@ const getHubsListSchema = {
   query: basePaginationSchema.extend({
     name: z.string().trim().min(3).max(100).optional(),
     isActive: z.boolean().default(true),
-    servedZoneIds: zodUniqueArray(resourceIdSchema, 'servedZoneIds values must be unique').optional(),
+    servedZoneIds: zodUniqueArray(
+      resourceIdSchema,
+      'servedZoneIds values must be unique'
+    ).optional(),
     latitude: latitudeSchema.optional(),
     longitude: longitudeSchema.optional(),
     createdAt: dateRangeSchema.optional(),
     zoneId: resourceIdSchema.optional(),
-    hubManagerIds: zodUniqueArray(resourceIdSchema, 'hubManagerIds values must be unique').optional(),
+    hubManagerIds: zodUniqueArray(
+      resourceIdSchema,
+      'hubManagerIds values must be unique'
+    ).optional(),
   }),
 };
 
@@ -44,7 +50,10 @@ const updateHubSchema = {
   body: z.object({
     name: z.string().trim().min(5).max(100).optional(),
     radius: z.number().optional(),
-    servedZoneIds: zodUniqueArray(resourceIdSchema, 'servedZoneIds values must be unique').optional(),
+    servedZoneIds: zodUniqueArray(
+      resourceIdSchema,
+      'servedZoneIds values must be unique'
+    ).optional(),
     latitude: latitudeSchema.optional(),
     longitude: longitudeSchema.optional(),
     zoneId: resourceIdSchema.optional(),
@@ -58,17 +67,5 @@ const hubDTO = {
   updateHub: updateHubSchema,
   getHubById: getHubByIdSchema,
 };
-
-type HubQueryFilter = z.infer<HubDTO['getHubsList']['query']>;
-type HubCreateBody = z.infer<HubDTO['createHub']['body']>;
-type HubUpdateBody = z.infer<HubDTO['updateHub']['body']>;
-
-export type HubDTO = {
-  createHub: typeof createHubSchema;
-  getHubsList: typeof getHubsListSchema;
-  updateHub: typeof updateHubSchema;
-  getHubById: typeof getHubByIdSchema;
-};
-export type { HubCreateBody, HubQueryFilter, HubUpdateBody };
 
 export default hubDTO;

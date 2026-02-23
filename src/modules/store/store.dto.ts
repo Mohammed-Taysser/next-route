@@ -1,5 +1,6 @@
 import {
   basePaginationSchema,
+  dateRangeSchema,
   latitudeSchema,
   longitudeSchema,
   phoneSchema,
@@ -18,6 +19,7 @@ const getStoresListSchema = {
     brandId: resourceIdSchema.optional(),
     hubId: resourceIdSchema.optional(),
     zoneId: resourceIdSchema.optional(),
+    createdAt: dateRangeSchema.optional(),
   }),
 };
 
@@ -64,17 +66,5 @@ const storeDTO = {
   updateStore: updateStoreSchema,
   getStoreById: getStoreByIdSchema,
 };
-
-type StoreQueryFilter = z.infer<StoreDTO['getStoresList']['query']>;
-type StoreCreateBody = z.infer<StoreDTO['createStore']['body']>;
-type StoreUpdateBody = z.infer<StoreDTO['updateStore']['body']>;
-
-export type StoreDTO = {
-  createStore: typeof createStoreSchema;
-  getStoresList: typeof getStoresListSchema;
-  updateStore: typeof updateStoreSchema;
-  getStoreById: typeof getStoreByIdSchema;
-};
-export type { StoreCreateBody, StoreQueryFilter, StoreUpdateBody };
 
 export default storeDTO;

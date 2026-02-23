@@ -49,7 +49,7 @@ Core concepts:
 
 | Category               | Jobs                                                                                  | Notes                                              |
 | ---------------------- | ------------------------------------------------------------------------------------- | -------------------------------------------------- |
-| Dispatch Core          | `dispatch-request-dispatch`, `dispatch-request-expire`, `shift-end`                                     | Required for dispatch request offering lifecycle   |
+| Dispatch Core          | `dispatch-request-dispatch`, `dispatch-request-expire`, `shift-end`                   | Required for dispatch request offering lifecycle   |
 | Reliability and Audit  | `audit-log-write`                                                                     | Optional retry queue for non-critical audit writes |
 | Cache and Data Hygiene | `cache-invalidate`                                                                    | Future optional; disabled in current phase         |
 | Business Extensions    | `loyalty-points-expire`, `feedback-escalate`, `performance-snapshot`, `report-export` | Optional async modules                             |
@@ -261,7 +261,7 @@ Idempotency:
 
 | Category                  | Events                                                                                                                 | Audience                     |
 | ------------------------- | ---------------------------------------------------------------------------------------------------------------------- | ---------------------------- |
-| Dispatch Lifecycle        | `dispatchRequest.offered`, `dispatchRequest.accepted`, `dispatchRequest.expired`                                                               | Rider and operator rooms     |
+| Dispatch Lifecycle        | `dispatchRequest.offered`, `dispatchRequest.accepted`, `dispatchRequest.expired`                                       | Rider and operator rooms     |
 | Trip and Operations       | `trip.updated`, `trip.location.updated`, `orders.statistics.updated`                                                   | Trip and dashboard consumers |
 | Internal Platform Streams | `audit.log.created`, `cache.invalidated`, `performance.alert.triggered`, `report.export.ready`, `report.export.failed` | Internal admin/ops streams   |
 | Product Extensions        | `loyalty.balance.updated`, `feedback.created`, `feedback.resolved`                                                     | User and operator streams    |

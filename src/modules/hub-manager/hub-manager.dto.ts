@@ -35,16 +35,4 @@ const hubManagerDTO = {
   getHubManagerById: getHubManagerByIdSchema,
 };
 
-type HubManagerQueryFilter = z.infer<HubManagerDTO['getHubManagersList']['query']>;
-type HubManagerCreateBody = z.infer<HubManagerDTO['createHubManager']['body']>;
-type HubManagerUpdateBody = z.infer<HubManagerDTO['updateHubManager']['body']>;
-
-export type HubManagerDTO = {
-  createHubManager: typeof createHubManagerSchema;
-  getHubManagersList: typeof getHubManagersListSchema;
-  updateHubManager: typeof updateHubManagerSchema;
-  getHubManagerById: typeof getHubManagerByIdSchema;
-};
-export type { HubManagerCreateBody, HubManagerQueryFilter, HubManagerUpdateBody };
-
 export default hubManagerDTO;

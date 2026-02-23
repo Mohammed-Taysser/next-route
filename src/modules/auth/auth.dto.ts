@@ -35,11 +35,4 @@ const authDTO = {
   switchUser: switchUserSchema,
 };
 
-export type AuthDTO = {
-  login: typeof loginSchema;
-  refreshToken: typeof refreshTokenSchema;
-  register: typeof registerSchema;
-  switchUser: typeof switchUserSchema;
-};
-
 export default authDTO;

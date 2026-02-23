@@ -3,7 +3,7 @@ import { StatusCodes } from 'http-status-codes';
 
 import responseService from '@/shared/services/response.service';
 import { TypedAuthenticatedRequest } from '@/types/express';
-import type { CustomerDTO } from './customer.dto';
+import type { CustomerDTO } from './customer.type';
 import customerService from './customer.service';
 
 async function getCustomers(req: Request, response: Response) {
@@ -68,7 +68,10 @@ async function updateCustomer(req: Request, response: Response) {
 
   const { parsedBody: body, parsedParams: params } = request;
 
-  const updatedCustomer = await customerService.updateCustomer(params.customerId, body);
+  const updatedCustomer = await customerService.updateCustomer({
+    id: params.customerId,
+    data: body,
+  });
 
   responseService.success(response, {
     message: 'Customer updated successfully',
@@ -81,7 +84,7 @@ async function deleteCustomer(req: Request, response: Response) {
 
   const { parsedParams: params } = request;
 
-  const deletedCustomer = await customerService.deleteCustomer(params.customerId);
+  const deletedCustomer = await customerService.deleteCustomer({ id: params.customerId });
 
   responseService.success(response, {
     message: 'Customer deleted successfully',

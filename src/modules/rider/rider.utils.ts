@@ -1,6 +1,6 @@
 import { Prisma } from '@/generated';
 import { toDateTimeFilter } from '@/shared/utils/prisma.utils';
-import { RiderQueryFilter } from './rider.dto';
+import { RiderQueryFilter } from './rider.type';
 
 const buildRiderFilters = (filters: RiderQueryFilter): Prisma.RiderWhereInput => {
   const where: Prisma.RiderWhereInput = {

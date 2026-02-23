@@ -1,18 +1,19 @@
 import prisma from '@/apps/prisma';
-import { StatusCodes } from 'http-status-codes';
+import type { BasicListItem } from '@/shared/dto/list-options.dto';
 import { ApiError } from '@/shared/http/apiError.error';
 import { errorCodes } from '@/shared/http/errorCodes.constant';
-import { StoreCreateBody, StoreQueryFilter, StoreUpdateBody } from './store.dto';
+import { StatusCodes } from 'http-status-codes';
+import {
+  DeleteStoreOptions,
+  GetStoreListOptions,
+  StoreCreateBody,
+  StoreQueryFilter,
+  UpdateStoreOptions,
+} from './store.type';
 import { buildStoreFilters } from './store.utils';
 
-interface GetStoreListOptions {
-  page: number;
-  limit: number;
-  filters: StoreQueryFilter;
-}
-
 class StoreService {
-  async getStoreBasicList(filters: StoreQueryFilter) {
+  async getStoreBasicList(filters: StoreQueryFilter): Promise<BasicListItem[]> {
     const where = buildStoreFilters(filters);
 
     return prisma.store.findMany({
@@ -77,7 +78,8 @@ class StoreService {
     });
   }
 
-  async updateStore(id: bigint, data: StoreUpdateBody) {
+  async updateStore(options: UpdateStoreOptions) {
+    const { id, data } = options;
     await this.getStoreByIdOrThrow(id);
 
     if (data.brandId) {
@@ -108,7 +110,8 @@ class StoreService {
     });
   }
 
-  async deleteStore(id: bigint) {
+  async deleteStore(options: DeleteStoreOptions) {
+    const { id } = options;
     await this.getStoreByIdOrThrow(id);
 
     return prisma.store.delete({ where: { id } });
@@ -121,11 +124,19 @@ class StoreService {
     });
 
     if (!brand) {
-      throw new ApiError(errorCodes.brand.notFound, `Invalid brand ID: ${brandId}`, StatusCodes.NOT_FOUND);
+      throw new ApiError(
+        errorCodes.brand.notFound,
+        `Invalid brand ID: ${brandId}`,
+        StatusCodes.NOT_FOUND
+      );
     }
 
     if (!brand.isActive) {
-      throw new ApiError(errorCodes.brand.inactive, `Inactive brand ID: ${brandId}`, StatusCodes.BAD_REQUEST);
+      throw new ApiError(
+        errorCodes.brand.inactive,
+        `Inactive brand ID: ${brandId}`,
+        StatusCodes.BAD_REQUEST
+      );
     }
 
     return true;
@@ -138,11 +149,19 @@ class StoreService {
     });
 
     if (!hub) {
-      throw new ApiError(errorCodes.hub.notFound, `Invalid hub ID: ${hubId}`, StatusCodes.NOT_FOUND);
+      throw new ApiError(
+        errorCodes.hub.notFound,
+        `Invalid hub ID: ${hubId}`,
+        StatusCodes.NOT_FOUND
+      );
     }
 
     if (!hub.isActive) {
-      throw new ApiError(errorCodes.hub.inactive, `Inactive hub ID: ${hubId}`, StatusCodes.BAD_REQUEST);
+      throw new ApiError(
+        errorCodes.hub.inactive,
+        `Inactive hub ID: ${hubId}`,
+        StatusCodes.BAD_REQUEST
+      );
     }
 
     return true;
@@ -155,11 +174,19 @@ class StoreService {
     });
 
     if (!zone) {
-      throw new ApiError(errorCodes.zone.notFound, `Invalid zone ID: ${zoneId}`, StatusCodes.NOT_FOUND);
+      throw new ApiError(
+        errorCodes.zone.notFound,
+        `Invalid zone ID: ${zoneId}`,
+        StatusCodes.NOT_FOUND
+      );
     }
 
     if (!zone.isActive) {
-      throw new ApiError(errorCodes.zone.inactive, `Inactive zone ID: ${zoneId}`, StatusCodes.BAD_REQUEST);
+      throw new ApiError(
+        errorCodes.zone.inactive,
+        `Inactive zone ID: ${zoneId}`,
+        StatusCodes.BAD_REQUEST
+      );
     }
 
     return true;

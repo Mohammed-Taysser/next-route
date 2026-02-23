@@ -1,5 +1,6 @@
 import { Prisma } from '@/generated';
-import { RiderExceptionReasonQueryFilter } from './rider-exception-reason.dto';
+import { toDateTimeFilter } from '@/shared/utils/prisma.utils';
+import { RiderExceptionReasonQueryFilter } from './rider-exception-reason.type';
 
 const buildRiderExceptionReasonFilters = (
   filters: RiderExceptionReasonQueryFilter
@@ -8,6 +9,7 @@ const buildRiderExceptionReasonFilters = (
     name: {
       contains: filters.name,
     },
+    createdAt: toDateTimeFilter(filters.createdAt),
     isActive: filters.isActive,
   };
 

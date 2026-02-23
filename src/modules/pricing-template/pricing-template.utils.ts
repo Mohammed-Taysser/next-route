@@ -1,6 +1,6 @@
 import { Prisma } from '@/generated';
 import { toDateTimeFilter } from '@/shared/utils/prisma.utils';
-import { PricingTemplateQueryFilter } from './pricing-template.dto';
+import { PricingTemplateQueryFilter } from './pricing-template.type';
 
 const buildPricingTemplateFilters = (
   filters: PricingTemplateQueryFilter

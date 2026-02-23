@@ -54,17 +54,4 @@ const pricingTemplateDTO = {
   updatePricingTemplate: updatePricingTemplateSchema,
 };
 
-type PricingTemplateQueryFilter = z.infer<PricingTemplateDTO['getPricingTemplatesList']['query']>;
-type PricingTemplateCreateBody = z.infer<PricingTemplateDTO['createPricingTemplate']['body']>;
-type PricingTemplateUpdateBody = z.infer<PricingTemplateDTO['updatePricingTemplate']['body']>;
-
-export type PricingTemplateDTO = {
-  createPricingTemplate: typeof createPricingTemplateSchema;
-  getPricingTemplatesList: typeof getPricingTemplatesListSchema;
-  getPricingTemplateById: typeof getPricingTemplateByIdSchema;
-  updatePricingTemplate: typeof updatePricingTemplateSchema;
-};
-
-export type { PricingTemplateCreateBody, PricingTemplateQueryFilter, PricingTemplateUpdateBody };
-
 export default pricingTemplateDTO;

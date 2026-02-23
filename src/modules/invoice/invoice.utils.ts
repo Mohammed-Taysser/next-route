@@ -1,5 +1,5 @@
 import { Prisma } from '@/generated';
-import { InvoiceQueryFilter } from './invoice.dto';
+import { InvoiceQueryFilter } from './invoice.type';
 import { toDateTimeFilter } from '@/shared/utils/prisma.utils';
 
 const buildInvoiceFilters = (filters: InvoiceQueryFilter): Prisma.InvoiceWhereInput => {

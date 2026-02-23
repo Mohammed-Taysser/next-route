@@ -1,20 +1,21 @@
 import prisma from '@/apps/prisma';
-import { StatusCodes } from 'http-status-codes';
+import type { BasicListItem } from '@/shared/dto/list-options.dto';
 import { ApiError } from '@/shared/http/apiError.error';
 import { errorCodes } from '@/shared/http/errorCodes.constant';
 import tokenService from '@/shared/services/token.service';
 import { connectIfExists } from '@/shared/utils/prisma.utils';
-import { BrandUserCreateBody, BrandUserQueryFilter, BrandUserUpdateBody } from './brand-user.dto';
+import { StatusCodes } from 'http-status-codes';
+import {
+  BrandUserCreateBody,
+  BrandUserQueryFilter,
+  DeleteBrandUserOptions,
+  GetBrandUserListOptions,
+  UpdateBrandUserOptions,
+} from './brand-user.type';
 import { buildBrandUserFilters } from './brand-user.utils';
 
-interface GetBrandUserListOptions {
-  page: number;
-  limit: number;
-  filters: BrandUserQueryFilter;
-}
-
 class BrandUserService {
-  async getBrandUserBasicList(filters: BrandUserQueryFilter) {
+  async getBrandUserBasicList(filters: BrandUserQueryFilter): Promise<BasicListItem[]> {
     const where = buildBrandUserFilters(filters);
 
     return prisma.brandUser
@@ -67,7 +68,11 @@ class BrandUserService {
     const brandUser = await this.getBrandUserById(id);
 
     if (!brandUser) {
-      throw new ApiError(errorCodes.brandUser.notFound, 'Brand user not found', StatusCodes.NOT_FOUND);
+      throw new ApiError(
+        errorCodes.brandUser.notFound,
+        'Brand user not found',
+        StatusCodes.NOT_FOUND
+      );
     }
 
     return brandUser;
@@ -102,7 +107,8 @@ class BrandUserService {
     });
   }
 
-  async updateBrandUser(id: bigint, data: BrandUserUpdateBody) {
+  async updateBrandUser(options: UpdateBrandUserOptions) {
+    const { id, data } = options;
     await this.getBrandUserByIdOrThrow(id);
 
     if (data.brandId) {
@@ -133,7 +139,8 @@ class BrandUserService {
     });
   }
 
-  async deleteBrandUser(id: bigint) {
+  async deleteBrandUser(options: DeleteBrandUserOptions) {
+    const { id } = options;
     await this.getBrandUserByIdOrThrow(id);
 
     return prisma.brandUser.delete({ where: { id } });
@@ -154,7 +161,11 @@ class BrandUserService {
     }
 
     if (!brand.isActive) {
-      throw new ApiError(errorCodes.brand.inactive, `Inactive brand ID: ${brandId}`, StatusCodes.BAD_REQUEST);
+      throw new ApiError(
+        errorCodes.brand.inactive,
+        `Inactive brand ID: ${brandId}`,
+        StatusCodes.BAD_REQUEST
+      );
     }
 
     return true;
@@ -168,7 +179,9 @@ class BrandUserService {
 
     const existingIds = new Set(existingStores.map((store) => store.id));
     const invalidStoreIds = storeIds.filter((storeId) => !existingIds.has(storeId));
-    const inactiveStoreIds = existingStores.filter((store) => !store.isActive).map((store) => store.id);
+    const inactiveStoreIds = existingStores
+      .filter((store) => !store.isActive)
+      .map((store) => store.id);
 
     if (invalidStoreIds.length > 0) {
       throw new ApiError(

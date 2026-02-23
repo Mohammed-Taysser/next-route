@@ -1,5 +1,6 @@
 import {
   basePaginationSchema,
+  dateRangeSchema,
   latitudeSchema,
   longitudeSchema,
   phoneSchema,
@@ -14,6 +15,7 @@ const getCustomersListSchema = {
     phone: phoneSchema.optional(),
     latitude: latitudeSchema.optional(),
     longitude: longitudeSchema.optional(),
+    createdAt: dateRangeSchema.optional(),
   }),
 };
 
@@ -52,17 +54,5 @@ const customerDTO = {
   updateCustomer: updateCustomerSchema,
   getCustomerById: getCustomerByIdSchema,
 };
-
-type CustomerQueryFilter = z.infer<CustomerDTO['getCustomersList']['query']>;
-type CustomerCreateBody = z.infer<CustomerDTO['createCustomer']['body']>;
-type CustomerUpdateBody = z.infer<CustomerDTO['updateCustomer']['body']>;
-
-export type CustomerDTO = {
-  createCustomer: typeof createCustomerSchema;
-  getCustomersList: typeof getCustomersListSchema;
-  updateCustomer: typeof updateCustomerSchema;
-  getCustomerById: typeof getCustomerByIdSchema;
-};
-export type { CustomerCreateBody, CustomerQueryFilter, CustomerUpdateBody };
 
 export default customerDTO;

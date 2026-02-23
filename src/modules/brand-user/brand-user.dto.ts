@@ -40,16 +40,4 @@ const brandUserDTO = {
   getBrandUserById: getBrandUserByIdSchema,
 };
 
-type BrandUserQueryFilter = z.infer<BrandUserDTO['getBrandUsersList']['query']>;
-type BrandUserCreateBody = z.infer<BrandUserDTO['createBrandUser']['body']>;
-type BrandUserUpdateBody = z.infer<BrandUserDTO['updateBrandUser']['body']>;
-
-export type BrandUserDTO = {
-  createBrandUser: typeof createBrandUserSchema;
-  getBrandUsersList: typeof getBrandUsersListSchema;
-  updateBrandUser: typeof updateBrandUserSchema;
-  getBrandUserById: typeof getBrandUserByIdSchema;
-};
-export type { BrandUserCreateBody, BrandUserQueryFilter, BrandUserUpdateBody };
-
 export default brandUserDTO;
