@@ -1,4 +1,4 @@
-# Trust Delivery Docs Pack
+# NextRoute Docs Pack
 
 This folder is the pre-build documentation set for the Node implementation.
 

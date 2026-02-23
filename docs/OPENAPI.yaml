@@ -1,6 +1,6 @@
 openapi: 3.1.0
 info:
-  title: Trust Delivery API
+  title: NextRoute API
   version: 0.1.0
   description: Contract freeze baseline for Node implementation. APIs are path-versioned under /api/v1 and support X-API-Version header negotiation.
 servers:

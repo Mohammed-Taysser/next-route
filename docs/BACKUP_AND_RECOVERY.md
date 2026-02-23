@@ -75,10 +75,10 @@ Example:
 
 ```bash
 timestamp="$(date -u +%Y%m%dT%H%M%SZ)"
-mkdir -p /var/backups/trust-node/postgres
+mkdir -p /var/backups/next-route/postgres
 docker compose -f docker-compose.prod.yml exec -T postgres \
-  pg_dump -U trust -d trust_delivery -Fc \
-  > "/var/backups/trust-node/postgres/trust_delivery_${timestamp}.dump"
+  pg_dump -U next-route -d next-route -Fc \
+  > "/var/backups/next-route/postgres/next-route_${timestamp}.dump"
 ```
 
 ## 8.2 Redis (containerized)
@@ -87,10 +87,10 @@ Example:
 
 ```bash
 timestamp="$(date -u +%Y%m%dT%H%M%SZ)"
-mkdir -p /var/backups/trust-node/redis
+mkdir -p /var/backups/next-route/redis
 docker compose -f docker-compose.prod.yml exec -T redis redis-cli BGSAVE
 docker cp "$(docker compose -f docker-compose.prod.yml ps -q redis)":/data/dump.rdb \
-  "/var/backups/trust-node/redis/redis_${timestamp}.rdb"
+  "/var/backups/next-route/redis/redis_${timestamp}.rdb"
 ```
 
 ## 8.3 Local files (`uploads`, exports)
@@ -99,8 +99,8 @@ Example:
 
 ```bash
 timestamp="$(date -u +%Y%m%dT%H%M%SZ)"
-mkdir -p /var/backups/trust-node/files
-tar -czf "/var/backups/trust-node/files/files_${timestamp}.tar.gz" \
+mkdir -p /var/backups/next-route/files
+tar -czf "/var/backups/next-route/files/files_${timestamp}.tar.gz" \
   storage/uploads storage/tmp
 ```
 
@@ -109,7 +109,7 @@ tar -czf "/var/backups/trust-node/files/files_${timestamp}.tar.gz" \
 Example:
 
 ```bash
-cd /var/backups/trust-node
+cd /var/backups/next-route
 find . -type f -name "*.dump" -o -name "*.rdb" -o -name "*.tar.gz" | sort | \
   xargs sha256sum > "checksums_${timestamp}.sha256"
 ```
@@ -121,8 +121,8 @@ Always restore in staging before production rollback/cutover.
 ## 9.1 PostgreSQL restore
 
 ```bash
-createdb -U trust trust_delivery_restore
-pg_restore -U trust -d trust_delivery_restore /path/to/trust_delivery_*.dump
+createdb -U next-route next-route_restore
+pg_restore -U next-route -d next-route_restore /path/to/next-route_*.dump
 ```
 
 Validation:

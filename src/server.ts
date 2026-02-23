@@ -18,7 +18,7 @@ const io = new Server(httpServer, {
 
 io.on('connection', (socket) => {
   socket.emit('system.connected', {
-    message: 'Connected to Trust Delivery realtime gateway',
+    message: 'Connected to NextRoute realtime gateway',
     socketId: socket.id,
     timestamp: new Date().toISOString(),
   });
@@ -36,7 +36,7 @@ httpServer.listen(env.runtime.port, () => {
       port: env.runtime.port,
       apiBasePath: `${env.api.prefix}/${env.api.version}`,
     },
-    'Trust Node API started'
+    'NextRoute API started'
   );
 });
 

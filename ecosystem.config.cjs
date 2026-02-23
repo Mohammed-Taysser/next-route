@@ -1,7 +1,7 @@
 module.exports = {
   apps: [
     {
-      name: 'trust-node-api',
+      name: 'next-route-api',
       script: 'dist/server.js',
       instances: 'max',
       exec_mode: 'cluster',

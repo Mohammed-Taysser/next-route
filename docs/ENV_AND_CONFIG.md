@@ -68,13 +68,13 @@ Rules:
 
 ## 3. Redis and Queue
 
-| Variable                     | Required | Default | Description                   |
-| ---------------------------- | -------- | ------- | ----------------------------- |
-| `REDIS_URL`                  | Y        | -       | Redis connection string       |
-| `QUEUE_PREFIX`               | N        | `trust` | BullMQ prefix                 |
-| `REQUEST_OFFER_TTL_SECONDS`  | N        | `30`    | Rider offer timeout           |
-| `REQUEST_MAX_RETRY_CYCLES`   | N        | `5`     | Dispatch cycles before expire |
-| `REQUEST_ACCEPT_LOCK_TTL_MS` | N        | `8000`  | Lock TTL for accept flow      |
+| Variable                     | Required | Default      | Description                   |
+| ---------------------------- | -------- | ------------ | ----------------------------- |
+| `REDIS_URL`                  | Y        | -            | Redis connection string       |
+| `QUEUE_PREFIX`               | N        | `next-route` | BullMQ prefix                 |
+| `REQUEST_OFFER_TTL_SECONDS`  | N        | `30`         | Rider offer timeout           |
+| `REQUEST_MAX_RETRY_CYCLES`   | N        | `5`          | Dispatch cycles before expire |
+| `REQUEST_ACCEPT_LOCK_TTL_MS` | N        | `8000`       | Lock TTL for accept flow      |
 
 ## 3.1 Redis Client Resilience Rules
 
@@ -95,19 +95,19 @@ Recommended resilience settings:
 
 ## 3.2 Caching Layer
 
-| Variable                               | Required | Default            | Description                                                                                  |
-| -------------------------------------- | -------- | ------------------ | -------------------------------------------------------------------------------------------- |
-| `CACHE_ENABLED`                        | N        | `true`             | Enable Redis caching wrapper                                                                 |
-| `CACHE_KEY_PREFIX`                     | N        | `trust:cache:v1`   | Cache key namespace prefix                                                                   |
-| `CACHE_DEFAULT_TTL_SECONDS`            | N        | `60`               | Fallback TTL for uncategorized keys                                                          |
-| `CACHE_ANALYTICS_TTL_SECONDS`          | N        | `30`               | TTL for analytics aggregates                                                                 |
-| `CACHE_LOOKUP_TTL_SECONDS`             | N        | `300`              | TTL for lookup/master data                                                                   |
-| `CACHE_REPORTS_TTL_SECONDS`            | N        | `120`              | TTL for report snapshots                                                                     |
-| `CACHE_NEGATIVE_TTL_SECONDS`           | N        | `15`               | TTL for not-found negative cache entries                                                     |
-| `CACHE_STALE_WHILE_REVALIDATE_SECONDS` | N        | `30`               | Optional stale serve window                                                                  |
-| `CACHE_LOCK_TTL_MS`                    | N        | `5000`             | Single-flight lock TTL per key                                                               |
-| `CACHE_INVALIDATION_CHANNEL`           | N        | `cache:invalidate` | Reserved for future pub/sub invalidation mode (not required in current API-only cache phase) |
-| `CACHE_MAX_VALUE_BYTES`                | N        | `1048576`          | Max serialized payload size per key                                                          |
+| Variable                               | Required | Default               | Description                                                                                  |
+| -------------------------------------- | -------- | --------------------- | -------------------------------------------------------------------------------------------- |
+| `CACHE_ENABLED`                        | N        | `true`                | Enable Redis caching wrapper                                                                 |
+| `CACHE_KEY_PREFIX`                     | N        | `next-route:cache:v1` | Cache key namespace prefix                                                                   |
+| `CACHE_DEFAULT_TTL_SECONDS`            | N        | `60`                  | Fallback TTL for uncategorized keys                                                          |
+| `CACHE_ANALYTICS_TTL_SECONDS`          | N        | `30`                  | TTL for analytics aggregates                                                                 |
+| `CACHE_LOOKUP_TTL_SECONDS`             | N        | `300`                 | TTL for lookup/master data                                                                   |
+| `CACHE_REPORTS_TTL_SECONDS`            | N        | `120`                 | TTL for report snapshots                                                                     |
+| `CACHE_NEGATIVE_TTL_SECONDS`           | N        | `15`                  | TTL for not-found negative cache entries                                                     |
+| `CACHE_STALE_WHILE_REVALIDATE_SECONDS` | N        | `30`                  | Optional stale serve window                                                                  |
+| `CACHE_LOCK_TTL_MS`                    | N        | `5000`                | Single-flight lock TTL per key                                                               |
+| `CACHE_INVALIDATION_CHANNEL`           | N        | `cache:invalidate`    | Reserved for future pub/sub invalidation mode (not required in current API-only cache phase) |
+| `CACHE_MAX_VALUE_BYTES`                | N        | `1048576`             | Max serialized payload size per key                                                          |
 
 ## 3.3 Queue Runtime Modes and Feature Flags
 
@@ -182,15 +182,15 @@ Rules:
 
 ## 4.2 Multi-Factor Authentication (MFA)
 
-| Variable                    | Required | Default          | Description                               |
-| --------------------------- | -------- | ---------------- | ----------------------------------------- |
-| `MFA_ENABLED`               | N        | `true`           | Enable MFA flows                          |
-| `MFA_ISSUER_NAME`           | N        | `Trust Delivery` | TOTP issuer label                         |
-| `MFA_CHALLENGE_TTL_SECONDS` | N        | `300`            | MFA token TTL before verify               |
-| `MFA_MAX_VERIFY_ATTEMPTS`   | N        | `5`              | Max invalid verify attempts per challenge |
-| `MFA_TOTP_WINDOW`           | N        | `1`              | Accepted TOTP drift window                |
-| `MFA_RECOVERY_CODES_COUNT`  | N        | `10`             | Number of recovery codes generated        |
-| `MFA_SECRET_ENCRYPTION_KEY` | Y\*      | -                | Secret used to encrypt MFA seeds          |
+| Variable                    | Required | Default     | Description                               |
+| --------------------------- | -------- | ----------- | ----------------------------------------- |
+| `MFA_ENABLED`               | N        | `true`      | Enable MFA flows                          |
+| `MFA_ISSUER_NAME`           | N        | `NextRoute` | TOTP issuer label                         |
+| `MFA_CHALLENGE_TTL_SECONDS` | N        | `300`       | MFA token TTL before verify               |
+| `MFA_MAX_VERIFY_ATTEMPTS`   | N        | `5`         | Max invalid verify attempts per challenge |
+| `MFA_TOTP_WINDOW`           | N        | `1`         | Accepted TOTP drift window                |
+| `MFA_RECOVERY_CODES_COUNT`  | N        | `10`        | Number of recovery codes generated        |
+| `MFA_SECRET_ENCRYPTION_KEY` | Y\*      | -           | Secret used to encrypt MFA seeds          |
 
 `Y*` means required when `MFA_ENABLED=true`.
 
@@ -440,7 +440,7 @@ Rules:
 | Variable                           | Required | Default                       | Description                                           |
 | ---------------------------------- | -------- | ----------------------------- | ----------------------------------------------------- |
 | `DEPLOYMENT_MODE`                  | N        | `compose`                     | Deployment mode (`compose\|k8s\| systemd`)            |
-| `DOCKER_IMAGE_REPOSITORY`          | N        | `ghcr.io/your-org/trust-node` | Container image repository                            |
+| `DOCKER_IMAGE_REPOSITORY`          | N        | `ghcr.io/your-org/next-route` | Container image repository                            |
 | `DOCKER_IMAGE_TAG`                 | N        | `latest`                      | Runtime image tag                                     |
 | `PM2_INSTANCES`                    | N        | `max`                         | PM2 instance count (`max` or integer)                 |
 | `PM2_MAX_MEMORY_RESTART`           | N        | `512M`                        | PM2 memory threshold before restart                   |
@@ -471,7 +471,7 @@ Rules:
 | Variable                          | Required | Default                   | Description                                         |
 | --------------------------------- | -------- | ------------------------- | --------------------------------------------------- |
 | `BACKUP_ENABLED`                  | N        | `true`                    | Enable scheduled backup jobs                        |
-| `BACKUP_BASE_DIR`                 | N        | `/var/backups/trust-node` | Local backup directory root                         |
+| `BACKUP_BASE_DIR`                 | N        | `/var/backups/next-route` | Local backup directory root                         |
 | `BACKUP_POSTGRES_ENABLED`         | N        | `true`                    | Enable PostgreSQL backup job                        |
 | `BACKUP_REDIS_ENABLED`            | N        | `true`                    | Enable Redis backup job                             |
 | `BACKUP_FILES_ENABLED`            | N        | `true`                    | Enable uploads/exports file backup job              |
@@ -500,16 +500,16 @@ API_VERSION_HEADER_NAME=X-API-Version
 API_VERSION_STRICT=false
 CORS_ORIGINS=http://localhost:5173,http://localhost:4000
 
-DATABASE_URL=postgresql://trust:trust@localhost:5432/trust_delivery
+DATABASE_URL=postgresql://next-route:next-route@localhost:5432/next-route
 POSTGIS_ENABLED=true
 
 REDIS_URL=redis://localhost:6379
-QUEUE_PREFIX=trust
+QUEUE_PREFIX=next-route
 REQUEST_OFFER_TTL_SECONDS=30
 REQUEST_MAX_RETRY_CYCLES=5
 REQUEST_ACCEPT_LOCK_TTL_MS=8000
 CACHE_ENABLED=true
-CACHE_KEY_PREFIX=trust:cache:v1
+CACHE_KEY_PREFIX=next-route:cache:v1
 CACHE_DEFAULT_TTL_SECONDS=60
 CACHE_ANALYTICS_TTL_SECONDS=30
 CACHE_LOOKUP_TTL_SECONDS=300
@@ -538,7 +538,7 @@ OAUTH_GITHUB_CLIENT_ID=change_me_github_client_id
 OAUTH_GITHUB_CLIENT_SECRET=change_me_github_client_secret
 OAUTH_GITHUB_REDIRECT_URI=http://localhost:3000/api/v1/auth/social/github/callback/
 MFA_ENABLED=true
-MFA_ISSUER_NAME=Trust Delivery
+MFA_ISSUER_NAME=NextRoute
 MFA_CHALLENGE_TTL_SECONDS=300
 MFA_MAX_VERIFY_ATTEMPTS=5
 MFA_TOTP_WINDOW=1
@@ -584,7 +584,7 @@ I18N_ENABLED=true
 I18N_DEFAULT_LOCALE=en
 I18N_SUPPORTED_LOCALES=en,ar
 DEPLOYMENT_MODE=compose
-DOCKER_IMAGE_REPOSITORY=ghcr.io/your-org/trust-node
+DOCKER_IMAGE_REPOSITORY=ghcr.io/your-org/next-route
 DOCKER_IMAGE_TAG=latest
 PM2_INSTANCES=max
 PM2_MAX_MEMORY_RESTART=512M
@@ -603,7 +603,7 @@ SSL_RENEWAL_ENABLED=true
 SSL_RENEWAL_PROVIDER=certbot
 SSL_CERT_EXPIRY_ALERT_DAYS=21
 BACKUP_ENABLED=true
-BACKUP_BASE_DIR=/var/backups/trust-node
+BACKUP_BASE_DIR=/var/backups/next-route
 BACKUP_POSTGRES_ENABLED=true
 BACKUP_REDIS_ENABLED=true
 BACKUP_FILES_ENABLED=true
@@ -611,9 +611,9 @@ BACKUP_RETENTION_DAILY_DAYS=14
 BACKUP_RETENTION_WEEKLY_WEEKS=8
 BACKUP_RETENTION_MONTHLY_MONTHS=12
 BACKUP_OFFSITE_SYNC_ENABLED=true
-BACKUP_OFFSITE_URI=sftp://backup@backup-host:/data/trust-node
+BACKUP_OFFSITE_URI=sftp://backup@backup-host:/data/next-route
 BACKUP_ENCRYPTION_ENABLED=true
-BACKUP_ENCRYPTION_KEY_REF=ops-kms://trust-node-backup-key
+BACKUP_ENCRYPTION_KEY_REF=ops-kms://next-route-backup-key
 RESTORE_DRILL_REQUIRED=true
 RESTORE_DRILL_MAX_AGE_DAYS=30
 

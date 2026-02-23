@@ -2,7 +2,7 @@
 
 ## 1. Purpose
 
-Define the target Node.js architecture to implement Trust Delivery business logic with parity to the current backend behavior.
+Define the target Node.js architecture to implement NextRoute business logic with parity to the current backend behavior.
 
 ## 2. Scope
 

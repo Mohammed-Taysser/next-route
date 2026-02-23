@@ -1,6 +1,6 @@
 services:
   api:
-    image: ghcr.io/your-org/trust-node:${DOCKER_TAG:-latest}
+    image: ghcr.io/your-org/next-route:${DOCKER_TAG:-latest}
     env_file:
       - .env
     environment:
@@ -27,9 +27,9 @@ services:
   postgres:
     image: postgis/postgis:16-3.4
     environment:
-      POSTGRES_DB: trust_delivery
-      POSTGRES_USER: trust
-      POSTGRES_PASSWORD: trust
+      POSTGRES_DB: next-route
+      POSTGRES_USER: next-route
+      POSTGRES_PASSWORD: next-route
     volumes:
       - postgres_data:/var/lib/postgresql/data
     restart: always

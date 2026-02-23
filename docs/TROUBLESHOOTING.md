@@ -663,8 +663,8 @@ redis-cli -u "$REDIS_URL" ping
 redis-cli -u "$REDIS_URL" keys "bull:*request-dispatch*"
 
 # Recent API errors (adjust path/service as needed)
-journalctl -u trust-api -n 200 --no-pager
+journalctl -u next-route-api -n 200 --no-pager
 
 # Recent worker errors
-journalctl -u trust-worker -n 200 --no-pager
+journalctl -u next-route-worker -n 200 --no-pager
 ```

@@ -2,7 +2,7 @@
 
 ## 1. Purpose and Scope
 
-This document is the single source of truth for auth-related behavior in Trust Delivery Node.
+This document is the single source of truth for auth-related behavior in NextRoute.
 
 In scope:
 

@@ -97,7 +97,7 @@ Server-side:
 
 1. `.env` aligned with `docs/ENV_AND_CONFIG.md`.
 2. Docker and Docker Compose plugin installed.
-3. Target deploy path (default in workflow script: `/opt/trust-node`).
+3. Target deploy path (default in workflow script: `/opt/next-route`).
 4. Stage file policy is defined (`.env.staging` and `.env.production` at minimum).
 5. if queue dashboard is enabled, set strong dashboard credentials and ingress restrictions.
 

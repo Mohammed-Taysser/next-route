@@ -1,9 +1,7 @@
-import { env } from '../../apps/env';
-
 export function buildHealthPayload() {
   return {
     status: 'ok',
-    service: 'trust-node-api',
+    service: 'next-route-api',
     timestamp: new Date().toISOString(),
   };
 }

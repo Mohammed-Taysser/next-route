@@ -1,4 +1,4 @@
-# Trust Delivery Node Business Logic Blueprint
+# NextRoute Business Logic Blueprint
 
 ## 1) Scope and source baseline
 

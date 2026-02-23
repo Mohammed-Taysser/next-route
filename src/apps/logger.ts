@@ -4,7 +4,7 @@ import pinoHttp from 'pino-http';
 import { env } from './env';
 
 export const logger = pino({
-  name: 'trust-node-api',
+  name: 'next-route-api',
   level: env.logging.level,
   base: undefined,
 });

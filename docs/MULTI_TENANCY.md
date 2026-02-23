@@ -112,7 +112,7 @@ Related docs:
 ## 7.1 Caching (Current API-Only Cache Phase)
 
 1. cache keys must include tenant scope:
-   - `trust:cache:v1:tenant:{tenantId}:{namespace}:{scopeHash}`
+   - `next-route:cache:v1:tenant:{tenantId}:{namespace}:{scopeHash}`
 
 2. invalidation must target tenant-specific keys only
 3. never share cached tenant data across key spaces

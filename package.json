@@ -1,8 +1,8 @@
 {
-  "name": "trust-node",
+  "name": "next-route-node",
   "version": "0.1.0",
   "private": true,
-  "description": "Trust Delivery Node backend",
+  "description": "NextRoute Delivery Node backend",
   "type": "commonjs",
   "engines": {
     "node": ">=20"

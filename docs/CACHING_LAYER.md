@@ -35,7 +35,7 @@ Related observability contract:
 
 1. Redis is used by API services through a shared API cache wrapper.
 2. Cache key format:
-   - `trust:cache:v1:{namespace}:{scopeHash}`
+   - `next-route:cache:v1:{namespace}:{scopeHash}`
 
 3. Serialization:
    - JSON with stable field ordering from response DTO layer.

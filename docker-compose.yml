@@ -12,7 +12,7 @@ services:
     environment:
       NODE_ENV: development
       PORT: 3000
-      DATABASE_URL: postgresql://trust:trust@postgres:5432/trust_delivery
+      DATABASE_URL: postgresql://next-route:next-route@postgres:5432/next-route
       REDIS_URL: redis://redis:6379
     volumes:
       - ./:/app
@@ -27,15 +27,15 @@ services:
   postgres:
     image: postgis/postgis:16-3.4
     environment:
-      POSTGRES_DB: trust_delivery
-      POSTGRES_USER: trust
-      POSTGRES_PASSWORD: trust
+      POSTGRES_DB: next-route
+      POSTGRES_USER: next-route
+      POSTGRES_PASSWORD: next-route
     ports:
       - '5432:5432'
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
-      test: ['CMD-SHELL', 'pg_isready -U trust -d trust_delivery']
+      test: ['CMD-SHELL', 'pg_isready -U next-route -d next-route']
       interval: 10s
       timeout: 5s
       retries: 5

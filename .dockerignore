@@ -8,5 +8,4 @@ temp
 uploads
 .env
 .env.*
-trust-django
 

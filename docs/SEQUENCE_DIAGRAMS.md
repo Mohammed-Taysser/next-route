@@ -123,7 +123,7 @@ sequenceDiagram
   participant DB as PostgreSQL
 
   Client->>API: GET /hubs/{id}/analytics
-  API->>C: GET trust:cache:v1:analytics:hub:{id}
+  API->>C: GET next-route:cache:v1:analytics:hub:{id}
   alt cache hit
     C-->>API: cached payload
     API-->>Client: 200

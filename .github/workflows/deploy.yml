@@ -48,7 +48,7 @@ jobs:
           username: ${{ secrets.DEPLOY_USER }}
           key: ${{ secrets.DEPLOY_SSH_KEY }}
           script: |
-            cd /opt/trust-node
+            cd /opt/next-route
             export DOCKER_TAG=${{ github.sha }}
             export NODE_ENV=production
             export APP_STAGE=production
