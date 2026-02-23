@@ -51,6 +51,10 @@ class TripService {
   async getTripOrders(tripId: bigint) {
     return prisma.trip.findUnique({ where: { id: tripId } }).orders();
   }
+
+  async getTripRoutes(tripId: bigint) {
+    return prisma.trip.findUnique({ where: { id: tripId } }).tripLocations();
+  }
 }
 
 export default new TripService();
