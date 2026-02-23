@@ -130,7 +130,7 @@ Checks:
 
 1. `REDIS_ENABLE` and Redis readiness status
 2. `QUEUE_INLINE_FALLBACK_ENABLED` value
-3. per-queue flags (`QUEUE_REQUEST_DISPATCH_ENABLED`, `QUEUE_REPORT_EXPORT_ENABLED`)
+3. per-queue flags (`QUEUE_DISPATCH_REQUEST_ENABLED`, `QUEUE_REPORT_EXPORT_ENABLED`)
 4. startup logs indicating effective queue execution mode (`redis` vs `inline`)
 
 Fix:
@@ -141,13 +141,13 @@ Fix:
 
 ## 5. Event Troubleshooting (Queue + Socket)
 
-## 5.1 `request-dispatch` job not producing offers
+## 5.1 `dispatch-request-dispatch` job not producing offers
 
 Checks:
 
-1. request status is `pending`
+1. dispatch request status is `pending`
 2. eligible riders exist (`isAvailable=true`, `onTrip=false`, same hub)
-3. job payload has valid `requestId`, `hubId`, `offerTtlSeconds`
+3. job payload has valid `dispatchRequestId`, `hubId`, `offerTtlSeconds`
 4. worker logs show dequeue + handler start
 
 Fix:
@@ -156,7 +156,7 @@ Fix:
 2. verify rider queue integrity and reindex if needed
 3. verify worker lock/idempotency guards
 
-## 5.2 `request.offered` not received by rider
+## 5.2 `dispatchRequest.offered` not received by rider
 
 Checks:
 
@@ -170,16 +170,16 @@ Fix:
 2. add emit success/failure logs with `correlationId`
 3. throttle retries to avoid duplicate offer floods
 
-## 5.3 `request.accepted` conflicts or duplicates
+## 5.3 `dispatchRequest.accepted` conflicts or duplicates
 
 Symptoms:
 
-- frequent `REQUEST_ALREADY_ACCEPTED`
+- frequent `DISPATCH_REQUEST_ALREADY_ACCEPTED`
 - intermittent `DISPATCH_LOCK_TIMEOUT`
 
 Checks:
 
-1. Redis lock key `lock:request:{id}:accept` used consistently
+1. Redis lock key `lock:dispatchRequest:{id}:accept` used consistently
 2. DB transaction includes row lock (`FOR UPDATE`)
 3. status recheck is inside transaction
 
@@ -189,11 +189,11 @@ Fix:
 2. keep accept endpoint idempotent
 3. return deterministic error codes for duplicate calls
 
-## 5.4 `request.expired` emitted too early or too late
+## 5.4 `dispatchRequest.expired` emitted too early or too late
 
 Checks:
 
-1. TTL source is `REQUEST_OFFER_TTL_SECONDS`
+1. TTL source is `DISPATCH_REQUEST_OFFER_TTL_SECONDS`
 2. worker clock and API clock are synchronized (NTP)
 3. retry cycle uses configured `maxAttempts`
 
@@ -248,11 +248,11 @@ Fix:
 
 ## 6. Core Business Scenarios
 
-## 6.1 Request accept race
+## 6.1 Dispatch request accept race
 
 Symptoms:
 
-- two riders claim one request
+- two riders claim one dispatch request
 - random `409` on valid accept attempts
 
 Fix checklist:
@@ -294,9 +294,9 @@ Use this table when API returns domain errors.
 
 | Code                                 | Typical Cause                                      | Immediate Checks                                       | Fix                                                          |
 | ------------------------------------ | -------------------------------------------------- | ------------------------------------------------------ | ------------------------------------------------------------ |
-| `REQUEST_ALREADY_ACCEPTED`           | second rider accepted after winner                 | request status/timestamps, lock logs                   | keep idempotent accept, return existing winner context       |
-| `REQUEST_OFFER_EXPIRED`              | accept after TTL window                            | offer time, TTL config, clock drift                    | sync clocks, enforce single TTL source                       |
-| `REQUEST_NOT_PENDING`                | request in invalid status                          | request current state                                  | block transition with clear message                          |
+| `DISPATCH_REQUEST_ALREADY_ACCEPTED`           | second rider accepted after winner                 | dispatch request status/timestamps, lock logs          | keep idempotent accept, return existing winner context       |
+| `DISPATCH_REQUEST_OFFER_EXPIRED`              | accept after TTL window                            | offer time, TTL config, clock drift                    | sync clocks, enforce single TTL source                       |
+| `DISPATCH_REQUEST_NOT_PENDING`                | dispatch request in invalid status                 | dispatch request current state                         | block transition with clear message                          |
 | `RIDER_NOT_ELIGIBLE`                 | rider not in allowed state/hub                     | rider `isAvailable`, `onTrip`, hub match               | repair eligibility checks and scope filters                  |
 | `NO_ELIGIBLE_RIDERS`                 | empty candidate pool                               | queue state, rider availability                        | verify queue updater and fallback strategy                   |
 | `DISPATCH_LOCK_TIMEOUT`              | lock contention / slow tx                          | lock wait time, long tx logs                           | shorten critical section, tune lock TTL                      |
@@ -660,7 +660,7 @@ curl -s http://localhost:3000/health
 redis-cli -u "$REDIS_URL" ping
 
 # Queue keys (example)
-redis-cli -u "$REDIS_URL" keys "bull:*request-dispatch*"
+redis-cli -u "$REDIS_URL" keys "bull:*dispatch-request-dispatch*"
 
 # Recent API errors (adjust path/service as needed)
 journalctl -u next-route-api -n 200 --no-pager

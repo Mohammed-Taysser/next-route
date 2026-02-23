@@ -11,6 +11,7 @@ import brandUserRoutes from './modules/brand-user/brand-user.route';
 import brandRoutes from './modules/brand/brand.route';
 import cityRoutes from './modules/city/city.route';
 import customerRoutes from './modules/customer/customer.route';
+import dispatchRequestRoutes from './modules/dispatch-request/dispatch-request.route';
 import hubManagerRoutes from './modules/hub-manager/hub-manager.route';
 import hubRoutes from './modules/hub/hub.route';
 import invoiceRoutes from './modules/invoice/invoice.route';
@@ -63,6 +64,7 @@ app.use(`${apiPrefix}/hub`, hubRoutes);
 app.use(`${apiPrefix}/hub-manager`, hubManagerRoutes);
 app.use(`${apiPrefix}/order`, orderRoutes);
 app.use(`${apiPrefix}/customer`, customerRoutes);
+app.use(`${apiPrefix}/dispatch-requests`, dispatchRequestRoutes);
 app.use(`${apiPrefix}/invoice`, invoiceRoutes);
 app.use(`${apiPrefix}/trip`, tripRoutes);
 

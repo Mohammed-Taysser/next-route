@@ -12,7 +12,7 @@ This folder is the pre-build documentation set for the Node implementation.
 - `docs/BUSINESS_LOGIC_AUDIT.md`: Final audit of extracted business logic before deleting legacy backend code.
 - `docs/IMPLEMENTATION_DECISIONS.md`: Decision log template to lock open contracts.
 - `docs/RBAC_MATRIX.md`: Role and permission matrix by endpoint family.
-- `docs/STATE_MACHINES.md`: State transition rules for order/request/trip/availability.
+- `docs/STATE_MACHINES.md`: State transition rules for order/dispatchRequest/trip/availability.
 - `docs/RIDER_SELECTION_AND_CONCURRENCY.md`: Rider selection strategies, nearest-rider approach, and race-condition mitigations.
 - `docs/SERIALIZER_GUIDE.md`: Standard pattern for building request/response serializers in Node.
 - `docs/ERROR_CATALOG.md`: Standard API error model and domain-specific error codes.
@@ -81,10 +81,10 @@ This folder is the pre-build documentation set for the Node implementation.
 
 ### Core Domain
 
-- `Request`: Assignment unit grouping one or more orders for rider offering.
-- `Trip`: Execution unit linked to one request and one or more orders.
+- `DispatchRequest`: Assignment unit grouping one or more orders for rider offering.
+- `Trip`: Execution unit linked to one dispatch request and one or more orders.
 - `Turn`: Rider queue order inside a hub; lower turn means earlier offer order.
-- `Offer TTL`: Time window in which an offered rider can accept a request.
+- `Offer TTL`: Time window in which an offered rider can accept a dispatch request.
 - `Active orders`: Orders in operational states (`pending`, `picked`, `onTheWay`).
 - `Returned order confirmation`: Store-side confirmation after rider marks an order as returned.
 

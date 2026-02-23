@@ -3,21 +3,21 @@
 State machine reference:
 
 1. `docs/STATE_MACHINES.md`
-2. rider eligibility, request acceptance, and trip-end behavior must follow the request/trip/availability machines.
+2. rider eligibility, dispatch request acceptance, and trip-end behavior must follow the dispatchRequest/trip/availability machines.
 
 ## 1. Current selection behavior (from extracted logic)
 
 Current behavior is queue-first, not nearest-first:
 
 1. Filter eligible riders by:
-   - same hub as request store
+   - same hub as dispatch request store
    - `isAvailable = true`
    - `onTrip = false`
 
 2. Order by queue turn:
    - ascending `turn` value
 
-3. Offer request sequentially:
+3. Offer dispatch request sequentially:
    - send offer to one rider
    - wait offer TTL (historically ~30s)
    - if no accept, move to next rider
@@ -31,7 +31,7 @@ If you want nearest-rider selection, use PostGIS distance from rider last known 
 Required data:
 
 - `riderProfile.currentLocation` as `geography(Point, 4326)` or `geometry(Point, 4326)`
-- target point for request
+- target point for dispatch request
 
 Example SQL (PostGIS):
 
@@ -76,7 +76,7 @@ Example hybrid score:
 
 ## 4. Race conditions you must handle
 
-### 4.1 Double accept on same request
+### 4.1 Double accept on same dispatch request
 
 Problem:
 
@@ -84,8 +84,8 @@ Problem:
 
 Mitigation:
 
-- Redis lock: `lock:request:{id}:accept` with short TTL
-- DB transaction with `SELECT ... FOR UPDATE` on request row
+- Redis lock: `lock:dispatchRequest:{id}:accept` with short TTL
+- DB transaction with `SELECT ... FOR UPDATE` on dispatch request row
 - reject second accept with deterministic error
 
 ### 4.2 Stale availability
@@ -103,13 +103,13 @@ Mitigation:
 
 Problem:
 
-- same request dispatched by two workers after retry/restart
+- same dispatch request dispatched by two workers after retry/restart
 
 Mitigation:
 
-- one active dispatch job per request (`jobId = requestId`)
-- request state check (`pending`) before each offer
-- idempotent event emit key: `offer:{requestId}:{riderId}:{attempt}`
+- one active dispatch job per dispatch request (`jobId = dispatchRequestId`)
+- dispatch request state check (`pending`) before each offer
+- idempotent event emit key: `offer:{dispatchRequestId}:{riderId}:{attempt}`
 
 ### 4.4 Queue corruption (`turn` collisions/gaps)
 
@@ -127,7 +127,7 @@ Mitigation:
 
 Problem:
 
-- late socket accept after request moved to next rider or expired
+- late socket accept after dispatch request moved to next rider or expired
 
 Mitigation:
 
@@ -149,27 +149,27 @@ Mitigation:
 ## 5. Atomic accept flow (recommended)
 
 ```text
-acquire redis lock (request accept)
+acquire redis lock (dispatch request accept)
 begin transaction
-  lock request row
-  assert request.status = pending
-  assert request still in offer window
+  lock dispatchRequest row
+  assert dispatchRequest.status = pending
+  assert dispatchRequest still in offer window
   lock riderProfile row
   assert rider available and not onTrip
-  set request.status = accepted, acceptedAt
+  set dispatchRequest.status = accepted, acceptedAt
   bind rider to trip
   set riderProfile.onTrip = true, turn = null
   set trip orders riderId
   reindex queue for hub
 commit
-emit socket events (request.accepted, trip.updated)
+emit socket events (dispatchRequest.accepted, trip.updated)
 release lock
 ```
 
 ## 6. Practical defaults to start
 
 - Offer TTL: `30s`
-- Max riders checked per request cycle: `10`
+- Max riders checked per dispatch request cycle: `10`
 - Dispatch retry cycles before expired: `3` to `5`
 - Lock TTL: `5s` to `10s` (renew while in transaction if needed)
 

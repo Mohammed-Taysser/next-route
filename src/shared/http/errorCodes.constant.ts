@@ -65,6 +65,9 @@ export const errorCodes = {
   customer: {
     notFound: 'CUSTOMER_NOT_FOUND',
   },
+  dispatchRequest: {
+    notFound: 'DISPATCH_REQUEST_NOT_FOUND',
+  },
   invoice: {
     notFound: 'INVOICE_NOT_FOUND',
   },
@@ -87,6 +90,7 @@ export type ErrorCode =
   | ErrorCodeGroupValues<(typeof errorCodes)['city']>
   | ErrorCodeGroupValues<(typeof errorCodes)['order']>
   | ErrorCodeGroupValues<(typeof errorCodes)['customer']>
+  | ErrorCodeGroupValues<(typeof errorCodes)['dispatchRequest']>
   | ErrorCodeGroupValues<(typeof errorCodes)['invoice']>
   | ErrorCodeGroupValues<(typeof errorCodes)['trip']>
   | ErrorCodeGroupValues<(typeof errorCodes)['storeUser']>;

@@ -51,8 +51,8 @@ Related baseline:
 
 1. `GET /health` returns healthy.
 2. Login + refresh token works.
-3. Create request and verify dispatch worker picks it up.
-4. Rider accept request flow succeeds for one rider only.
+3. Create dispatch request and verify dispatch worker picks it up.
+4. Rider accept dispatch request flow succeeds for one rider only.
 5. Order status change and log creation works.
 6. Trip end guard works.
 7. Invoice calculation endpoint works.
@@ -71,7 +71,7 @@ Watch:
 1. 5xx rate
 2. p95 latency
 3. queue backlog
-4. lock contention rate for request accept
+4. lock contention rate for dispatch request accept
 5. websocket connection errors
 6. cache hit ratio and cache error rate
 7. metrics scrape success rate and telemetry ingest delay
@@ -80,7 +80,7 @@ Watch:
 Abort thresholds:
 
 1. sustained 5xx > 2%
-2. request accept conflict anomalies above baseline
+2. dispatch request accept conflict anomalies above baseline
 3. queue backlog growth with no drain trend
 4. p95 latency regression > 20% against approved baseline profile without waiver
 

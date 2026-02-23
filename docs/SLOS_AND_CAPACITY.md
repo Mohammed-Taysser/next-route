@@ -76,7 +76,7 @@ Core APIs:
 
 - concurrent API users: 300
 - concurrent websocket connections: 1500
-- request-dispatch jobs/min: 200
+- dispatch-request-dispatch jobs/min: 200
 - trip location events/sec: 100
 
 ## 3. Scaling Model
@@ -94,7 +94,7 @@ Core APIs:
 ## 4. Alert Thresholds
 
 1. API 5xx > 1% for 5 minutes
-2. request-dispatch queue delay > 15s for 5 minutes
+2. dispatch-request-dispatch queue delay > 15s for 5 minutes
 3. accept lock timeout spikes above baseline
 4. websocket disconnect rate > 5% in 10 minutes
 5. audit write failures > 0.5% for 5 minutes

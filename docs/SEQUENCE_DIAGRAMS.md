@@ -5,7 +5,7 @@ State machine reference:
 1. `docs/STATE_MACHINES.md`
 2. Sequence diagrams show runtime flow order; final transition legality is governed by state machine guards.
 
-## 1. Request Dispatch and Accept
+## 1. Dispatch Request and Accept
 
 ```mermaid
 sequenceDiagram
@@ -16,16 +16,16 @@ sequenceDiagram
   participant RS as Rider Socket
   participant OS as Operator Socket
 
-  API->>DB: create request(status=pending) + trip
-  API->>Q: enqueue request-dispatch job
-  Q->>W: process request-dispatch
+  API->>DB: create dispatchRequest(status=pending) + trip
+  API->>Q: enqueue dispatch-request-dispatch job
+  Q->>W: process dispatch-request-dispatch
   W->>DB: fetch eligible riders ordered by turn
-  W->>RS: emit request.offered
-  RS-->>API: accept request
-  API->>DB: transaction + lock request row
+  W->>RS: emit dispatchRequest.offered
+  RS-->>API: accept dispatch request
+  API->>DB: transaction + lock dispatchRequest row
   API->>DB: verify pending + TTL + rider eligibility
   API->>DB: set accepted + bind rider to trip/orders
-  API->>OS: emit request.accepted
+  API->>OS: emit dispatchRequest.accepted
   API->>RS: emit trip.updated
 ```
 
@@ -39,17 +39,17 @@ sequenceDiagram
   participant REDIS as Redis Lock
   participant DB as PostgreSQL
 
-  R1->>API: POST /requests/{id}/accept
-  R2->>API: POST /requests/{id}/accept
-  API->>REDIS: acquire lock lock:request:{id}:accept
+  R1->>API: POST /dispatch-requests/{dispatchRequestId}/accept
+  R2->>API: POST /dispatch-requests/{dispatchRequestId}/accept
+  API->>REDIS: acquire lock lock:dispatchRequest:{dispatchRequestId}:accept
   REDIS-->>API: lock granted (R1 path)
-  API->>DB: lock request row FOR UPDATE
+  API->>DB: lock dispatchRequest row FOR UPDATE
   API->>DB: set status=accepted
   API-->>R1: 204
   API->>REDIS: release lock
   API->>REDIS: acquire lock (R2 path)
-  API->>DB: request already accepted
-  API-->>R2: 409 REQUEST_ALREADY_ACCEPTED
+  API->>DB: dispatchRequest already accepted
+  API-->>R2: 409 DISPATCH_REQUEST_ALREADY_ACCEPTED
 ```
 
 ## 3. Trip End Flow

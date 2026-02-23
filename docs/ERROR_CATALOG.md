@@ -111,11 +111,11 @@ Response rules:
 - `INVALID_GEOFENCE_COORDINATES`
 - `INVALID_MOBILE_NO`
 
-### Requests and dispatch
+### Dispatch requests and dispatch
 
-- `REQUEST_ALREADY_ACCEPTED`
-- `REQUEST_OFFER_EXPIRED`
-- `REQUEST_NOT_PENDING`
+- `DISPATCH_REQUEST_ALREADY_ACCEPTED`
+- `DISPATCH_REQUEST_OFFER_EXPIRED`
+- `DISPATCH_REQUEST_NOT_PENDING`
 - `RIDER_NOT_ELIGIBLE`
 - `NO_ELIGIBLE_RIDERS`
 - `DISPATCH_LOCK_TIMEOUT`
@@ -213,7 +213,7 @@ Response rules:
 | Domain              | Typical HTTP               | Examples                                                                  |
 | ------------------- | -------------------------- | ------------------------------------------------------------------------- |
 | Auth and identity   | `401`, `403`, `409`, `422` | `INVALID_CREDENTIALS`, `MFA_REQUIRED`, `SWITCH_USER_FORBIDDEN`            |
-| Rider dispatch      | `409`, `410`, `422`        | `REQUEST_ALREADY_ACCEPTED`, `REQUEST_OFFER_EXPIRED`, `RIDER_NOT_ELIGIBLE` |
+| Rider dispatch      | `409`, `410`, `422`        | `DISPATCH_REQUEST_ALREADY_ACCEPTED`, `DISPATCH_REQUEST_OFFER_EXPIRED`, `RIDER_NOT_ELIGIBLE` |
 | Orders and trips    | `409`, `422`               | `INVALID_STATE_TRANSITION`, `TRIP_HAS_ACTIVE_ORDERS`                      |
 | Reports and exports | `400`, `404`, `409`, `422` | `REPORT_WINDOW_INVALID`, `REPORT_JOB_NOT_FOUND`, `EXPORT_LIMIT_EXCEEDED`  |
 | Platform/ops        | `500`, `503`               | `AUDIT_WRITE_FAILED`, `CACHE_UNAVAILABLE`, `DEPENDENCY_UNAVAILABLE`       |
@@ -223,7 +223,7 @@ Response rules:
 | Endpoint                                                                                                                                                                                                                                   | Must Handle                                                                                                                                                                                                                                                             |
 | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | All HTTP API routes under `/api/*`                                                                                                                                                                                                         | `API_VERSION_UNSUPPORTED`, `API_VERSION_HEADER_INVALID`, `API_VERSION_REQUIRED`, `API_VERSION_MISMATCH`                                                                                                                                                                 |
-| `POST /requests/{id}/accept`                                                                                                                                                                                                               | `REQUEST_ALREADY_ACCEPTED`, `REQUEST_OFFER_EXPIRED`, `RIDER_NOT_ELIGIBLE`                                                                                                                                                                                               |
+| `POST /dispatch-requests/{dispatchRequestId}/accept`                                                                                                                                                                                                | `DISPATCH_REQUEST_ALREADY_ACCEPTED`, `DISPATCH_REQUEST_OFFER_EXPIRED`, `RIDER_NOT_ELIGIBLE`                                                                                                                                                                                               |
 | `PUT /riders/{id}/update-availability`                                                                                                                                                                                                     | `RIDER_ON_TRIP`, `SHIFT_ENDED_CANNOT_SET_AVAILABLE`, `INVALID_GEOFENCE_COORDINATES`                                                                                                                                                                                     |
 | `PATCH /orders/{id}/change-status`                                                                                                                                                                                                         | `INVALID_STATE_TRANSITION`, `RETURN_REASON_REQUIRED`                                                                                                                                                                                                                    |
 | `PATCH /orders/{id}/confirm-order-return`                                                                                                                                                                                                  | `ORDER_NOT_RETURNED`, `ORDER_ALREADY_RETURN_CONFIRMED`                                                                                                                                                                                                                  |

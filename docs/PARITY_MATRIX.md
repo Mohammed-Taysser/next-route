@@ -71,9 +71,9 @@ These are not strict conflicts; snapshot has resource-level paths that imply the
 
 | #   | Method | OpenAPI Endpoint    | Snapshot Coverage               | Action                                                        |
 | --- | ------ | ------------------- | ------------------------------- | ------------------------------------------------------------- |
-| 1   | `GET`  | `/api/v1/requests/` | path-only (`/api/v1/requests/`) | mark as aligned after method is explicitly listed in snapshot |
+| 1   | `GET`  | `/api/v1/dispatch-requests/` | path-only (`/api/v1/dispatch-requests/`) | mark as aligned after method is explicitly listed in snapshot |
 | 2   | `POST` | `/api/v1/invoices/` | path-only (`/api/v1/invoices/`) | mark as aligned after method is explicitly listed in snapshot |
-| 3   | `POST` | `/api/v1/requests/` | path-only (`/api/v1/requests/`) | mark as aligned after method is explicitly listed in snapshot |
+| 3   | `POST` | `/api/v1/dispatch-requests/` | path-only (`/api/v1/dispatch-requests/`) | mark as aligned after method is explicitly listed in snapshot |
 
 ## 6. Snapshot Resource Paths Missing in OpenAPI
 
@@ -108,7 +108,7 @@ Snapshot includes these resource families without explicit methods; OpenAPI has 
 ## 7. Non-Blocking Normalization Differences (Already Accounted For)
 
 1. path param naming differences:
-   - snapshot uses `{id}` in several places while OpenAPI uses typed names (`{orderId}`, `{tripId}`, `{auditId}`, `{requestId}`, `{riderId}`)
+   - snapshot uses `{id}` in several places while OpenAPI uses typed names (`{orderId}`, `{tripId}`, `{auditId}`, `{dispatchRequestId}`, `{riderId}`)
 
 2. export query representation:
    - snapshot examples include `?format=json|csv|xlsx` in URL

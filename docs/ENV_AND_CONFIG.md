@@ -72,9 +72,9 @@ Rules:
 | ---------------------------- | -------- | ------------ | ----------------------------- |
 | `REDIS_URL`                  | Y        | -            | Redis connection string       |
 | `QUEUE_PREFIX`               | N        | `next-route` | BullMQ prefix                 |
-| `REQUEST_OFFER_TTL_SECONDS`  | N        | `30`         | Rider offer timeout           |
-| `REQUEST_MAX_RETRY_CYCLES`   | N        | `5`          | Dispatch cycles before expire |
-| `REQUEST_ACCEPT_LOCK_TTL_MS` | N        | `8000`       | Lock TTL for accept flow      |
+| `DISPATCH_REQUEST_OFFER_TTL_SECONDS`  | N        | `30`         | Rider offer timeout           |
+| `DISPATCH_REQUEST_MAX_RETRY_CYCLES`   | N        | `5`          | Dispatch cycles before expire |
+| `DISPATCH_REQUEST_ACCEPT_LOCK_TTL_MS` | N        | `8000`       | Lock TTL for accept flow      |
 
 ## 3.1 Redis Client Resilience Rules
 
@@ -120,14 +120,14 @@ Use explicit queue execution modes so behavior is deterministic when Redis is un
 | `QUEUE_KEEP_FAILED_JOBS_LIMIT`   | N        | `1000`  | Max failed jobs retained per queue for diagnostics                   |
 | `QUEUE_AUDIT_WRITE_ENABLED`      | N        | `true`  | Enable async audit retry queue                                       |
 | `QUEUE_REPORT_EXPORT_ENABLED`    | N        | `true`  | Enable report export async queue                                     |
-| `QUEUE_REQUEST_DISPATCH_ENABLED` | N        | `true`  | Enable request-dispatch queue                                        |
+| `QUEUE_DISPATCH_REQUEST_ENABLED` | N        | `true`  | Enable dispatch-request-dispatch queue                                                  |
 
 Required runtime rules:
 
 1. If `REDIS_ENABLE=false` and `QUEUE_INLINE_FALLBACK_ENABLED=true`, run eligible jobs inline and emit explicit mode logs.
 2. If both are disabled (`REDIS_ENABLE=false` and fallback disabled), queue-required paths must fail deterministically.
 3. Health/readiness output must expose effective mode (`redis` or `inline`) per queue class.
-4. Critical lock-based flows (for example request accept locks) must fail closed if Redis lock dependency is unavailable.
+4. Critical lock-based flows (for example dispatch request accept locks) must fail closed if Redis lock dependency is unavailable.
 
 ## 3.4 Queue Retry and Retention Defaults
 
@@ -276,7 +276,7 @@ Suggested class policy:
 | Route Class        | Example Paths                          | Window | Max   |
 | ------------------ | -------------------------------------- | ------ | ----- |
 | `auth`             | `/login`, `/token/refresh`, `/auth/*`  | `5m`   | `10`  |
-| `mutationHighRisk` | `/requests/*`, `/orders/*`, `/trips/*` | `1m`   | `30`  |
+| `mutationHighRisk` | `/dispatch-requests/*`, `/orders/*`, `/trips/*` | `1m`   | `30`  |
 | `mutationGeneral`  | general `POST/PATCH/DELETE` APIs       | `1m`   | `60`  |
 | `readGeneral`      | general `GET` APIs                     | `1m`   | `120` |
 
@@ -505,9 +505,9 @@ POSTGIS_ENABLED=true
 
 REDIS_URL=redis://localhost:6379
 QUEUE_PREFIX=next-route
-REQUEST_OFFER_TTL_SECONDS=30
-REQUEST_MAX_RETRY_CYCLES=5
-REQUEST_ACCEPT_LOCK_TTL_MS=8000
+DISPATCH_REQUEST_OFFER_TTL_SECONDS=30
+DISPATCH_REQUEST_MAX_RETRY_CYCLES=5
+DISPATCH_REQUEST_ACCEPT_LOCK_TTL_MS=8000
 CACHE_ENABLED=true
 CACHE_KEY_PREFIX=next-route:cache:v1
 CACHE_DEFAULT_TTL_SECONDS=60

@@ -34,7 +34,7 @@ Core concepts:
 
 ```json
 {
-  "eventName": "request.offered",
+  "eventName": "dispatchRequest.offered",
   "eventVersion": 1,
   "eventId": "uuid",
   "occurredAt": "2026-02-19T18:00:00.000Z",
@@ -49,22 +49,22 @@ Core concepts:
 
 | Category               | Jobs                                                                                  | Notes                                              |
 | ---------------------- | ------------------------------------------------------------------------------------- | -------------------------------------------------- |
-| Dispatch Core          | `request-dispatch`, `request-expire`, `shift-end`                                     | Required for rider offering lifecycle              |
+| Dispatch Core          | `dispatch-request-dispatch`, `dispatch-request-expire`, `shift-end`                                     | Required for dispatch request offering lifecycle   |
 | Reliability and Audit  | `audit-log-write`                                                                     | Optional retry queue for non-critical audit writes |
 | Cache and Data Hygiene | `cache-invalidate`                                                                    | Future optional; disabled in current phase         |
 | Business Extensions    | `loyalty-points-expire`, `feedback-escalate`, `performance-snapshot`, `report-export` | Optional async modules                             |
 
-### 4.1 `request-dispatch`
+### 4.1 `dispatch-request-dispatch`
 
 Purpose:
 
-- Offer pending request to candidate riders.
+- Offer pending dispatch request to candidate riders.
 
 Payload:
 
 ```json
 {
-  "requestId": 123,
+  "dispatchRequestId": 123,
   "storeId": 14,
   "hubId": 3,
   "offerTtlSeconds": 30,
@@ -75,19 +75,19 @@ Payload:
 
 Idempotency:
 
-- `jobId = request:{requestId}:dispatch`
+- `jobId = dispatchRequest:{dispatchRequestId}:dispatch`
 
-### 4.2 `request-expire`
+### 4.2 `dispatch-request-expire`
 
 Purpose:
 
-- Mark request as expired after retries.
+- Mark dispatch request as expired after retries.
 
 Payload:
 
 ```json
 {
-  "requestId": 123,
+  "dispatchRequestId": 123,
   "reason": "maxAttemptsReached"
 }
 ```
@@ -123,8 +123,8 @@ Payload:
 {
   "auditId": "uuid",
   "source": "worker",
-  "action": "request.offerTimeout",
-  "entityType": "request",
+  "action": "dispatchRequest.offerTimeout",
+  "entityType": "dispatchRequest",
   "entityId": "123",
   "result": "failure",
   "correlationId": "uuid",
@@ -261,12 +261,12 @@ Idempotency:
 
 | Category                  | Events                                                                                                                 | Audience                     |
 | ------------------------- | ---------------------------------------------------------------------------------------------------------------------- | ---------------------------- |
-| Dispatch Lifecycle        | `request.offered`, `request.accepted`, `request.expired`                                                               | Rider and operator rooms     |
+| Dispatch Lifecycle        | `dispatchRequest.offered`, `dispatchRequest.accepted`, `dispatchRequest.expired`                                                               | Rider and operator rooms     |
 | Trip and Operations       | `trip.updated`, `trip.location.updated`, `orders.statistics.updated`                                                   | Trip and dashboard consumers |
 | Internal Platform Streams | `audit.log.created`, `cache.invalidated`, `performance.alert.triggered`, `report.export.ready`, `report.export.failed` | Internal admin/ops streams   |
 | Product Extensions        | `loyalty.balance.updated`, `feedback.created`, `feedback.resolved`                                                     | User and operator streams    |
 
-### 6.1 `request.offered`
+### 6.1 `dispatchRequest.offered`
 
 Channel:
 
@@ -276,7 +276,7 @@ Payload:
 
 ```json
 {
-  "requestId": 123,
+  "dispatchRequestId": 123,
   "tripId": 77,
   "storeId": 14,
   "ordersCount": 3,
@@ -284,7 +284,7 @@ Payload:
 }
 ```
 
-### 6.2 `request.accepted`
+### 6.2 `dispatchRequest.accepted`
 
 Channels:
 
@@ -295,14 +295,14 @@ Payload:
 
 ```json
 {
-  "requestId": 123,
+  "dispatchRequestId": 123,
   "tripId": 77,
   "riderId": 19,
   "acceptedAt": "2026-02-19T18:00:00.000Z"
 }
 ```
 
-### 6.3 `request.expired`
+### 6.3 `dispatchRequest.expired`
 
 Channels:
 
@@ -312,7 +312,7 @@ Payload:
 
 ```json
 {
-  "requestId": 123,
+  "dispatchRequestId": 123,
   "expiredAt": "2026-02-19T18:01:00.000Z",
   "reason": "maxAttemptsReached"
 }

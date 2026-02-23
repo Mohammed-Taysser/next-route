@@ -126,10 +126,10 @@ Rider-specific actions:
   - `/api/v1/rider-reasons/`
   - `/api/v1/store-reasons/`
 
-- Requests:
-  - `/api/v1/requests/`
-  - `GET /api/v1/requests/get-pending-orders/`
-  - `POST /api/v1/requests/{id}/accept/`
+- Dispatch requests:
+  - `/api/v1/dispatch-requests/`
+  - `GET /api/v1/dispatch-requests/get-pending-orders/`
+  - `POST /api/v1/dispatch-requests/{dispatchRequestId}/accept/`
 
 - Trips:
   - `/api/v1/trips/`
@@ -215,8 +215,8 @@ Notes:
 1. Endpoint naming conflicts between collection and current backend.
 2. Header/path version precedence and strict-mode policy (`X-API-Version` required vs optional fallback).
 3. `register-device` replacement approach (socket presence/session).
-4. Status transition guards for `order`, `request`, `trip`.
-5. Idempotency behavior for request creation and acceptance.
+4. Status transition guards for `order`, `dispatchRequest`, `trip`.
+5. Idempotency behavior for dispatch request creation and acceptance.
 6. Filter/query parameter compatibility (`simple=true`, date filters, status lists).
 7. Social account linking policy (verified email auto-link vs explicit linking).
 8. MFA rollout policy (optional vs required by role/user scope).

@@ -96,7 +96,7 @@ stateDiagram-v2
   picked --> returned
 ```
 
-## 5. Request State Machine
+## 5. Dispatch Request State Machine
 
 States:
 
@@ -113,14 +113,14 @@ Guards:
 
 1. accept only within offer TTL window
 2. accept is single-winner under lock + transaction
-3. offered rider/session must match request offer context
+3. offered rider/session must match dispatch request offer context
 4. rider eligibility rechecked at accept time (`isAvailable`, `onTrip`, hub scope)
 
 Primary triggers:
 
-1. `POST /requests`
+1. `POST /dispatch-requests`
 2. worker offer timeout/expiry handler
-3. `POST /requests/{id}/accept`
+3. `POST /dispatch-requests/{dispatchRequestId}/accept`
 
 Actor scope:
 
@@ -131,7 +131,7 @@ Actor scope:
 Required side effects:
 
 1. write dispatch audit trail for offer/expire/accept
-2. emit `request.offered`, `request.accepted`, `request.expired`
+2. emit `dispatchRequest.offered`, `dispatchRequest.accepted`, `dispatchRequest.expired`
 3. rotate rider queue turn after accepted assignment
 
 ```mermaid
@@ -163,7 +163,7 @@ Guards:
 
 Primary triggers:
 
-1. create trip during request creation/accept
+1. create trip during dispatch request creation/accept
 2. `PATCH /trips/{id}/status` or `PATCH /trips/{id}/end`
 3. reassignment endpoint for active order handoff
 
@@ -187,22 +187,22 @@ stateDiagram-v2
   onTheWay --> ended
 ```
 
-### 6.1 Request vs Trip Relationship (Dedicated Reference)
+### 6.1 Dispatch Request vs Trip Relationship (Dedicated Reference)
 
 Use this subsection to avoid ambiguity between dispatch and execution.
 
 Domain boundary:
 
-1. `request` is the dispatch assignment unit.
+1. `dispatchRequest` is the dispatch assignment unit.
 2. `trip` is the physical execution unit.
-3. one order may be attached to both: `request` for assignment history and `trip` for active delivery execution.
+3. one order may be attached to both: `dispatchRequest` for assignment history and `trip` for active delivery execution.
 
 What each entity contains:
 
 | Entity | Contains |
 | --- | --- |
-| `Order` | Business order payload and order status (`created`, `pending`, `picked`, `onTheWay`, `delivered`, `returned`) plus links to request/trip contexts. |
-| `Request` | Dispatch lifecycle (`pending`, `accepted`, `expired`), offer/accept context, and grouped orders for rider offering. |
+| `Order` | Business order payload and order status (`created`, `pending`, `picked`, `onTheWay`, `delivered`, `returned`) plus links to dispatchRequest/trip contexts. |
+| `DispatchRequest` | Dispatch lifecycle (`pending`, `accepted`, `expired`), offer/accept context, and grouped orders for rider offering. |
 | `Trip` | Execution lifecycle (`started`, `onTheWay`, `ended`), active rider execution context, and route/location timeline. |
 
 Relationship model:
@@ -218,9 +218,9 @@ erDiagram
 End-to-end flow:
 
 1. create orders
-2. group selected orders into one `request` (`pending`)
-3. dispatch worker offers request to eligible riders
-4. rider accepts (`request -> accepted`) or worker expires (`request -> expired`)
+2. group selected orders into one `dispatchRequest` (`pending`)
+3. dispatch worker offers dispatch request to eligible riders
+4. rider accepts (`dispatchRequest -> accepted`) or worker expires (`dispatchRequest -> expired`)
 5. on accept, bind selected rider and create/start `trip`
 6. attach executable orders to `trip`
 7. rider progresses order and trip states
@@ -236,11 +236,11 @@ sequenceDiagram
   participant R as Rider
 
   API->>DB: create Orders
-  API->>DB: create Request(pending) + link orders
-  API->>W: enqueue request dispatch
-  W->>R: offer request
-  R->>API: accept request
-  API->>DB: set Request=accepted
+  API->>DB: create DispatchRequest(pending) + link orders
+  API->>W: enqueue dispatch request dispatch
+  W->>R: offer dispatch request
+  R->>API: accept dispatch request
+  API->>DB: set DispatchRequest=accepted
   API->>DB: create/start Trip
   API->>DB: attach orders to Trip
   R->>API: update order/trip statuses
@@ -489,7 +489,7 @@ stateDiagram-v2
 
 ## 15. Cross-Entity Invariants
 
-1. accepted request must be linked to exactly one trip and assigned rider
+1. accepted dispatch request must be linked to exactly one trip and assigned rider
 2. ended trip must not contain active orders
 3. rider in `onTrip` state must not be selected as eligible candidate
 4. revoked auth session cannot produce new access tokens
@@ -497,7 +497,7 @@ stateDiagram-v2
 
 ## 16. Idempotency and Retry Rules
 
-1. duplicate accept request after success returns deterministic conflict or winner context, never second success
+1. duplicate accept dispatch request after success returns deterministic conflict or winner context, never second success
 2. duplicate terminal calls (`end`, `confirm`, `revoke`) must be deterministic and side-effect safe
 3. worker retries must not duplicate terminal transitions
 4. external retries must rely on idempotency keys for create/accept/high-risk mutate flows
@@ -507,8 +507,8 @@ stateDiagram-v2
 Use deterministic codes:
 
 1. invalid transition: `409 CONFLICT` + `INVALID_STATE_TRANSITION`
-2. stale/expired offer: `410 GONE` + `REQUEST_OFFER_EXPIRED`
-3. concurrent accept loser: `409 CONFLICT` + `REQUEST_ALREADY_ACCEPTED`
+2. stale/expired offer: `410 GONE` + `DISPATCH_REQUEST_OFFER_EXPIRED`
+3. concurrent accept loser: `409 CONFLICT` + `DISPATCH_REQUEST_ALREADY_ACCEPTED`
 4. trip end with active orders: `400/409` + `TRIP_HAS_ACTIVE_ORDERS` (follow endpoint contract)
 5. switch-user denied cases: `403/404/400` with `SWITCH_USER_*` codes
 
@@ -531,13 +531,13 @@ For transitions affecting dependent records:
 2. invalid transition rejection per machine
 3. guard-failure path per critical guard
 4. idempotent duplicate-call behavior on terminal operations
-5. race test for request accept single-winner guarantee
+5. race test for dispatch request accept single-winner guarantee
 
 ## 20. Operational Time Windows and Defaults
 
 Use these defaults unless a module-level contract overrides them:
 
-1. request offer TTL: 30s
+1. dispatch request offer TTL: 30s
 2. accept lock TTL: 5s (renew while transaction active)
 3. impersonation maximum session TTL: 15m
 4. MFA challenge TTL: 5m
@@ -585,7 +585,7 @@ Before adding or changing any state:
 | Machine                      | Primary endpoint(s)                                                                              | Allowed actor(s)                                          | Core error code(s)                                                                                                          |
 | ---------------------------- | ------------------------------------------------------------------------------------------------ | --------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
 | Order                        | `PATCH /orders/{orderId}/status`                                                                 | `RIDER`, `STORE_USER`, `OPERATOR`, `ADMIN`, `SUPER_ADMIN` | `INVALID_STATE_TRANSITION`, `RETURN_REASON_REQUIRED`, `FORBIDDEN`                                                           |
-| Request                      | `POST /requests`, `POST /requests/{requestId}/accept`                                            | `RIDER`, `WORKER`, `ADMIN`, `SUPER_ADMIN`                 | `REQUEST_OFFER_EXPIRED`, `REQUEST_ALREADY_ACCEPTED`, `RIDER_NOT_ELIGIBLE`, `REQUEST_NOT_PENDING`                            |
+| Dispatch request             | `POST /dispatch-requests`, `POST /dispatch-requests/{dispatchRequestId}/accept`                           | `RIDER`, `WORKER`, `ADMIN`, `SUPER_ADMIN`                 | `DISPATCH_REQUEST_OFFER_EXPIRED`, `DISPATCH_REQUEST_ALREADY_ACCEPTED`, `RIDER_NOT_ELIGIBLE`, `DISPATCH_REQUEST_NOT_PENDING`                            |
 | Trip                         | `PATCH /trips/{tripId}/status`, `PATCH /trips/{tripId}/end`                                      | `RIDER`, `OPERATOR`, `ADMIN`, `SUPER_ADMIN`               | `TRIP_HAS_ACTIVE_ORDERS`, `INVALID_STATE_TRANSITION`, `FORBIDDEN`                                                           |
 | Rider availability           | `PATCH /riders/me/availability`, assignment side-effects                                         | `RIDER`, `WORKER`, `OPERATOR`, `ADMIN`                    | `RIDER_ON_TRIP`, `SHIFT_ENDED_CANNOT_SET_AVAILABLE`, `FORBIDDEN`                                                            |
 | Rider shift                  | `POST /rider-shifts`, `PATCH /rider-shifts/{shiftId}/end`                                        | `RIDER`, `WORKER`, `OPERATOR`, `ADMIN`                    | `SHIFT_NOT_FOUND`, `SHIFT_ALREADY_ENDED`, `FORBIDDEN`                                                                       |

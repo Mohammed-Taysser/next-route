@@ -144,7 +144,7 @@ flowchart LR
 
 ## 9. Queue Design
 
-- `request-dispatch`: sequential rider offers and timeout handling
+- `dispatch-request-dispatch`: sequential rider offers and timeout handling
 - `shift-end`: rider unavailability scheduling
 - Optional:
   - `analytics-refresh`
@@ -163,7 +163,7 @@ flowchart LR
   - trip/order binding
   - critical audit writes for mutating actions
 - Use Redis lock keys for accept race protection:
-  - `lock:request:{id}:accept`
+  - `lock:dispatchRequest:{id}:accept`
 - Idempotency keys for create/accept endpoints where retry is likely.
 
 ## 11. Security and Access Control

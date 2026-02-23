@@ -239,9 +239,9 @@ erDiagram
   - append-only audit for status and reason changes
 - `riderReason`, `storeReason`
 
-- `request`
+- `dispatchRequest`
   - status enum: `pending`, `accepted`, `expired`
-- `requestLog`
+- `dispatchRequestLog`
   - offer/response trace per rider
 - `trip`
   - status enum: `started`, `onTheWay`, `ended`
@@ -308,7 +308,7 @@ erDiagram
 
 - `order(status, createdAt)`
 - `order(storeId, status, createdAt)`
-- `request(status, notifiedAt, createdAt)`
+- `dispatchRequest(status, notifiedAt, createdAt)`
 - `trip(status, startedAt)`
 - `riderProfile(hubId, isAvailable, onTrip, turn)`
 - `invoice(storeId, month, year)` unique
@@ -340,9 +340,9 @@ erDiagram
 
 1. A store can have only one price list.
 2. A hub can have only one template.
-3. A request must always have one linked trip.
+3. A dispatch request must always have one linked trip.
 4. Returned orders require reason handling in logs.
-5. Accepted requests must have rider + accepted timestamp.
+5. Accepted dispatch requests must have rider + accepted timestamp.
 6. Ended trips cannot have active orders.
 7. `auditLog` rows are immutable (append-only, no updates/deletes except retention jobs).
 8. Revoked sessions cannot be used to refresh tokens.
@@ -394,7 +394,7 @@ Recommended:
 3. `riderProfile.rate BETWEEN 0 AND 5`
 4. `store.minOrdersPerMonth >= 0`
 5. `deliveryFees > 0` where business rule requires
-6. `request.acceptedAt IS NOT NULL` when `request.status = 'accepted'`
+6. `dispatchRequest.acceptedAt IS NOT NULL` when `dispatchRequest.status = 'accepted'`
 7. `auditLog.source IN ('api','worker','system')`
 8. `auditLog.result IN ('success','failure')`
 9. `riderProfile.mobileNo` matches E.164 (`^\+[1-9][0-9]{7,14}$`)
@@ -416,8 +416,8 @@ Recommended:
 
 1. Rider availability:
    - index `(hubId, isAvailable, onTrip, turn)` on `riderProfile`
-2. Active requests:
-   - partial index on `request(status)` where `status = 'pending'`
+2. Active dispatch requests:
+   - partial index on `dispatchRequest(status)` where `status = 'pending'`
 3. Active trips:
    - partial index on `trip(status)` where `status <> 'ended'`
 4. Orders by status/date:

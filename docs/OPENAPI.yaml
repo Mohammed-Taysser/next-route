@@ -11,7 +11,7 @@ tags:
   - name: Auth
   - name: Riders
   - name: Orders
-  - name: Requests
+  - name: DispatchRequests
   - name: Trips
   - name: Stores
   - name: Invoices
@@ -800,42 +800,42 @@ paths:
         '403':
           $ref: '#/components/responses/Forbidden'
 
-  /requests/:
+  /dispatch-requests/:
     post:
-      tags: [Requests]
+      tags: [DispatchRequests]
       summary: Create dispatch request and linked trip
       requestBody:
         required: true
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/CreateRequestPayload'
+              $ref: '#/components/schemas/CreateDispatchRequestPayload'
       responses:
         '201':
-          description: Request created
+          description: Dispatch request created
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/RequestResponse'
+                $ref: '#/components/schemas/DispatchRequestResponse'
         '400':
           $ref: '#/components/responses/BadRequest'
     get:
-      tags: [Requests]
-      summary: List requests
+      tags: [DispatchRequests]
+      summary: List dispatch requests
       parameters:
         - $ref: '#/components/parameters/page'
         - $ref: '#/components/parameters/pageSize'
       responses:
         '200':
-          description: Paginated request list
+          description: Paginated dispatch request list
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/RequestsPage'
-  /requests/get-pending-orders/:
+                $ref: '#/components/schemas/DispatchRequestsPage'
+  /dispatch-requests/get-pending-orders/:
     get:
-      tags: [Requests]
-      summary: List pending orders available for request creation
+      tags: [DispatchRequests]
+      summary: List pending orders available for dispatch request creation
       responses:
         '200':
           description: Pending orders
@@ -845,12 +845,12 @@ paths:
                 type: array
                 items:
                   $ref: '#/components/schemas/OrderSummary'
-  /requests/{requestId}/accept/:
+  /dispatch-requests/{dispatchRequestId}/accept/:
     post:
-      tags: [Requests]
-      summary: Rider accepts request
+      tags: [DispatchRequests]
+      summary: Rider accepts dispatch request
       parameters:
-        - $ref: '#/components/parameters/requestId'
+        - $ref: '#/components/parameters/dispatchRequestId'
       responses:
         '204':
           description: Accepted
@@ -1338,8 +1338,8 @@ components:
       required: true
       schema:
         type: integer
-    requestId:
-      name: requestId
+    dispatchRequestId:
+      name: dispatchRequestId
       in: path
       required: true
       schema:
@@ -2324,7 +2324,7 @@ components:
           type: number
         longitude:
           type: number
-    CreateRequestPayload:
+    CreateDispatchRequestPayload:
       type: object
       required: [store, orders]
       properties:
@@ -2335,7 +2335,7 @@ components:
           minItems: 1
           items:
             type: integer
-    RequestResponse:
+    DispatchRequestResponse:
       type: object
       properties:
         id:
@@ -2356,7 +2356,7 @@ components:
           type: string
           format: date-time
           nullable: true
-    RequestsPage:
+    DispatchRequestsPage:
       type: object
       properties:
         count:
@@ -2368,7 +2368,7 @@ components:
         results:
           type: array
           items:
-            $ref: '#/components/schemas/RequestResponse'
+            $ref: '#/components/schemas/DispatchRequestResponse'
     OrderSummary:
       type: object
       properties:
