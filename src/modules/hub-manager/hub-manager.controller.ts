@@ -68,8 +68,6 @@ async function createHubManager(req: Request, response: Response) {
 
   const body = request.parsedBody;
 
-  await hubManagerService.validateHubsExist(body.hubIds);
-
   const hubManager = await hubManagerService.createHubManager(body);
 
   responseService.success(response, {
@@ -93,8 +91,6 @@ async function updateHubManager(req: Request, response: Response) {
       StatusCodes.NOT_FOUND
     );
   }
-
-  await hubManagerService.validateHubsExist(body.hubIds);
 
   const updatedHubManager = await hubManagerService.updateHubManager(params.hubManagerId, body);
 

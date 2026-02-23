@@ -1,4 +1,7 @@
 import prisma from '@/apps/prisma';
+import { StatusCodes } from 'http-status-codes';
+import { ApiError } from '@/shared/http/apiError.error';
+import { errorCodes } from '@/shared/http/errorCodes.constant';
 import tokenService from '@/shared/services/token.service';
 import { connectIfExists } from '@/shared/utils/prisma.utils';
 import { StoreUserCreateBody, StoreUserQueryFilter, StoreUserUpdateBody } from './store-user.dto';
@@ -61,6 +64,8 @@ class StoreUserService {
   }
 
   async createStoreUser(data: StoreUserCreateBody) {
+    await this.validateStoreExist(data.storeId);
+
     const hashedPassword = await tokenService.hash(data.password);
 
     return prisma.storeUser.create({
@@ -83,6 +88,10 @@ class StoreUserService {
   }
 
   async updateStoreUser(id: bigint, data: StoreUserUpdateBody) {
+    if (data.storeId) {
+      await this.validateStoreExist(data.storeId);
+    }
+
     return prisma.storeUser.update({
       where: { id },
       data: {
@@ -101,6 +110,23 @@ class StoreUserService {
 
   async deleteStoreUser(id: bigint) {
     return prisma.storeUser.delete({ where: { id } });
+  }
+
+  async validateStoreExist(storeId: bigint) {
+    const store = await prisma.store.findUnique({
+      where: { id: storeId },
+      select: { id: true },
+    });
+
+    if (!store) {
+      throw new ApiError(
+        errorCodes.store.notFound,
+        `Invalid store ID: ${storeId}`,
+        StatusCodes.NOT_FOUND
+      );
+    }
+
+    return true;
   }
 }
 

@@ -5,10 +5,8 @@ import { ApiError } from '@/shared/http/apiError.error';
 import { errorCodes } from '@/shared/http/errorCodes.constant';
 import responseService from '@/shared/services/response.service';
 import { TypedAuthenticatedRequest } from '@/types/express';
-import storeService from '../store/store.service';
 import type { BrandUserDTO } from './brand-user.dto';
 import brandUserService from './brand-user.service';
-import brandService from '../brand/brand.service';
 
 async function getBrandUsers(req: Request, response: Response) {
   const request = req as TypedAuthenticatedRequest<BrandUserDTO['getBrandUsersList']>;
@@ -66,12 +64,6 @@ async function createBrandUser(req: Request, response: Response) {
 
   const body = request.parsedBody;
 
-  const brand = await storeService.getStoreById(body.brandId);
-
-  if (!brand) {
-    throw new ApiError(errorCodes.brand.notFound, 'Brand not found', StatusCodes.NOT_FOUND);
-  }
-
   const brandUser = await brandUserService.createBrandUser(body);
 
   responseService.success(response, {
@@ -94,14 +86,6 @@ async function updateBrandUser(req: Request, response: Response) {
       'Brand User not found',
       StatusCodes.NOT_FOUND
     );
-  }
-
-  if (body.brandId) {
-    const brand = await brandService.getBrandById(body.brandId);
-
-    if (!brand) {
-      throw new ApiError(errorCodes.brand.notFound, 'Brand not found', StatusCodes.NOT_FOUND);
-    }
   }
 
   const updatedBrandUser = await brandUserService.updateBrandUser(params.brandUserId, body);

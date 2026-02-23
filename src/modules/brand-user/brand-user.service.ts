@@ -1,4 +1,7 @@
 import prisma from '@/apps/prisma';
+import { StatusCodes } from 'http-status-codes';
+import { ApiError } from '@/shared/http/apiError.error';
+import { errorCodes } from '@/shared/http/errorCodes.constant';
 import tokenService from '@/shared/services/token.service';
 import { connectIfExists } from '@/shared/utils/prisma.utils';
 import { BrandUserCreateBody, BrandUserQueryFilter, BrandUserUpdateBody } from './brand-user.dto';
@@ -61,6 +64,9 @@ class BrandUserService {
   }
 
   async createBrandUser(data: BrandUserCreateBody) {
+    await this.validateBrandExist(data.brandId);
+    await this.validateStoresExist(data.storeIds);
+
     const hashedPassword = await tokenService.hash(data.password);
 
     return prisma.brandUser.create({
@@ -87,6 +93,14 @@ class BrandUserService {
   }
 
   async updateBrandUser(id: bigint, data: BrandUserUpdateBody) {
+    if (data.brandId) {
+      await this.validateBrandExist(data.brandId);
+    }
+
+    if (data.storeIds) {
+      await this.validateStoresExist(data.storeIds);
+    }
+
     return prisma.brandUser.update({
       where: { id },
       data: {
@@ -109,6 +123,43 @@ class BrandUserService {
 
   async deleteBrandUser(id: bigint) {
     return prisma.brandUser.delete({ where: { id } });
+  }
+
+  async validateBrandExist(brandId: bigint) {
+    const brand = await prisma.brand.findUnique({
+      where: { id: brandId },
+      select: { id: true },
+    });
+
+    if (!brand) {
+      throw new ApiError(
+        errorCodes.brand.notFound,
+        `Invalid brand ID: ${brandId}`,
+        StatusCodes.NOT_FOUND
+      );
+    }
+
+    return true;
+  }
+
+  async validateStoresExist(storeIds: bigint[]) {
+    const existingStores = await prisma.store.findMany({
+      where: { id: { in: storeIds } },
+      select: { id: true },
+    });
+
+    const existingIds = new Set(existingStores.map((store) => store.id));
+    const invalidStoreIds = storeIds.filter((storeId) => !existingIds.has(storeId));
+
+    if (invalidStoreIds.length > 0) {
+      throw new ApiError(
+        errorCodes.store.notFound,
+        `Invalid store IDs: ${invalidStoreIds.join(' | ')}`,
+        StatusCodes.NOT_FOUND
+      );
+    }
+
+    return true;
   }
 }
 

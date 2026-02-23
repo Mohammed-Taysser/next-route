@@ -1,4 +1,5 @@
 import prisma from '@/apps/prisma';
+import { StatusCodes } from 'http-status-codes';
 import { ApiError } from '@/shared/http/apiError.error';
 import { errorCodes } from '@/shared/http/errorCodes.constant';
 import { connectIfExists } from '@/shared/utils/prisma.utils';
@@ -47,6 +48,9 @@ class HubService {
   }
 
   async createHub(data: HubCreateBody) {
+    await this.validateZoneExist(data.zoneId);
+    await this.validateZonesExist(data.servedZoneIds);
+
     return prisma.hub.create({
       data: {
         name: data.name,
@@ -66,6 +70,14 @@ class HubService {
   }
 
   async updateHub(id: bigint, data: HubUpdateBody) {
+    if (data.zoneId) {
+      await this.validateZoneExist(data.zoneId);
+    }
+
+    if (data.servedZoneIds) {
+      await this.validateZonesExist(data.servedZoneIds);
+    }
+
     return prisma.hub.update({
       where: { id },
       data: {
@@ -103,7 +115,24 @@ class HubService {
     const invalidIds = zoneIds.filter((id) => !existingIds.has(id));
 
     if (invalidIds.length > 0) {
-      throw new ApiError(errorCodes.hub.notFound, `Invalid zone IDs: ${invalidIds.join(' | ')}`);
+      throw new ApiError(
+        errorCodes.zone.notFound,
+        `Invalid zone IDs: ${invalidIds.join(' | ')}`,
+        StatusCodes.NOT_FOUND
+      );
+    }
+
+    return true;
+  }
+
+  async validateZoneExist(zoneId: bigint) {
+    const zone = await prisma.zone.findUnique({
+      where: { id: zoneId },
+      select: { id: true },
+    });
+
+    if (!zone) {
+      throw new ApiError(errorCodes.zone.notFound, `Invalid zone ID: ${zoneId}`, StatusCodes.NOT_FOUND);
     }
 
     return true;

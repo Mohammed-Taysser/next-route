@@ -7,7 +7,6 @@ import responseService from '@/shared/services/response.service';
 import { TypedAuthenticatedRequest } from '@/types/express';
 import type { HubDTO } from './hub.dto';
 import hubService from './hub.service';
-import zoneService from '../zone/zone.service';
 
 async function getHubs(req: Request, response: Response) {
   const request = req as TypedAuthenticatedRequest<HubDTO['getHubsList']>;
@@ -61,14 +60,6 @@ async function createHub(req: Request, response: Response) {
 
   const body = request.parsedBody;
 
-  await hubService.validateZonesExist(body.servedZoneIds);
-
-  const zone = await zoneService.getZoneById(body.zoneId);
-
-  if (!zone) {
-    throw new ApiError(errorCodes.zone.notFound, 'Zone not found', StatusCodes.NOT_FOUND);
-  }
-
   const hub = await hubService.createHub(body);
 
   responseService.success(response, {
@@ -82,18 +73,6 @@ async function updateHub(req: Request, response: Response) {
   const request = req as TypedAuthenticatedRequest<HubDTO['updateHub']>;
 
   const { parsedBody: body, parsedParams: params } = request;
-
-  if (body.servedZoneIds) {
-    await hubService.validateZonesExist(body.servedZoneIds);
-  }
-
-  if (body.zoneId) {
-    const zone = await zoneService.getZoneById(body.zoneId);
-
-    if (!zone) {
-      throw new ApiError(errorCodes.zone.notFound, 'Zone not found', StatusCodes.NOT_FOUND);
-    }
-  }
 
   const updatedHub = await hubService.updateHub(params.hubId, body);
 

@@ -1,4 +1,7 @@
 import prisma from '@/apps/prisma';
+import { StatusCodes } from 'http-status-codes';
+import { ApiError } from '@/shared/http/apiError.error';
+import { errorCodes } from '@/shared/http/errorCodes.constant';
 import { RiderCreateBody, RiderQueryFilter, RiderUpdateBody } from './rider.dto';
 import { buildRiderFilters } from './rider.utils';
 import tokenService from '@/shared/services/token.service';
@@ -61,6 +64,8 @@ class RiderService {
   }
 
   async createRider(data: RiderCreateBody) {
+    await this.validateHubExist(data.hubId);
+
     const hashedPassword = await tokenService.hash(data.password);
 
     return prisma.rider.create({
@@ -87,6 +92,10 @@ class RiderService {
   }
 
   async updateRider(id: bigint, data: RiderUpdateBody) {
+    if (data.hubId) {
+      await this.validateHubExist(data.hubId);
+    }
+
     return prisma.rider.update({
       where: { id },
       data: {
@@ -109,6 +118,19 @@ class RiderService {
 
   async deleteRider(id: bigint) {
     return prisma.rider.delete({ where: { id } });
+  }
+
+  async validateHubExist(hubId: bigint) {
+    const hub = await prisma.hub.findUnique({
+      where: { id: hubId },
+      select: { id: true },
+    });
+
+    if (!hub) {
+      throw new ApiError(errorCodes.hub.notFound, `Invalid hub ID: ${hubId}`, StatusCodes.NOT_FOUND);
+    }
+
+    return true;
   }
 }
 

@@ -5,7 +5,6 @@ import { ApiError } from '@/shared/http/apiError.error';
 import { errorCodes } from '@/shared/http/errorCodes.constant';
 import responseService from '@/shared/services/response.service';
 import { TypedAuthenticatedRequest } from '@/types/express';
-import storeService from '../store/store.service';
 import type { StoreUserDTO } from './store-user.dto';
 import storeUserService from './store-user.service';
 
@@ -65,12 +64,6 @@ async function createStoreUser(req: Request, response: Response) {
 
   const body = request.parsedBody;
 
-  const store = await storeService.getStoreById(body.storeId);
-
-  if (!store) {
-    throw new ApiError(errorCodes.store.notFound, 'Store not found', StatusCodes.NOT_FOUND);
-  }
-
   const storeUser = await storeUserService.createStoreUser(body);
 
   responseService.success(response, {
@@ -93,14 +86,6 @@ async function updateStoreUser(req: Request, response: Response) {
       'Store User not found',
       StatusCodes.NOT_FOUND
     );
-  }
-
-  if (body.storeId) {
-    const store = await storeService.getStoreById(body.storeId);
-
-    if (!store) {
-      throw new ApiError(errorCodes.store.notFound, 'Store not found', StatusCodes.NOT_FOUND);
-    }
   }
 
   const updatedStoreUser = await storeUserService.updateStoreUser(params.storeUserId, body);

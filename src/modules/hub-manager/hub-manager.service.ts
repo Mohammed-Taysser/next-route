@@ -1,4 +1,5 @@
 import prisma from '@/apps/prisma';
+import { StatusCodes } from 'http-status-codes';
 import tokenService from '@/shared/services/token.service';
 import {
   HubManagerCreateBody,
@@ -66,6 +67,8 @@ class HubManagerService {
   }
 
   async createHubManager(data: HubManagerCreateBody) {
+    await this.validateHubsExist(data.hubIds);
+
     const hashedPassword = await tokenService.hash(data.password);
 
     return prisma.hubManager.create({
@@ -85,6 +88,8 @@ class HubManagerService {
   }
 
   async updateHubManager(id: bigint, data: HubManagerUpdateBody) {
+    await this.validateHubsExist(data.hubIds);
+
     return prisma.hubManager.update({
       where: { id },
       data: {
@@ -115,7 +120,11 @@ class HubManagerService {
     const invalidIds = hubIds.filter((id) => !existingIds.has(id));
 
     if (invalidIds.length > 0) {
-      throw new ApiError(errorCodes.hub.notFound, `Invalid hub IDs: ${invalidIds.join(' | ')}`);
+      throw new ApiError(
+        errorCodes.hub.notFound,
+        `Invalid hub IDs: ${invalidIds.join(' | ')}`,
+        StatusCodes.NOT_FOUND
+      );
     }
 
     return true;
