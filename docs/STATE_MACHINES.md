@@ -187,6 +187,66 @@ stateDiagram-v2
   onTheWay --> ended
 ```
 
+### 6.1 Request vs Trip Relationship (Dedicated Reference)
+
+Use this subsection to avoid ambiguity between dispatch and execution.
+
+Domain boundary:
+
+1. `request` is the dispatch assignment unit.
+2. `trip` is the physical execution unit.
+3. one order may be attached to both: `request` for assignment history and `trip` for active delivery execution.
+
+What each entity contains:
+
+| Entity | Contains |
+| --- | --- |
+| `Order` | Business order payload and order status (`created`, `pending`, `picked`, `onTheWay`, `delivered`, `returned`) plus links to request/trip contexts. |
+| `Request` | Dispatch lifecycle (`pending`, `accepted`, `expired`), offer/accept context, and grouped orders for rider offering. |
+| `Trip` | Execution lifecycle (`started`, `onTheWay`, `ended`), active rider execution context, and route/location timeline. |
+
+Relationship model:
+
+```mermaid
+erDiagram
+  REQUEST ||--o{ ORDER : groups_for_dispatch
+  TRIP ||--o{ ORDER : executes
+  TRIP ||--o{ TRIP_LOCATION : has_points
+  RIDER ||--o| TRIP : assigned_to
+```
+
+End-to-end flow:
+
+1. create orders
+2. group selected orders into one `request` (`pending`)
+3. dispatch worker offers request to eligible riders
+4. rider accepts (`request -> accepted`) or worker expires (`request -> expired`)
+5. on accept, bind selected rider and create/start `trip`
+6. attach executable orders to `trip`
+7. rider progresses order and trip states
+8. close trip only after no active orders remain
+
+Reference sequence:
+
+```mermaid
+sequenceDiagram
+  participant API
+  participant DB
+  participant W as Worker
+  participant R as Rider
+
+  API->>DB: create Orders
+  API->>DB: create Request(pending) + link orders
+  API->>W: enqueue request dispatch
+  W->>R: offer request
+  R->>API: accept request
+  API->>DB: set Request=accepted
+  API->>DB: create/start Trip
+  API->>DB: attach orders to Trip
+  R->>API: update order/trip statuses
+  API->>DB: end Trip (guard: no active orders)
+```
+
 ## 7. Rider Availability State Machine
 
 Conceptual states (derived from fields like `isAvailable`, `onTrip`, shift status):

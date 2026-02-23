@@ -16,7 +16,7 @@ const buildOrderFilters = (filters: OrderQueryFilter): Prisma.OrderWhereInput =>
     zoneId: filters.zoneId,
     invoiceId: filters.invoiceId,
     tripId: filters.tripId,
-    riderRequestId: filters.riderRequestId,
+    dispatchRequestId: filters.dispatchRequestId,
   };
 
   return where;

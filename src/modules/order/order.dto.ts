@@ -12,7 +12,7 @@ const getOrdersListSchema = {
     zoneId: resourceIdSchema.optional(),
     invoiceId: resourceIdSchema.optional(),
     tripId: resourceIdSchema.optional(),
-    riderRequestId: resourceIdSchema.optional(),
+    dispatchRequestId: resourceIdSchema.optional(),
   }),
 };
 

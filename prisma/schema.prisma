@@ -33,6 +33,12 @@ enum TripStatus {
   ENDED
 }
 
+enum DispatchRequestStatus {
+  PENDING
+  ACCEPTED
+  EXPIRED
+}
+
 model User {
   id BigInt @id @default(autoincrement())
 
@@ -201,7 +207,6 @@ model Zone {
   hubServedZones      HubZone[]
   orders              Order[]
   stores              Store[]
-  riderRequests       RiderRequest[]
   pricingTemplateZone PricingTemplateZone[]
   pricingListZones    PricingListZone[]
 
@@ -309,8 +314,8 @@ model Order {
   tripId BigInt?
   trip   Trip?   @relation(fields: [tripId], references: [id], onDelete: NoAction, onUpdate: NoAction)
 
-  riderRequestId BigInt?
-  riderRequest   RiderRequest? @relation(fields: [riderRequestId], references: [id])
+  dispatchRequestId BigInt?
+  dispatchRequest   DispatchRequest? @relation(fields: [dispatchRequestId], references: [id])
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -322,7 +327,7 @@ model Order {
   @@index([zoneId])
   @@index([invoiceId])
   @@index([tripId])
-  @@index([riderRequestId])
+  @@index([dispatchRequestId])
 }
 
 model Customer {
@@ -341,8 +346,7 @@ model Customer {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  orders        Order[]
-  riderRequests RiderRequest[]
+  orders Order[]
 
   @@index([id])
   @@index([name])
@@ -395,6 +399,8 @@ model Trip {
   @@index([id])
   @@index([startedAt])
   @@index([endedAt])
+  @@index([status])
+  @@index([duration])
 }
 
 model TripLocation {
@@ -410,20 +416,15 @@ model TripLocation {
   updatedAt DateTime @updatedAt
 
   @@index([id])
+  @@index([tripId])
+  @@index([latitude, longitude])
 }
 
-model RiderRequest {
+model DispatchRequest {
   id BigInt @id @default(autoincrement())
 
-  referenceNumber String
-  totalAmount     Float    @default(0)
-  acceptedAt      DateTime
-
-  customerId BigInt
-  customer   Customer @relation(fields: [customerId], references: [id], onDelete: NoAction, onUpdate: NoAction)
-
-  zoneId BigInt
-  zone   Zone   @relation(fields: [zoneId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  acceptedAt DateTime?
+  status     DispatchRequestStatus @default(PENDING)
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -431,7 +432,8 @@ model RiderRequest {
   orders Order[]
 
   @@index([id])
-  @@index([referenceNumber])
+  @@index([acceptedAt])
+  @@index([status])
 }
 
 model PricingTemplate {
