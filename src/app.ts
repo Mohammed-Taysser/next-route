@@ -20,6 +20,8 @@ import orderRoutes from './modules/order/order.route';
 import pricingListRoutes from './modules/pricing-list/pricing-list.route';
 import pricingTemplateRoutes from './modules/pricing-template/pricing-template.route';
 import riderRoutes from './modules/rider/rider.route';
+import riderExceptionReasonRoutes from './modules/rider-exception-reason/rider-exception-reason.route';
+import storeExceptionReasonRoutes from './modules/store-exception-reason/store-exception-reason.route';
 import storeUserRoutes from './modules/store-user/store-user.route';
 import storeRoutes from './modules/store/store.route';
 import { systemRoutes } from './modules/system/system.route';
@@ -55,7 +57,9 @@ app.use(systemRoutes);
 
 app.use(`${apiPrefix}/auth`, authRoutes);
 app.use(`${apiPrefix}/rider`, riderRoutes);
+app.use(`${apiPrefix}/rider-exception-reason`, riderExceptionReasonRoutes);
 app.use(`${apiPrefix}/operator`, operatorRoutes);
+app.use(`${apiPrefix}/store-exception-reason`, storeExceptionReasonRoutes);
 app.use(`${apiPrefix}/store-user`, storeUserRoutes);
 app.use(`${apiPrefix}/store`, storeRoutes);
 app.use(`${apiPrefix}/brand`, brandRoutes);

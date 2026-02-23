@@ -80,6 +80,12 @@ export const errorCodes = {
   trip: {
     notFound: 'TRIP_NOT_FOUND',
   },
+  riderExceptionReason: {
+    notFound: 'RIDER_EXCEPTION_REASON_NOT_FOUND',
+  },
+  storeExceptionReason: {
+    notFound: 'STORE_EXCEPTION_REASON_NOT_FOUND',
+  },
 } as const;
 
 type ErrorCodeGroupValues<T extends Record<string, string>> = T[keyof T];
@@ -101,4 +107,6 @@ export type ErrorCode =
   | ErrorCodeGroupValues<(typeof errorCodes)['pricingList']>
   | ErrorCodeGroupValues<(typeof errorCodes)['invoice']>
   | ErrorCodeGroupValues<(typeof errorCodes)['trip']>
-  | ErrorCodeGroupValues<(typeof errorCodes)['storeUser']>;
+  | ErrorCodeGroupValues<(typeof errorCodes)['storeUser']>
+  | ErrorCodeGroupValues<(typeof errorCodes)['riderExceptionReason']>
+  | ErrorCodeGroupValues<(typeof errorCodes)['storeExceptionReason']>;
