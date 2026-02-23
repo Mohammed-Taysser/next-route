@@ -1,5 +1,5 @@
 import { UserRole } from '@/generated';
-import { basePaginationSchema, dateRangeSchema } from '@/shared/dto/filter.dto';
+import { basePaginationSchema, dateRangeSchema, phoneSchema } from '@/shared/dto/filter.dto';
 import { z } from 'zod';
 
 const getUsersListSchema = {
@@ -7,26 +7,26 @@ const getUsersListSchema = {
     name: z.string().trim().min(3).max(100).optional(),
     email: z.email().max(100).optional(),
     createdAt: dateRangeSchema.optional(),
-    phone: z.string().trim().min(5).max(100).optional(),
+    phone: phoneSchema.optional(),
     isActive: z.boolean().optional(),
   }),
 };
 
 const createUserSchema = {
   body: z.object({
-    name: z.string().trim().min(5).max(100),
+    name: phoneSchema,
     email: z.email().max(100),
     password: z.string().trim().min(6).max(100),
-    phone: z.string().trim().min(5).max(100),
+    phone: phoneSchema,
     role: z.enum(Object.values(UserRole)),
   }),
 };
 
 const updateUserSchema = {
   body: z.object({
-    name: z.string().trim().min(5).max(100),
+    name: phoneSchema,
     email: z.email().max(100),
-    phone: z.string().trim().min(5).max(100),
+    phone: phoneSchema,
   }),
 };
 

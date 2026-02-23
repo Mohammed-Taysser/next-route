@@ -142,7 +142,7 @@ model Hub {
 
   servedZones HubZone[]
 
-  address String @default("")
+  address String
 
   latitude  Float
   longitude Float
@@ -248,7 +248,7 @@ model Store {
   latitude  Float
   longitude Float
 
-  address String @default("")
+  address String
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -267,12 +267,14 @@ model Store {
   orders       Order[]
   pricingLists PricingList[]
   storeUsers   StoreUser[]
-
-  brandUserId BigInt
-  brandUser   BrandUser @relation(fields: [brandUserId], references: [id])
+  brandUsers   BrandUser[]
 
   @@index([id])
   @@index([name])
+  @@index([isActive])
+  @@index([hubId])
+  @@index([brandId])
+  @@index([zoneId])
 }
 
 model Order {
@@ -284,7 +286,7 @@ model Order {
 
   status OrderStatus @default(CREATED)
 
-  address String @default("")
+  address String
 
   storeId BigInt
   store   Store  @relation(fields: [storeId], references: [id], onDelete: NoAction, onUpdate: NoAction)
@@ -322,7 +324,7 @@ model Customer {
   latitude  Float
   longitude Float
 
-  address String @default("")
+  address String
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt

@@ -21,8 +21,11 @@ import hubManagerRoutes from './modules/hub-manager/hub-manager.route';
 import hubRoutes from './modules/hub/hub.route';
 import zoneRoutes from './modules/zone/zone.route';
 import brandRoutes from './modules/brand/brand.route';
+import storeRoutes from './modules/store/store.route';
 
 const app = express();
+
+const apiPrefix = `${env.api.prefix}/${env.api.version}`;
 
 app.set('trust proxy', true);
 
@@ -40,17 +43,20 @@ app.use(express.json({ limit: '1mb' }));
 app.use(express.urlencoded({ extended: true }));
 
 app.use(apiVersionMiddleware);
+
 app.use(systemRoutes);
-app.use(`${env.api.prefix}/${env.api.version}/auth`, authRoutes);
-app.use(`${env.api.prefix}/${env.api.version}/rider`, riderRoutes);
-app.use(`${env.api.prefix}/${env.api.version}/operator`, operatorRoutes);
-app.use(`${env.api.prefix}/${env.api.version}/store-user`, storeUserRoutes);
-app.use(`${env.api.prefix}/${env.api.version}/brand`, brandRoutes);
-app.use(`${env.api.prefix}/${env.api.version}/brand-user`, brandUserRoutes);
-app.use(`${env.api.prefix}/${env.api.version}/city`, cityRoutes);
-app.use(`${env.api.prefix}/${env.api.version}/zone`, zoneRoutes);
-app.use(`${env.api.prefix}/${env.api.version}/hub`, hubRoutes);
-app.use(`${env.api.prefix}/${env.api.version}/hub-manager`, hubManagerRoutes);
+
+app.use(`${apiPrefix}/auth`, authRoutes);
+app.use(`${apiPrefix}/rider`, riderRoutes);
+app.use(`${apiPrefix}/operator`, operatorRoutes);
+app.use(`${apiPrefix}/store-user`, storeUserRoutes);
+app.use(`${apiPrefix}/store`, storeRoutes);
+app.use(`${apiPrefix}/brand`, brandRoutes);
+app.use(`${apiPrefix}/brand-user`, brandUserRoutes);
+app.use(`${apiPrefix}/city`, cityRoutes);
+app.use(`${apiPrefix}/zone`, zoneRoutes);
+app.use(`${apiPrefix}/hub`, hubRoutes);
+app.use(`${apiPrefix}/hub-manager`, hubManagerRoutes);
 
 app.use(notFoundMiddleware);
 app.use(errorHandlerMiddleware);
