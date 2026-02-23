@@ -19,6 +19,8 @@ import { notFoundMiddleware } from './shared/middleware/notFound.middleware';
 import { requestContextMiddleware } from './shared/middleware/requestContext.middleware';
 import hubManagerRoutes from './modules/hub-manager/hub-manager.route';
 import hubRoutes from './modules/hub/hub.route';
+import zoneRoutes from './modules/zone/zone.route';
+import brandRoutes from './modules/brand/brand.route';
 
 const app = express();
 
@@ -43,8 +45,10 @@ app.use(`${env.api.prefix}/${env.api.version}/auth`, authRoutes);
 app.use(`${env.api.prefix}/${env.api.version}/rider`, riderRoutes);
 app.use(`${env.api.prefix}/${env.api.version}/operator`, operatorRoutes);
 app.use(`${env.api.prefix}/${env.api.version}/store-user`, storeUserRoutes);
+app.use(`${env.api.prefix}/${env.api.version}/brand`, brandRoutes);
 app.use(`${env.api.prefix}/${env.api.version}/brand-user`, brandUserRoutes);
 app.use(`${env.api.prefix}/${env.api.version}/city`, cityRoutes);
+app.use(`${env.api.prefix}/${env.api.version}/zone`, zoneRoutes);
 app.use(`${env.api.prefix}/${env.api.version}/hub`, hubRoutes);
 app.use(`${env.api.prefix}/${env.api.version}/hub-manager`, hubManagerRoutes);
 
