@@ -58,6 +58,15 @@ export const errorCodes = {
   operator: {
     notFound: 'OPERATOR_NOT_FOUND',
   },
+  riderShift: {
+    notFound: 'RIDER_SHIFT_NOT_FOUND',
+  },
+  riderShiftOvertime: {
+    notFound: 'RIDER_SHIFT_OVERTIME_NOT_FOUND',
+  },
+  riderShiftBreak: {
+    notFound: 'RIDER_SHIFT_BREAK_NOT_FOUND',
+  },
   hub: {
     notFound: 'HUB_NOT_FOUND',
     inactive: 'HUB_INACTIVE',

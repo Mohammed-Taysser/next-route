@@ -89,6 +89,250 @@ async function deleteRider(req: Request, response: Response) {
   });
 }
 
+async function getRiderShifts(req: Request, response: Response) {
+  const request = req as TypedAuthenticatedRequest<RiderDTO['getRiderShiftsList']>;
+  const { parsedParams: params, parsedQuery: query } = request;
+  const { page, limit } = query;
+
+  const [shifts, total] = await riderService.getRiderShiftList({
+    riderId: params.riderId,
+    page,
+    limit,
+    filters: query,
+  });
+
+  responseService.paginated(response, {
+    message: 'Rider shifts fetched successfully',
+    data: shifts,
+    metadata: {
+      total,
+      page,
+      limit,
+    },
+  });
+}
+
+async function getRiderShiftById(req: Request, response: Response) {
+  const request = req as TypedAuthenticatedRequest<RiderDTO['getRiderShiftById']>;
+  const { parsedParams: params } = request;
+
+  const shift = await riderService.getRiderShiftByIdOrThrow(params.riderId, params.riderShiftId);
+
+  responseService.success(response, {
+    message: 'Rider shift fetched successfully',
+    data: shift,
+  });
+}
+
+async function createRiderShift(req: Request, response: Response) {
+  const request = req as TypedAuthenticatedRequest<RiderDTO['createRiderShift']>;
+  const { parsedParams: params, parsedBody: body } = request;
+
+  const shift = await riderService.createRiderShift(params.riderId, body);
+
+  responseService.success(response, {
+    message: 'Rider shift created successfully',
+    data: shift,
+    statusCode: StatusCodes.CREATED,
+  });
+}
+
+async function updateRiderShift(req: Request, response: Response) {
+  const request = req as TypedAuthenticatedRequest<RiderDTO['updateRiderShift']>;
+  const { parsedParams: params, parsedBody: body } = request;
+
+  const shift = await riderService.updateRiderShift(params.riderId, params.riderShiftId, body);
+
+  responseService.success(response, {
+    message: 'Rider shift updated successfully',
+    data: shift,
+  });
+}
+
+async function deleteRiderShift(req: Request, response: Response) {
+  const request = req as TypedAuthenticatedRequest<RiderDTO['getRiderShiftById']>;
+  const { parsedParams: params } = request;
+
+  const shift = await riderService.deleteRiderShift(params.riderId, params.riderShiftId);
+
+  responseService.success(response, {
+    message: 'Rider shift deleted successfully',
+    data: shift,
+  });
+}
+
+async function getRiderShiftOvertimes(req: Request, response: Response) {
+  const request = req as TypedAuthenticatedRequest<RiderDTO['getRiderShiftOvertimesList']>;
+  const { parsedParams: params, parsedQuery: query } = request;
+  const { page, limit } = query;
+
+  const [overtimes, total] = await riderService.getRiderShiftOvertimeList({
+    riderId: params.riderId,
+    riderShiftId: params.riderShiftId,
+    page,
+    limit,
+    filters: query,
+  });
+
+  responseService.paginated(response, {
+    message: 'Rider shift overtimes fetched successfully',
+    data: overtimes,
+    metadata: {
+      total,
+      page,
+      limit,
+    },
+  });
+}
+
+async function getRiderShiftOvertimeById(req: Request, response: Response) {
+  const request = req as TypedAuthenticatedRequest<RiderDTO['getRiderShiftOvertimeById']>;
+  const { parsedParams: params } = request;
+
+  const overtime = await riderService.getRiderShiftOvertimeByIdOrThrow(
+    params.riderId,
+    params.riderShiftId,
+    params.riderShiftOvertimeId
+  );
+
+  responseService.success(response, {
+    message: 'Rider shift overtime fetched successfully',
+    data: overtime,
+  });
+}
+
+async function createRiderShiftOvertime(req: Request, response: Response) {
+  const request = req as TypedAuthenticatedRequest<RiderDTO['createRiderShiftOvertime']>;
+  const { parsedParams: params, parsedBody: body } = request;
+
+  const overtime = await riderService.createRiderShiftOvertime(params.riderId, params.riderShiftId, body);
+
+  responseService.success(response, {
+    message: 'Rider shift overtime created successfully',
+    data: overtime,
+    statusCode: StatusCodes.CREATED,
+  });
+}
+
+async function updateRiderShiftOvertime(req: Request, response: Response) {
+  const request = req as TypedAuthenticatedRequest<RiderDTO['updateRiderShiftOvertime']>;
+  const { parsedParams: params, parsedBody: body } = request;
+
+  const overtime = await riderService.updateRiderShiftOvertime(
+    params.riderId,
+    params.riderShiftId,
+    params.riderShiftOvertimeId,
+    body
+  );
+
+  responseService.success(response, {
+    message: 'Rider shift overtime updated successfully',
+    data: overtime,
+  });
+}
+
+async function deleteRiderShiftOvertime(req: Request, response: Response) {
+  const request = req as TypedAuthenticatedRequest<RiderDTO['getRiderShiftOvertimeById']>;
+  const { parsedParams: params } = request;
+
+  const overtime = await riderService.deleteRiderShiftOvertime(
+    params.riderId,
+    params.riderShiftId,
+    params.riderShiftOvertimeId
+  );
+
+  responseService.success(response, {
+    message: 'Rider shift overtime deleted successfully',
+    data: overtime,
+  });
+}
+
+async function getRiderShiftBreaks(req: Request, response: Response) {
+  const request = req as TypedAuthenticatedRequest<RiderDTO['getRiderShiftBreaksList']>;
+  const { parsedParams: params, parsedQuery: query } = request;
+  const { page, limit } = query;
+
+  const [breaks, total] = await riderService.getRiderShiftBreakList({
+    riderId: params.riderId,
+    riderShiftId: params.riderShiftId,
+    page,
+    limit,
+    filters: query,
+  });
+
+  responseService.paginated(response, {
+    message: 'Rider shift breaks fetched successfully',
+    data: breaks,
+    metadata: {
+      total,
+      page,
+      limit,
+    },
+  });
+}
+
+async function getRiderShiftBreakById(req: Request, response: Response) {
+  const request = req as TypedAuthenticatedRequest<RiderDTO['getRiderShiftBreakById']>;
+  const { parsedParams: params } = request;
+
+  const shiftBreak = await riderService.getRiderShiftBreakByIdOrThrow(
+    params.riderId,
+    params.riderShiftId,
+    params.riderShiftBreakId
+  );
+
+  responseService.success(response, {
+    message: 'Rider shift break fetched successfully',
+    data: shiftBreak,
+  });
+}
+
+async function createRiderShiftBreak(req: Request, response: Response) {
+  const request = req as TypedAuthenticatedRequest<RiderDTO['createRiderShiftBreak']>;
+  const { parsedParams: params, parsedBody: body } = request;
+
+  const shiftBreak = await riderService.createRiderShiftBreak(params.riderId, params.riderShiftId, body);
+
+  responseService.success(response, {
+    message: 'Rider shift break created successfully',
+    data: shiftBreak,
+    statusCode: StatusCodes.CREATED,
+  });
+}
+
+async function updateRiderShiftBreak(req: Request, response: Response) {
+  const request = req as TypedAuthenticatedRequest<RiderDTO['updateRiderShiftBreak']>;
+  const { parsedParams: params, parsedBody: body } = request;
+
+  const shiftBreak = await riderService.updateRiderShiftBreak(
+    params.riderId,
+    params.riderShiftId,
+    params.riderShiftBreakId,
+    body
+  );
+
+  responseService.success(response, {
+    message: 'Rider shift break updated successfully',
+    data: shiftBreak,
+  });
+}
+
+async function deleteRiderShiftBreak(req: Request, response: Response) {
+  const request = req as TypedAuthenticatedRequest<RiderDTO['getRiderShiftBreakById']>;
+  const { parsedParams: params } = request;
+
+  const shiftBreak = await riderService.deleteRiderShiftBreak(
+    params.riderId,
+    params.riderShiftId,
+    params.riderShiftBreakId
+  );
+
+  responseService.success(response, {
+    message: 'Rider shift break deleted successfully',
+    data: shiftBreak,
+  });
+}
+
 const riderController = {
   getRiders,
   getRidersList,
@@ -96,6 +340,21 @@ const riderController = {
   createRider,
   updateRider,
   deleteRider,
+  getRiderShifts,
+  getRiderShiftById,
+  createRiderShift,
+  updateRiderShift,
+  deleteRiderShift,
+  getRiderShiftOvertimes,
+  getRiderShiftOvertimeById,
+  createRiderShiftOvertime,
+  updateRiderShiftOvertime,
+  deleteRiderShiftOvertime,
+  getRiderShiftBreaks,
+  getRiderShiftBreakById,
+  createRiderShiftBreak,
+  updateRiderShiftBreak,
+  deleteRiderShiftBreak,
 };
 
 export default riderController;
