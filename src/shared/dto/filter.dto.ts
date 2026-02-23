@@ -12,10 +12,17 @@ const dateRangeSchema = z.object({
 
 const resourceIdSchema = z.coerce.bigint().positive();
 
+const latitudeSchema = z.number().min(-90).max(90);
+
+const longitudeSchema = z.number().min(-180).max(180);
+
 type BasePaginationSchema = z.infer<typeof basePaginationSchema>;
 type DateRangeSchema = z.infer<typeof dateRangeSchema>;
 
 type ResourceIdSchema = z.infer<typeof resourceIdSchema>;
 
+type LatitudeSchema = z.infer<typeof latitudeSchema>;
+type LongitudeSchema = z.infer<typeof longitudeSchema>;
+
 export type { BasePaginationSchema, DateRangeSchema, ResourceIdSchema };
-export { basePaginationSchema, dateRangeSchema, resourceIdSchema };
+export { basePaginationSchema, dateRangeSchema, resourceIdSchema, latitudeSchema, longitudeSchema };

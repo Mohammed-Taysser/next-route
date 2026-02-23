@@ -144,9 +144,8 @@ model Hub {
 
   address String @default("")
 
-  latitude    Float
-  longitude   Float
-  coordinates Unsupported("geometry(Point, 4326)")
+  latitude  Float
+  longitude Float
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -162,6 +161,7 @@ model Hub {
 
   @@index([id])
   @@index([name])
+  @@index([isActive])
 }
 
 model City {
@@ -245,9 +245,8 @@ model Store {
 
   isActive Boolean @default(true)
 
-  latitude    Float
-  longitude   Float
-  coordinates Unsupported("geometry(Point, 4326)")
+  latitude  Float
+  longitude Float
 
   address String @default("")
 
@@ -320,9 +319,8 @@ model Customer {
 
   isActive Boolean @default(true)
 
-  latitude    Float
-  longitude   Float
-  coordinates Unsupported("geometry(Point, 4326)")
+  latitude  Float
+  longitude Float
 
   address String @default("")
 
@@ -387,9 +385,8 @@ model TripLocation {
   tripId BigInt
   trip   Trip   @relation(fields: [tripId], references: [id], onDelete: NoAction, onUpdate: NoAction)
 
-  latitude    Float
-  longitude   Float
-  coordinates Unsupported("geometry(Point, 4326)")
+  latitude  Float
+  longitude Float
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
