@@ -68,24 +68,6 @@ async function createPricingTemplate(req: Request, response: Response) {
 
   const body = request.parsedBody;
 
-  const hubExists = await pricingTemplateService.validateHubExists(body.hubId);
-
-  if (!hubExists) {
-    throw new ApiError(errorCodes.hub.notFound, 'Hub not found', StatusCodes.NOT_FOUND);
-  }
-
-  const invalidZoneIds = await pricingTemplateService.validateZonesExist(
-    body.zones.map((zone) => zone.zoneId)
-  );
-
-  if (invalidZoneIds.length > 0) {
-    throw new ApiError(
-      errorCodes.zone.notFound,
-      `Invalid zone IDs: ${invalidZoneIds.join(' | ')}`,
-      StatusCodes.NOT_FOUND
-    );
-  }
-
   const pricingTemplate = await pricingTemplateService.createPricingTemplate(body);
 
   responseService.success(response, {
@@ -108,28 +90,6 @@ async function updatePricingTemplate(req: Request, response: Response) {
       'Pricing template not found',
       StatusCodes.NOT_FOUND
     );
-  }
-
-  if (body.hubId) {
-    const hubExists = await pricingTemplateService.validateHubExists(body.hubId);
-
-    if (!hubExists) {
-      throw new ApiError(errorCodes.hub.notFound, 'Hub not found', StatusCodes.NOT_FOUND);
-    }
-  }
-
-  if (body.zones) {
-    const invalidZoneIds = await pricingTemplateService.validateZonesExist(
-      body.zones.map((zone) => zone.zoneId)
-    );
-
-    if (invalidZoneIds.length > 0) {
-      throw new ApiError(
-        errorCodes.zone.notFound,
-        `Invalid zone IDs: ${invalidZoneIds.join(' | ')}`,
-        StatusCodes.NOT_FOUND
-      );
-    }
   }
 
   const updatedPricingTemplate = await pricingTemplateService.updatePricingTemplate(

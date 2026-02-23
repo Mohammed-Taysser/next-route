@@ -1,4 +1,7 @@
 import prisma from '@/apps/prisma';
+import { StatusCodes } from 'http-status-codes';
+import { ApiError } from '@/shared/http/apiError.error';
+import { errorCodes } from '@/shared/http/errorCodes.constant';
 import {
   PricingTemplateCreateBody,
   PricingTemplateQueryFilter,
@@ -48,6 +51,10 @@ class PricingTemplateService {
   }
 
   async createPricingTemplate(data: PricingTemplateCreateBody) {
+    await this.validateHubExist(data.hubId);
+
+    await this.validateZonesExist(data.zones.map((zone) => zone.zoneId));
+
     return prisma.pricingTemplate.create({
       data: {
         name: data.name,
@@ -76,6 +83,14 @@ class PricingTemplateService {
   }
 
   async updatePricingTemplate(id: bigint, data: PricingTemplateUpdateBody) {
+    if (data.hubId) {
+      await this.validateHubExist(data.hubId);
+    }
+
+    if (data.zones) {
+      await this.validateZonesExist(data.zones.map((zone) => zone.zoneId));
+    }
+
     return prisma.pricingTemplate.update({
       where: { id },
       data: {
@@ -128,13 +143,17 @@ class PricingTemplateService {
     });
   }
 
-  async validateHubExists(hubId: bigint) {
+  async validateHubExist(hubId: bigint) {
     const hub = await prisma.hub.findUnique({
       where: { id: hubId },
       select: { id: true },
     });
 
-    return Boolean(hub);
+    if (!hub) {
+      throw new ApiError(errorCodes.hub.notFound, `Invalid hub ID: ${hubId}`, StatusCodes.NOT_FOUND);
+    }
+
+    return true;
   }
 
   async validateZonesExist(zoneIds: bigint[]) {
@@ -144,8 +163,17 @@ class PricingTemplateService {
     });
 
     const existingIds = new Set(existingZones.map((zone) => zone.id));
+    const invalidZoneIds = zoneIds.filter((zoneId) => !existingIds.has(zoneId));
 
-    return zoneIds.filter((zoneId) => !existingIds.has(zoneId));
+    if (invalidZoneIds.length > 0) {
+      throw new ApiError(
+        errorCodes.zone.notFound,
+        `Invalid zone IDs: ${invalidZoneIds.join(' | ')}`,
+        StatusCodes.NOT_FOUND
+      );
+    }
+
+    return true;
   }
 }
 
