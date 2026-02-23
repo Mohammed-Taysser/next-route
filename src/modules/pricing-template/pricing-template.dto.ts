@@ -1,4 +1,5 @@
 import { basePaginationSchema, dateRangeSchema, resourceIdSchema } from '@/shared/dto/filter.dto';
+import { zodUniqueArrayBy } from '@/shared/utils/zod.utils';
 import { z } from 'zod';
 
 const pricingTemplateZoneSchema = z.object({
@@ -6,12 +7,11 @@ const pricingTemplateZoneSchema = z.object({
   price: z.number().min(0),
 });
 
-const zonesListSchema = z
-  .array(pricingTemplateZoneSchema)
-  .min(1)
-  .refine((zones) => new Set(zones.map((zone) => zone.zoneId.toString())).size === zones.length, {
-    message: 'zones.zoneId values must be unique',
-  });
+const zonesListSchema = zodUniqueArrayBy(
+  pricingTemplateZoneSchema,
+  (zone) => zone.zoneId,
+  'zones.zoneId values must be unique'
+).min(1);
 
 const getPricingTemplatesListSchema = {
   query: basePaginationSchema.extend({

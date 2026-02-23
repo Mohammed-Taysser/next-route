@@ -33,4 +33,23 @@ function zodParseEnumList<T>(allowedValues: readonly T[]): ZodType<T[]> {
     });
 }
 
-export { zodParseEnumList };
+function zodUniqueArrayBy<T>(
+  itemSchema: z.ZodType<T>,
+  getKey: (item: T) => string | number | bigint,
+  message = 'Array values must be unique'
+) {
+  return z
+    .array(itemSchema)
+    .refine((items) => new Set(items.map((item) => String(getKey(item)))).size === items.length, {
+      message,
+    });
+}
+
+function zodUniqueArray<T extends string | number | bigint>(
+  itemSchema: z.ZodType<T>,
+  message = 'Array values must be unique'
+) {
+  return zodUniqueArrayBy(itemSchema, (item) => item, message);
+}
+
+export { zodParseEnumList, zodUniqueArray, zodUniqueArrayBy };

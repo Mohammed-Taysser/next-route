@@ -5,18 +5,19 @@ import {
   longitudeSchema,
   resourceIdSchema,
 } from '@/shared/dto/filter.dto';
+import { zodUniqueArray } from '@/shared/utils/zod.utils';
 import { z } from 'zod';
 
 const getHubsListSchema = {
   query: basePaginationSchema.extend({
     name: z.string().trim().min(3).max(100).optional(),
     isActive: z.boolean().optional(),
-    servedZoneIds: z.array(resourceIdSchema).optional(),
+    servedZoneIds: zodUniqueArray(resourceIdSchema, 'servedZoneIds values must be unique').optional(),
     latitude: latitudeSchema.optional(),
     longitude: longitudeSchema.optional(),
     createdAt: dateRangeSchema.optional(),
     zoneId: resourceIdSchema.optional(),
-    hubManagerIds: z.array(resourceIdSchema).optional(),
+    hubManagerIds: zodUniqueArray(resourceIdSchema, 'hubManagerIds values must be unique').optional(),
   }),
 };
 
@@ -24,7 +25,7 @@ const createHubSchema = {
   body: z.object({
     name: z.string().trim().min(5).max(100),
     radius: z.number(),
-    servedZoneIds: z.array(resourceIdSchema).min(1),
+    servedZoneIds: zodUniqueArray(resourceIdSchema, 'servedZoneIds values must be unique').min(1),
     latitude: latitudeSchema,
     longitude: longitudeSchema,
     zoneId: resourceIdSchema,
@@ -43,7 +44,7 @@ const updateHubSchema = {
   body: z.object({
     name: z.string().trim().min(5).max(100).optional(),
     radius: z.number().optional(),
-    servedZoneIds: z.array(resourceIdSchema).optional(),
+    servedZoneIds: zodUniqueArray(resourceIdSchema, 'servedZoneIds values must be unique').optional(),
     latitude: latitudeSchema.optional(),
     longitude: longitudeSchema.optional(),
     zoneId: resourceIdSchema.optional(),

@@ -5,6 +5,7 @@ import {
   resourceIdSchema,
   yearSchema,
 } from '@/shared/dto/filter.dto';
+import { zodUniqueArray } from '@/shared/utils/zod.utils';
 import { z } from 'zod';
 
 const getInvoicesListSchema = {
@@ -14,7 +15,7 @@ const getInvoicesListSchema = {
     month: monthSchema.optional(),
     year: yearSchema.optional(),
     createdAt: dateRangeSchema.optional(),
-    orderIds: z.array(resourceIdSchema).optional(),
+    orderIds: zodUniqueArray(resourceIdSchema, 'orderIds values must be unique').optional(),
     submittedAt: dateRangeSchema.optional(),
   }),
 };
@@ -26,7 +27,7 @@ const createInvoiceSchema = {
     year: yearSchema,
     totalAmount: z.number().int(),
     notes: z.string().trim().min(3).max(100).optional(),
-    orderIds: z.array(resourceIdSchema).min(1),
+    orderIds: zodUniqueArray(resourceIdSchema, 'orderIds values must be unique').min(1),
   }),
 };
 
@@ -44,7 +45,7 @@ const updateInvoiceSchema = {
     year: yearSchema.optional(),
     totalAmount: z.number().int().optional(),
     notes: z.string().trim().min(3).max(100).optional(),
-    orderIds: z.array(resourceIdSchema).optional(),
+    orderIds: zodUniqueArray(resourceIdSchema, 'orderIds values must be unique').optional(),
   }),
 };
 
