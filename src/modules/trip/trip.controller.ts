@@ -74,11 +74,25 @@ async function deleteTrip(req: Request, response: Response) {
   });
 }
 
+async function getTripOrders(req: Request, response: Response) {
+  const request = req as TypedAuthenticatedRequest<TripDTO['getTripById']>;
+
+  const { parsedParams: params } = request;
+
+  const orders = await tripService.getTripOrders(params.tripId);
+
+  responseService.success(response, {
+    message: 'Trip orders fetched successfully',
+    data: orders,
+  });
+}
+
 const tripController = {
   getTrips,
   getTripsList,
   getTripById,
   deleteTrip,
+  getTripOrders,
 };
 
 export default tripController;

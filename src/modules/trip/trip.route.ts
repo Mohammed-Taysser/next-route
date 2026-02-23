@@ -17,6 +17,10 @@ tripRoutes
   .get(validateRequest(tripDTO.getTripById), tripController.getTripById)
   .delete(validateRequest(tripDTO.getTripById), tripController.deleteTrip);
 
+  tripRoutes
+  .route('/:tripId/orders')
+  .get(validateRequest(tripDTO.getTripById), tripController.getTripOrders);
+
 tripRoutes.route('/basic').get(validateRequest(tripDTO.getTripsList), tripController.getTripsList);
 
 export default tripRoutes;

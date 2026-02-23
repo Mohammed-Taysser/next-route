@@ -47,6 +47,10 @@ class TripService {
   async deleteTrip(id: bigint) {
     return prisma.trip.delete({ where: { id } });
   }
+
+  async getTripOrders(tripId: bigint) {
+    return prisma.trip.findUnique({ where: { id: tripId } }).orders();
+  }
 }
 
 export default new TripService();
