@@ -1,0 +1,213 @@
+import prisma from '@/apps/prisma';
+import { StatusCodes } from 'http-status-codes';
+import { ApiError } from '@/shared/http/apiError.error';
+import { errorCodes } from '@/shared/http/errorCodes.constant';
+import { PricingListCreateBody, PricingListQueryFilter, PricingListUpdateBody } from './pricing-list.dto';
+import { buildPricingListFilters } from './pricing-list.utils';
+
+interface GetPricingListListOptions {
+  page: number;
+  limit: number;
+  filters: PricingListQueryFilter;
+}
+
+class PricingListService {
+  async getPricingListBasicList(filters: PricingListQueryFilter) {
+    const where = buildPricingListFilters(filters);
+
+    return prisma.pricingList.findMany({
+      select: {
+        id: true,
+        name: true,
+      },
+      where,
+    });
+  }
+
+  async getPricingListList(options: GetPricingListListOptions) {
+    const { page, limit, filters } = options;
+    const skip = (page - 1) * limit;
+    const where = buildPricingListFilters(filters);
+
+    return prisma.$transaction([
+      prisma.pricingList.findMany({
+        skip,
+        take: limit,
+        orderBy: { createdAt: 'desc' },
+        where,
+      }),
+      prisma.pricingList.count({ where }),
+    ]);
+  }
+
+  async getPricingListById(id: bigint) {
+    return prisma.pricingList.findUnique({ where: { id } });
+  }
+
+  async getPricingListByIdOrThrow(id: bigint) {
+    const pricingList = await this.getPricingListById(id);
+
+    if (!pricingList) {
+      throw new ApiError(errorCodes.pricingList.notFound, 'Pricing list not found', StatusCodes.NOT_FOUND);
+    }
+
+    return pricingList;
+  }
+
+  async createPricingList(data: PricingListCreateBody) {
+    await this.validateStoreExist(data.storeId);
+    await this.validatePricingTemplateExist(data.pricingTemplateId);
+    await this.validateZonesExist(data.zones.map((zone) => zone.zoneId));
+
+    return prisma.pricingList.create({
+      data: {
+        name: data.name,
+        isActive: data.isActive,
+        storeId: data.storeId,
+        pricingTemplateId: data.pricingTemplateId,
+        zones: {
+          create: data.zones.map((zone) => ({
+            zoneId: zone.zoneId,
+            price: zone.price,
+          })),
+        },
+      },
+      include: {
+        zones: {
+          include: {
+            zone: {
+              select: {
+                id: true,
+                name: true,
+              },
+            },
+          },
+        },
+      },
+    });
+  }
+
+  async updatePricingList(id: bigint, data: PricingListUpdateBody) {
+    await this.getPricingListByIdOrThrow(id);
+
+    if (data.storeId) {
+      await this.validateStoreExist(data.storeId);
+    }
+
+    if (data.pricingTemplateId) {
+      await this.validatePricingTemplateExist(data.pricingTemplateId);
+    }
+
+    if (data.zones) {
+      await this.validateZonesExist(data.zones.map((zone) => zone.zoneId));
+    }
+
+    return prisma.pricingList.update({
+      where: { id },
+      data: {
+        name: data.name,
+        isActive: data.isActive,
+        storeId: data.storeId,
+        pricingTemplateId: data.pricingTemplateId,
+        zones: data.zones
+          ? {
+              deleteMany: {},
+              create: data.zones.map((zone) => ({
+                zoneId: zone.zoneId,
+                price: zone.price,
+              })),
+            }
+          : undefined,
+      },
+      include: {
+        zones: {
+          include: {
+            zone: {
+              select: {
+                id: true,
+                name: true,
+              },
+            },
+          },
+        },
+      },
+    });
+  }
+
+  async deletePricingList(id: bigint) {
+    await this.getPricingListByIdOrThrow(id);
+
+    return prisma.pricingList.delete({ where: { id } });
+  }
+
+  async getPricingListZones(pricingListId: bigint) {
+    await this.getPricingListByIdOrThrow(pricingListId);
+
+    return prisma.pricingListZone.findMany({
+      where: { pricingListId },
+      include: {
+        zone: {
+          select: {
+            id: true,
+            name: true,
+          },
+        },
+      },
+      orderBy: {
+        createdAt: 'desc',
+      },
+    });
+  }
+
+  async validateStoreExist(storeId: bigint) {
+    const store = await prisma.store.findUnique({
+      where: { id: storeId },
+      select: { id: true },
+    });
+
+    if (!store) {
+      throw new ApiError(errorCodes.store.notFound, `Invalid store ID: ${storeId}`, StatusCodes.NOT_FOUND);
+    }
+
+    return true;
+  }
+
+  async validatePricingTemplateExist(pricingTemplateId: bigint) {
+    const pricingTemplate = await prisma.pricingTemplate.findUnique({
+      where: { id: pricingTemplateId },
+      select: { id: true },
+    });
+
+    if (!pricingTemplate) {
+      throw new ApiError(
+        errorCodes.pricingTemplate.notFound,
+        `Invalid pricing template ID: ${pricingTemplateId}`,
+        StatusCodes.NOT_FOUND
+      );
+    }
+
+    return true;
+  }
+
+  async validateZonesExist(zoneIds: bigint[]) {
+    const existingZones = await prisma.zone.findMany({
+      where: { id: { in: zoneIds } },
+      select: { id: true },
+    });
+
+    const existingIds = new Set(existingZones.map((zone) => zone.id));
+    const invalidZoneIds = zoneIds.filter((zoneId) => !existingIds.has(zoneId));
+
+    if (invalidZoneIds.length > 0) {
+      throw new ApiError(
+        errorCodes.zone.notFound,
+        `Invalid zone IDs: ${invalidZoneIds.join(' | ')}`,
+        StatusCodes.NOT_FOUND
+      );
+    }
+
+    return true;
+  }
+}
+
+export default new PricingListService();
