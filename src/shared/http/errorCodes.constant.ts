@@ -59,6 +59,9 @@ export const errorCodes = {
   city: {
     notFound: 'CITY_NOT_FOUND',
   },
+  order: {
+    notFound: 'ORDER_NOT_FOUND',
+  },
 } as const;
 
 type ErrorCodeGroupValues<T extends Record<string, string>> = T[keyof T];
@@ -73,4 +76,5 @@ export type ErrorCode =
   | ErrorCodeGroupValues<(typeof errorCodes)['brand']>
   | ErrorCodeGroupValues<(typeof errorCodes)['zone']>
   | ErrorCodeGroupValues<(typeof errorCodes)['city']>
+  | ErrorCodeGroupValues<(typeof errorCodes)['order']>
   | ErrorCodeGroupValues<(typeof errorCodes)['storeUser']>;
