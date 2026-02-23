@@ -22,6 +22,8 @@ import hubRoutes from './modules/hub/hub.route';
 import zoneRoutes from './modules/zone/zone.route';
 import brandRoutes from './modules/brand/brand.route';
 import storeRoutes from './modules/store/store.route';
+import orderRoutes from './modules/order/order.route';
+import customerRoutes from './modules/customer/customer.route';
 
 const app = express();
 
@@ -57,6 +59,8 @@ app.use(`${apiPrefix}/city`, cityRoutes);
 app.use(`${apiPrefix}/zone`, zoneRoutes);
 app.use(`${apiPrefix}/hub`, hubRoutes);
 app.use(`${apiPrefix}/hub-manager`, hubManagerRoutes);
+app.use(`${apiPrefix}/order`, orderRoutes);
+app.use(`${apiPrefix}/customer`, customerRoutes);
 
 app.use(notFoundMiddleware);
 app.use(errorHandlerMiddleware);
