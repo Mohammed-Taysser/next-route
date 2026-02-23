@@ -129,7 +129,7 @@ class StoreUserService {
   async validateStoreExist(storeId: bigint) {
     const store = await prisma.store.findUnique({
       where: { id: storeId },
-      select: { id: true },
+      select: { id: true, isActive: true },
     });
 
     if (!store) {
@@ -138,6 +138,10 @@ class StoreUserService {
         `Invalid store ID: ${storeId}`,
         StatusCodes.NOT_FOUND
       );
+    }
+
+    if (!store.isActive) {
+      throw new ApiError(errorCodes.store.inactive, `Inactive store ID: ${storeId}`, StatusCodes.BAD_REQUEST);
     }
 
     return true;

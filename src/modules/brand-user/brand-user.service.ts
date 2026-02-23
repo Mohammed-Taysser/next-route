@@ -142,7 +142,7 @@ class BrandUserService {
   async validateBrandExist(brandId: bigint) {
     const brand = await prisma.brand.findUnique({
       where: { id: brandId },
-      select: { id: true },
+      select: { id: true, isActive: true },
     });
 
     if (!brand) {
@@ -153,23 +153,36 @@ class BrandUserService {
       );
     }
 
+    if (!brand.isActive) {
+      throw new ApiError(errorCodes.brand.inactive, `Inactive brand ID: ${brandId}`, StatusCodes.BAD_REQUEST);
+    }
+
     return true;
   }
 
   async validateStoresExist(storeIds: bigint[]) {
     const existingStores = await prisma.store.findMany({
       where: { id: { in: storeIds } },
-      select: { id: true },
+      select: { id: true, isActive: true },
     });
 
     const existingIds = new Set(existingStores.map((store) => store.id));
     const invalidStoreIds = storeIds.filter((storeId) => !existingIds.has(storeId));
+    const inactiveStoreIds = existingStores.filter((store) => !store.isActive).map((store) => store.id);
 
     if (invalidStoreIds.length > 0) {
       throw new ApiError(
         errorCodes.store.notFound,
         `Invalid store IDs: ${invalidStoreIds.join(' | ')}`,
         StatusCodes.NOT_FOUND
+      );
+    }
+
+    if (inactiveStoreIds.length > 0) {
+      throw new ApiError(
+        errorCodes.store.inactive,
+        `Inactive store IDs: ${inactiveStoreIds.join(' | ')}`,
+        StatusCodes.BAD_REQUEST
       );
     }
 

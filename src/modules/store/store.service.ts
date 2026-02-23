@@ -57,6 +57,10 @@ class StoreService {
   }
 
   async createStore(data: StoreCreateBody) {
+    await this.validateBrandActive(data.brandId);
+    await this.validateHubActive(data.hubId);
+    await this.validateZoneActive(data.zoneId);
+
     return prisma.store.create({
       data: {
         name: data.name,
@@ -75,6 +79,18 @@ class StoreService {
 
   async updateStore(id: bigint, data: StoreUpdateBody) {
     await this.getStoreByIdOrThrow(id);
+
+    if (data.brandId) {
+      await this.validateBrandActive(data.brandId);
+    }
+
+    if (data.hubId) {
+      await this.validateHubActive(data.hubId);
+    }
+
+    if (data.zoneId) {
+      await this.validateZoneActive(data.zoneId);
+    }
 
     return prisma.store.update({
       where: { id },
@@ -96,6 +112,57 @@ class StoreService {
     await this.getStoreByIdOrThrow(id);
 
     return prisma.store.delete({ where: { id } });
+  }
+
+  async validateBrandActive(brandId: bigint) {
+    const brand = await prisma.brand.findUnique({
+      where: { id: brandId },
+      select: { id: true, isActive: true },
+    });
+
+    if (!brand) {
+      throw new ApiError(errorCodes.brand.notFound, `Invalid brand ID: ${brandId}`, StatusCodes.NOT_FOUND);
+    }
+
+    if (!brand.isActive) {
+      throw new ApiError(errorCodes.brand.inactive, `Inactive brand ID: ${brandId}`, StatusCodes.BAD_REQUEST);
+    }
+
+    return true;
+  }
+
+  async validateHubActive(hubId: bigint) {
+    const hub = await prisma.hub.findUnique({
+      where: { id: hubId },
+      select: { id: true, isActive: true },
+    });
+
+    if (!hub) {
+      throw new ApiError(errorCodes.hub.notFound, `Invalid hub ID: ${hubId}`, StatusCodes.NOT_FOUND);
+    }
+
+    if (!hub.isActive) {
+      throw new ApiError(errorCodes.hub.inactive, `Inactive hub ID: ${hubId}`, StatusCodes.BAD_REQUEST);
+    }
+
+    return true;
+  }
+
+  async validateZoneActive(zoneId: bigint) {
+    const zone = await prisma.zone.findUnique({
+      where: { id: zoneId },
+      select: { id: true, isActive: true },
+    });
+
+    if (!zone) {
+      throw new ApiError(errorCodes.zone.notFound, `Invalid zone ID: ${zoneId}`, StatusCodes.NOT_FOUND);
+    }
+
+    if (!zone.isActive) {
+      throw new ApiError(errorCodes.zone.inactive, `Inactive zone ID: ${zoneId}`, StatusCodes.BAD_REQUEST);
+    }
+
+    return true;
   }
 }
 

@@ -24,7 +24,7 @@ class AuthService {
     const user = await this.getUserById(id);
 
     if (!user) {
-      throw new ApiError(errorCodes.auth.userNotFound, 'User not found', StatusCodes.NOT_FOUND);
+      throw new ApiError(errorCodes.user.notFound, 'User not found', StatusCodes.NOT_FOUND);
     }
 
     return user;
@@ -55,6 +55,10 @@ class AuthService {
       );
     }
 
+    if (!user.isActive) {
+      throw new ApiError(errorCodes.user.inactive, 'User is inactive', StatusCodes.FORBIDDEN);
+    }
+
     return this.buildAuthPayload(user);
   }
 
@@ -77,6 +81,10 @@ class AuthService {
 
   async switchUser(userId: bigint): Promise<AuthPayload> {
     const user = await this.getUserByIdOrThrow(userId);
+
+    if (!user.isActive) {
+      throw new ApiError(errorCodes.user.inactive, 'User is inactive', StatusCodes.FORBIDDEN);
+    }
 
     return this.buildAuthPayload(user);
   }

@@ -4,7 +4,7 @@ import { z } from 'zod';
 const getZonesListSchema = {
   query: basePaginationSchema.extend({
     name: z.string().trim().min(3).max(100).optional(),
-    isActive: z.boolean().optional(),
+    isActive: z.boolean().default(true),
     cityId: resourceIdSchema.optional(),
   }),
 };

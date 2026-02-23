@@ -71,7 +71,7 @@ class HubManagerService {
 
     if (!hubManager) {
       throw new ApiError(
-        errorCodes.auth.hubManagerNotFound,
+        errorCodes.hubManager.notFound,
         'HubManager not found',
         StatusCodes.NOT_FOUND
       );
@@ -129,18 +129,27 @@ class HubManagerService {
   async validateHubsExist(hubIds: bigint[]) {
     const existingHubs = await prisma.hub.findMany({
       where: { id: { in: hubIds } },
-      select: { id: true },
+      select: { id: true, isActive: true },
     });
 
     const existingIds = new Set(existingHubs.map((h) => h.id));
 
     const invalidIds = hubIds.filter((id) => !existingIds.has(id));
+    const inactiveIds = existingHubs.filter((hub) => !hub.isActive).map((hub) => hub.id);
 
     if (invalidIds.length > 0) {
       throw new ApiError(
         errorCodes.hub.notFound,
         `Invalid hub IDs: ${invalidIds.join(' | ')}`,
         StatusCodes.NOT_FOUND
+      );
+    }
+
+    if (inactiveIds.length > 0) {
+      throw new ApiError(
+        errorCodes.hub.inactive,
+        `Inactive hub IDs: ${inactiveIds.join(' | ')}`,
+        StatusCodes.BAD_REQUEST
       );
     }
 

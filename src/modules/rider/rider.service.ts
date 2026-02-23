@@ -67,7 +67,7 @@ class RiderService {
     const rider = await this.getRiderById(id);
 
     if (!rider) {
-      throw new ApiError(errorCodes.auth.riderNotFound, 'Rider not found', StatusCodes.NOT_FOUND);
+      throw new ApiError(errorCodes.rider.notFound, 'Rider not found', StatusCodes.NOT_FOUND);
     }
 
     return rider;
@@ -137,11 +137,15 @@ class RiderService {
   async validateHubExist(hubId: bigint) {
     const hub = await prisma.hub.findUnique({
       where: { id: hubId },
-      select: { id: true },
+      select: { id: true, isActive: true },
     });
 
     if (!hub) {
       throw new ApiError(errorCodes.hub.notFound, `Invalid hub ID: ${hubId}`, StatusCodes.NOT_FOUND);
+    }
+
+    if (!hub.isActive) {
+      throw new ApiError(errorCodes.hub.inactive, `Inactive hub ID: ${hubId}`, StatusCodes.BAD_REQUEST);
     }
 
     return true;

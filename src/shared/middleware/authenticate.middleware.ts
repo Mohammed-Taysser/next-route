@@ -55,7 +55,11 @@ async function authenticateMiddleware(req: Request, _res: Response, next: NextFu
     const user = await userService.getUserById(decoded.id);
 
     if (!user) {
-      throw new ApiError(errorCodes.auth.userNotFound, 'User not found', StatusCodes.NOT_FOUND);
+      throw new ApiError(errorCodes.user.notFound, 'User not found', StatusCodes.NOT_FOUND);
+    }
+
+    if (!user.isActive) {
+      throw new ApiError(errorCodes.user.inactive, 'User is inactive', StatusCodes.FORBIDDEN);
     }
 
     request.user = {

@@ -166,11 +166,15 @@ class PricingTemplateService {
   async validateHubExist(hubId: bigint) {
     const hub = await prisma.hub.findUnique({
       where: { id: hubId },
-      select: { id: true },
+      select: { id: true, isActive: true },
     });
 
     if (!hub) {
       throw new ApiError(errorCodes.hub.notFound, `Invalid hub ID: ${hubId}`, StatusCodes.NOT_FOUND);
+    }
+
+    if (!hub.isActive) {
+      throw new ApiError(errorCodes.hub.inactive, `Inactive hub ID: ${hubId}`, StatusCodes.BAD_REQUEST);
     }
 
     return true;
@@ -179,17 +183,26 @@ class PricingTemplateService {
   async validateZonesExist(zoneIds: bigint[]) {
     const existingZones = await prisma.zone.findMany({
       where: { id: { in: zoneIds } },
-      select: { id: true },
+      select: { id: true, isActive: true },
     });
 
     const existingIds = new Set(existingZones.map((zone) => zone.id));
     const invalidZoneIds = zoneIds.filter((zoneId) => !existingIds.has(zoneId));
+    const inactiveZoneIds = existingZones.filter((zone) => !zone.isActive).map((zone) => zone.id);
 
     if (invalidZoneIds.length > 0) {
       throw new ApiError(
         errorCodes.zone.notFound,
         `Invalid zone IDs: ${invalidZoneIds.join(' | ')}`,
         StatusCodes.NOT_FOUND
+      );
+    }
+
+    if (inactiveZoneIds.length > 0) {
+      throw new ApiError(
+        errorCodes.zone.inactive,
+        `Inactive zone IDs: ${inactiveZoneIds.join(' | ')}`,
+        StatusCodes.BAD_REQUEST
       );
     }
 

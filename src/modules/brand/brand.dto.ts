@@ -4,7 +4,7 @@ import { z } from 'zod';
 const getBrandsListSchema = {
   query: basePaginationSchema.extend({
     name: z.string().trim().min(3).max(100).optional(),
-    isActive: z.boolean().optional(),
+    isActive: z.boolean().default(true),
     maxOrdersPerTrip: z.number().int().optional(),
     isReceiptRequired: z.boolean().optional(),
   }),

@@ -58,6 +58,8 @@ class ZoneService {
   }
 
   async createZone(data: ZoneCreateBody) {
+    await this.validateCityActive(data.cityId);
+
     return prisma.zone.create({
       data: {
         name: data.name,
@@ -69,6 +71,10 @@ class ZoneService {
 
   async updateZone(id: bigint, data: ZoneUpdateBody) {
     await this.getZoneByIdOrThrow(id);
+
+    if (data.cityId) {
+      await this.validateCityActive(data.cityId);
+    }
 
     return prisma.zone.update({
       where: { id },
@@ -84,6 +90,23 @@ class ZoneService {
     await this.getZoneByIdOrThrow(id);
 
     return prisma.zone.delete({ where: { id } });
+  }
+
+  async validateCityActive(cityId: bigint) {
+    const city = await prisma.city.findUnique({
+      where: { id: cityId },
+      select: { id: true, isActive: true },
+    });
+
+    if (!city) {
+      throw new ApiError(errorCodes.city.notFound, `Invalid city ID: ${cityId}`, StatusCodes.NOT_FOUND);
+    }
+
+    if (!city.isActive) {
+      throw new ApiError(errorCodes.city.inactive, `Inactive city ID: ${cityId}`, StatusCodes.BAD_REQUEST);
+    }
+
+    return true;
   }
 }
 

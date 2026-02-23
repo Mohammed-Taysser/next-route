@@ -11,7 +11,7 @@ import { z } from 'zod';
 const getHubsListSchema = {
   query: basePaginationSchema.extend({
     name: z.string().trim().min(3).max(100).optional(),
-    isActive: z.boolean().optional(),
+    isActive: z.boolean().default(true),
     servedZoneIds: zodUniqueArray(resourceIdSchema, 'servedZoneIds values must be unique').optional(),
     latitude: latitudeSchema.optional(),
     longitude: longitudeSchema.optional(),

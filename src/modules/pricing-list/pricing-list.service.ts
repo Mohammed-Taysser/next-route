@@ -162,11 +162,15 @@ class PricingListService {
   async validateStoreExist(storeId: bigint) {
     const store = await prisma.store.findUnique({
       where: { id: storeId },
-      select: { id: true },
+      select: { id: true, isActive: true },
     });
 
     if (!store) {
       throw new ApiError(errorCodes.store.notFound, `Invalid store ID: ${storeId}`, StatusCodes.NOT_FOUND);
+    }
+
+    if (!store.isActive) {
+      throw new ApiError(errorCodes.store.inactive, `Inactive store ID: ${storeId}`, StatusCodes.BAD_REQUEST);
     }
 
     return true;
@@ -175,7 +179,7 @@ class PricingListService {
   async validatePricingTemplateExist(pricingTemplateId: bigint) {
     const pricingTemplate = await prisma.pricingTemplate.findUnique({
       where: { id: pricingTemplateId },
-      select: { id: true },
+      select: { id: true, isActive: true },
     });
 
     if (!pricingTemplate) {
@@ -186,23 +190,40 @@ class PricingListService {
       );
     }
 
+    if (!pricingTemplate.isActive) {
+      throw new ApiError(
+        errorCodes.pricingTemplate.inactive,
+        `Inactive pricing template ID: ${pricingTemplateId}`,
+        StatusCodes.BAD_REQUEST
+      );
+    }
+
     return true;
   }
 
   async validateZonesExist(zoneIds: bigint[]) {
     const existingZones = await prisma.zone.findMany({
       where: { id: { in: zoneIds } },
-      select: { id: true },
+      select: { id: true, isActive: true },
     });
 
     const existingIds = new Set(existingZones.map((zone) => zone.id));
     const invalidZoneIds = zoneIds.filter((zoneId) => !existingIds.has(zoneId));
+    const inactiveZoneIds = existingZones.filter((zone) => !zone.isActive).map((zone) => zone.id);
 
     if (invalidZoneIds.length > 0) {
       throw new ApiError(
         errorCodes.zone.notFound,
         `Invalid zone IDs: ${invalidZoneIds.join(' | ')}`,
         StatusCodes.NOT_FOUND
+      );
+    }
+
+    if (inactiveZoneIds.length > 0) {
+      throw new ApiError(
+        errorCodes.zone.inactive,
+        `Inactive zone IDs: ${inactiveZoneIds.join(' | ')}`,
+        StatusCodes.BAD_REQUEST
       );
     }
 

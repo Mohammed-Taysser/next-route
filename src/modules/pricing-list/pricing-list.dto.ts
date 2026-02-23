@@ -16,7 +16,7 @@ const zonesListSchema = zodUniqueArrayBy(
 const getPricingListsListSchema = {
   query: basePaginationSchema.extend({
     name: z.string().trim().min(3).max(100).optional(),
-    isActive: z.boolean().optional(),
+    isActive: z.boolean().default(true),
     storeId: resourceIdSchema.optional(),
     pricingTemplateId: resourceIdSchema.optional(),
     zoneIds: zodUniqueArray(resourceIdSchema, 'zoneIds values must be unique').optional(),

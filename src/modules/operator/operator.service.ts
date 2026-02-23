@@ -66,7 +66,7 @@ class OperatorService {
     const operator = await this.getOperatorById(id);
 
     if (!operator) {
-      throw new ApiError(errorCodes.auth.operatorNotFound, 'Operator not found', StatusCodes.NOT_FOUND);
+      throw new ApiError(errorCodes.operator.notFound, 'Operator not found', StatusCodes.NOT_FOUND);
     }
 
     return operator;

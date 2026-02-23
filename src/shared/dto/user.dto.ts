@@ -8,7 +8,7 @@ const getUsersListSchema = {
     email: z.email().max(100).optional(),
     createdAt: dateRangeSchema.optional(),
     phone: phoneSchema.optional(),
-    isActive: z.boolean().optional(),
+    isActive: z.boolean().default(true),
   }),
 };
 

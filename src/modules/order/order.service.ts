@@ -59,6 +59,10 @@ class OrderService {
   }
 
   async createOrder(data: OrderCreateBody) {
+    await this.validateStoreActive(data.storeId);
+    await this.validateCustomerActive(data.customerId);
+    await this.validateZoneActive(data.zoneId);
+
     return prisma.order.create({
       data: {
         orderNumber: data.orderNumber,
@@ -74,6 +78,18 @@ class OrderService {
 
   async updateOrder(id: bigint, data: OrderUpdateBody) {
     await this.getOrderByIdOrThrow(id);
+
+    if (data.storeId) {
+      await this.validateStoreActive(data.storeId);
+    }
+
+    if (data.customerId) {
+      await this.validateCustomerActive(data.customerId);
+    }
+
+    if (data.zoneId) {
+      await this.validateZoneActive(data.zoneId);
+    }
 
     return prisma.order.update({
       where: { id },
@@ -93,6 +109,65 @@ class OrderService {
     await this.getOrderByIdOrThrow(id);
 
     return prisma.order.delete({ where: { id } });
+  }
+
+  async validateStoreActive(storeId: bigint) {
+    const store = await prisma.store.findUnique({
+      where: { id: storeId },
+      select: { id: true, isActive: true },
+    });
+
+    if (!store) {
+      throw new ApiError(errorCodes.store.notFound, `Invalid store ID: ${storeId}`, StatusCodes.NOT_FOUND);
+    }
+
+    if (!store.isActive) {
+      throw new ApiError(errorCodes.store.inactive, `Inactive store ID: ${storeId}`, StatusCodes.BAD_REQUEST);
+    }
+
+    return true;
+  }
+
+  async validateCustomerActive(customerId: bigint) {
+    const customer = await prisma.customer.findUnique({
+      where: { id: customerId },
+      select: { id: true, isActive: true },
+    });
+
+    if (!customer) {
+      throw new ApiError(
+        errorCodes.customer.notFound,
+        `Invalid customer ID: ${customerId}`,
+        StatusCodes.NOT_FOUND
+      );
+    }
+
+    if (!customer.isActive) {
+      throw new ApiError(
+        errorCodes.customer.inactive,
+        `Inactive customer ID: ${customerId}`,
+        StatusCodes.BAD_REQUEST
+      );
+    }
+
+    return true;
+  }
+
+  async validateZoneActive(zoneId: bigint) {
+    const zone = await prisma.zone.findUnique({
+      where: { id: zoneId },
+      select: { id: true, isActive: true },
+    });
+
+    if (!zone) {
+      throw new ApiError(errorCodes.zone.notFound, `Invalid zone ID: ${zoneId}`, StatusCodes.NOT_FOUND);
+    }
+
+    if (!zone.isActive) {
+      throw new ApiError(errorCodes.zone.inactive, `Inactive zone ID: ${zoneId}`, StatusCodes.BAD_REQUEST);
+    }
+
+    return true;
   }
 }
 
