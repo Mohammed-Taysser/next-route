@@ -1,10 +1,9 @@
 import prisma from '@/apps/prisma';
-import tokenService from '@/shared/services/token.service';
+import { ApiError } from '@/shared/http/apiError.error';
+import { errorCodes } from '@/shared/http/errorCodes.constant';
 import { connectIfExists } from '@/shared/utils/prisma.utils';
 import { HubCreateBody, HubQueryFilter, HubUpdateBody } from './hub.dto';
 import { buildHubFilters } from './hub.utils';
-import { ApiError } from '@/shared/http/apiError.error';
-import { errorCodes } from '@/shared/http/errorCodes.constant';
 
 interface GetHubListOptions {
   page: number;
