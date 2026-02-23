@@ -32,6 +32,7 @@ This folder is the pre-build documentation set for the Node implementation.
 - `docs/SLOS_AND_CAPACITY.md`: SLOs, capacity assumptions, and alert thresholds.
 - `docs/SEQUENCE_DIAGRAMS.md`: End-to-end flow sequence diagrams.
 - `docs/RISK_REGISTER.md`: Top delivery and technical risks with mitigations.
+- `docs/QA_BUSINESS_RULES.md`: Entity-based business Q&A and decision checklist before feature freeze.
 - `docs/MULTI_TENANCY.md`: Multi-tenant model, isolation rules, and migration contract.
 - `docs/DEVOPS.md`: Docker/Compose, Nginx/PM2, and GitHub Actions CI/CD baseline.
 - `docs/DEPLOYMENT_RUNBOOK.md`: Production deployment and rollback procedure.
@@ -68,12 +69,13 @@ This folder is the pre-build documentation set for the Node implementation.
 23. Validate SLOs and capacity with `docs/SLOS_AND_CAPACITY.md`.
 24. Use `docs/SEQUENCE_DIAGRAMS.md` as flow reference while implementing modules.
 25. Track risks from `docs/RISK_REGISTER.md`.
-26. Bootstrap dev/test datasets from `docs/SEEDING.md`.
-27. Apply tenant isolation and migration rules from `docs/MULTI_TENANCY.md`.
-28. Apply DevOps, deployment, backup, and SSL docs: `docs/DEVOPS.md`, `docs/DEPLOYMENT_RUNBOOK.md`, `docs/BACKUP_AND_RECOVERY.md`, `docs/SSL_CONFIGURATION.md`.
-29. Use `docs/TROUBLESHOOTING.md` during integration and incident triage.
-30. Use `docs/SCRIPTS_ARCHIVE.md` for script-equivalent behavior specs.
-31. Import `docs/OPENAPI.yaml` directly into Postman when collection refresh is needed.
+26. Resolve open business questions and sign-offs from `docs/QA_BUSINESS_RULES.md`.
+27. Bootstrap dev/test datasets from `docs/SEEDING.md`.
+28. Apply tenant isolation and migration rules from `docs/MULTI_TENANCY.md`.
+29. Apply DevOps, deployment, backup, and SSL docs: `docs/DEVOPS.md`, `docs/DEPLOYMENT_RUNBOOK.md`, `docs/BACKUP_AND_RECOVERY.md`, `docs/SSL_CONFIGURATION.md`.
+30. Use `docs/TROUBLESHOOTING.md` during integration and incident triage.
+31. Use `docs/SCRIPTS_ARCHIVE.md` for script-equivalent behavior specs.
+32. Import `docs/OPENAPI.yaml` directly into Postman when collection refresh is needed.
 
 ## Glossary
 
