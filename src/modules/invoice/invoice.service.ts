@@ -1,0 +1,103 @@
+import prisma from '@/apps/prisma';
+import { InvoiceCreateBody, InvoiceQueryFilter, InvoiceUpdateBody } from './invoice.dto';
+import { buildInvoiceFilters } from './invoice.utils';
+import { ApiError } from '@/shared/http/apiError.error';
+import { errorCodes } from '@/shared/http/errorCodes.constant';
+
+interface GetInvoiceListOptions {
+  page: number;
+  limit: number;
+  filters: InvoiceQueryFilter;
+}
+
+class InvoiceService {
+  async getInvoiceBasicList(filters: InvoiceQueryFilter) {
+    const where = buildInvoiceFilters(filters);
+
+    return prisma.invoice
+      .findMany({
+        select: {
+          id: true,
+          invoiceNumber: true,
+        },
+        where,
+      })
+      .then((invoices) => invoices.map((i) => ({ id: i.id, name: i.invoiceNumber })));
+  }
+
+  async getInvoiceList(options: GetInvoiceListOptions) {
+    const { page, limit, filters } = options;
+
+    const skip = (page - 1) * limit;
+
+    const where = buildInvoiceFilters(filters);
+
+    return prisma.$transaction([
+      prisma.invoice.findMany({
+        skip,
+        take: limit,
+        orderBy: { createdAt: 'desc' },
+        where,
+      }),
+      prisma.invoice.count({ where }),
+    ]);
+  }
+
+  async getInvoiceById(id: bigint) {
+    return prisma.invoice.findUnique({ where: { id } });
+  }
+
+  async createInvoice(data: InvoiceCreateBody) {
+    await this.validateOrdersExist(data.orderIds);
+
+    return prisma.invoice.create({
+      data: {
+        invoiceNumber: data.invoiceNumber,
+        month: data.month,
+        year: data.year,
+        totalAmount: data.totalAmount,
+        notes: data.notes,
+      },
+    });
+  }
+
+  async updateInvoice(id: bigint, data: InvoiceUpdateBody) {
+    if (data.orderIds) {
+      await this.validateOrdersExist(data.orderIds);
+    }
+
+    return prisma.invoice.update({
+      where: { id },
+      data: {
+        invoiceNumber: data.invoiceNumber,
+        month: data.month,
+        year: data.year,
+        totalAmount: data.totalAmount,
+        notes: data.notes,
+      },
+    });
+  }
+
+  async deleteInvoice(id: bigint) {
+    return prisma.invoice.delete({ where: { id } });
+  }
+
+  async validateOrdersExist(orderIds: bigint[]) {
+    const existingOrders = await prisma.order.findMany({
+      where: { id: { in: orderIds } },
+      select: { id: true },
+    });
+
+    const existingIds = new Set(existingOrders.map((h) => h.id));
+
+    const invalidIds = orderIds.filter((id) => !existingIds.has(id));
+
+    if (invalidIds.length > 0) {
+      throw new ApiError(errorCodes.order.notFound, `Invalid order IDs: ${invalidIds.join(' | ')}`);
+    }
+
+    return true;
+  }
+}
+
+export default new InvoiceService();

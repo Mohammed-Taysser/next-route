@@ -18,6 +18,10 @@ const longitudeSchema = z.number().min(-180).max(180);
 
 const phoneSchema = z.string().trim().min(5).max(100);
 
+const monthSchema = z.number().int().min(1).max(12);
+
+const yearSchema = z.number().int().min(1900).max(2100);
+
 type BasePaginationSchema = z.infer<typeof basePaginationSchema>;
 type DateRangeSchema = z.infer<typeof dateRangeSchema>;
 
@@ -28,6 +32,9 @@ type LongitudeSchema = z.infer<typeof longitudeSchema>;
 
 type PhoneSchema = z.infer<typeof phoneSchema>;
 
+type MonthSchema = z.infer<typeof monthSchema>;
+type YearSchema = z.infer<typeof yearSchema>;
+
 export type {
   BasePaginationSchema,
   DateRangeSchema,
@@ -35,6 +42,8 @@ export type {
   LatitudeSchema,
   LongitudeSchema,
   PhoneSchema,
+  MonthSchema,
+  YearSchema,
 };
 export {
   basePaginationSchema,
@@ -43,4 +52,6 @@ export {
   latitudeSchema,
   longitudeSchema,
   phoneSchema,
+  monthSchema,
+  yearSchema,
 };

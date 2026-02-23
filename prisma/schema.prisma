@@ -353,13 +353,13 @@ model Invoice {
   totalAmount   Float
   notes         String @default("")
 
-  stores Store[]
-  orders Order[]
-
   isSubmitted Boolean @default(false)
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+
+  orders Order[]
+  stores Store[]
 
   @@unique([month, year])
   @@index([id])

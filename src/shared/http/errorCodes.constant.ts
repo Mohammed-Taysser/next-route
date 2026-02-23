@@ -65,6 +65,9 @@ export const errorCodes = {
   customer: {
     notFound: 'CUSTOMER_NOT_FOUND',
   },
+  invoice: {
+    notFound: 'INVOICE_NOT_FOUND',
+  },
 } as const;
 
 type ErrorCodeGroupValues<T extends Record<string, string>> = T[keyof T];
@@ -81,4 +84,5 @@ export type ErrorCode =
   | ErrorCodeGroupValues<(typeof errorCodes)['city']>
   | ErrorCodeGroupValues<(typeof errorCodes)['order']>
   | ErrorCodeGroupValues<(typeof errorCodes)['customer']>
+  | ErrorCodeGroupValues<(typeof errorCodes)['invoice']>
   | ErrorCodeGroupValues<(typeof errorCodes)['storeUser']>;
