@@ -20,6 +20,7 @@ import riderRoutes from './modules/rider/rider.route';
 import storeUserRoutes from './modules/store-user/store-user.route';
 import storeRoutes from './modules/store/store.route';
 import { systemRoutes } from './modules/system/system.route';
+import tripRoutes from './modules/trip/trip.route';
 import zoneRoutes from './modules/zone/zone.route';
 import { apiVersionMiddleware } from './shared/middleware/apiVersion.middleware';
 import { errorHandlerMiddleware } from './shared/middleware/errorHandler.middleware';
@@ -63,6 +64,7 @@ app.use(`${apiPrefix}/hub-manager`, hubManagerRoutes);
 app.use(`${apiPrefix}/order`, orderRoutes);
 app.use(`${apiPrefix}/customer`, customerRoutes);
 app.use(`${apiPrefix}/invoice`, invoiceRoutes);
+app.use(`${apiPrefix}/trip`, tripRoutes);
 
 app.use(notFoundMiddleware);
 app.use(errorHandlerMiddleware);

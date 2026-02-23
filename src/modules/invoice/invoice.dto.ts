@@ -15,6 +15,7 @@ const getInvoicesListSchema = {
     year: yearSchema.optional(),
     createdAt: dateRangeSchema.optional(),
     orderIds: z.array(resourceIdSchema).optional(),
+    submittedAt: dateRangeSchema.optional(),
   }),
 };
 

@@ -27,6 +27,12 @@ enum OrderStatus {
   RIDER_ARRIVED_AT_STORE
 }
 
+enum TripStatus {
+  PENDING
+  STARTED
+  ENDED
+}
+
 model User {
   id BigInt @id @default(autoincrement())
 
@@ -353,7 +359,8 @@ model Invoice {
   totalAmount   Float
   notes         String @default("")
 
-  isSubmitted Boolean @default(false)
+  isSubmitted Boolean   @default(false)
+  submittedAt DateTime?
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -374,11 +381,14 @@ model Trip {
   startedAt DateTime
   endedAt   DateTime
 
-  orders Order[]
+  status TripStatus @default(STARTED)
+
+  duration Float
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
+  orders        Order[]
   tripLocations TripLocation[]
   riders        Rider[]
 

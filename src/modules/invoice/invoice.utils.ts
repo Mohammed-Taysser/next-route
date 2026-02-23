@@ -10,6 +10,8 @@ const buildInvoiceFilters = (filters: InvoiceQueryFilter): Prisma.InvoiceWhereIn
       contains: filters.invoiceNumber,
     },
 
+    submittedAt: toDateTimeFilter(filters.submittedAt),
+
     month: filters.month,
     year: filters.year,
 
