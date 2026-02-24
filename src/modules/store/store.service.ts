@@ -64,6 +64,7 @@ class StoreService {
     await this.validateBrandActive(data.brandId);
     await this.validateHubActive(data.hubId);
     await this.validateZoneActive(data.zoneId);
+    await this.validateHubServesZone({ hubId: data.hubId, zoneId: data.zoneId });
 
     return prisma.store.create({
       data: {
@@ -84,7 +85,7 @@ class StoreService {
 
   async updateStore(options: UpdateStoreOptions) {
     const { id, data } = options;
-    await this.getStoreByIdOrThrow(id);
+    const store = await this.getStoreByIdOrThrow(id);
 
     if (data.brandId) {
       await this.validateBrandActive(data.brandId);
@@ -96,6 +97,13 @@ class StoreService {
 
     if (data.zoneId) {
       await this.validateZoneActive(data.zoneId);
+    }
+
+    if (data.hubId || data.zoneId) {
+      await this.validateHubServesZone({
+        hubId: data.hubId ?? store.hubId,
+        zoneId: data.zoneId ?? store.zoneId,
+      });
     }
 
     return prisma.store.update({
@@ -219,6 +227,30 @@ class StoreService {
       { name: 'storeUsers', count: storeUsersCount },
       { name: 'brandUsers', count: brandUsersCount },
     ]);
+
+    return true;
+  }
+
+  async validateHubServesZone(options: { hubId: bigint; zoneId: bigint }) {
+    const { hubId, zoneId } = options;
+
+    const hubZone = await prisma.hubZone.findUnique({
+      where: {
+        hubId_zoneId: {
+          hubId,
+          zoneId,
+        },
+      },
+      select: { hubId: true },
+    });
+
+    if (!hubZone) {
+      throw new ApiError(
+        errorCodes.store.zoneHubMismatch,
+        `Zone ID ${zoneId} is not served by hub ID ${hubId}`,
+        StatusCodes.BAD_REQUEST
+      );
+    }
 
     return true;
   }

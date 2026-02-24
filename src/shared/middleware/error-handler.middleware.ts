@@ -12,6 +12,12 @@ type RequestLogger = {
   error: (context: unknown, message: string) => void;
 };
 
+type ParsingError = Error & {
+  status?: number;
+  type?: string;
+  body?: unknown;
+};
+
 function toErrorLogObject(error: unknown) {
   if (error instanceof Error) {
     return {
@@ -52,6 +58,30 @@ function toLogBase(req: Request) {
   };
 }
 
+function mapParsingErrorToApiError(error: unknown): ApiError | null {
+  if (!(error instanceof Error)) {
+    return null;
+  }
+
+  const parsingError = error as ParsingError;
+  const isInvalidJson =
+    parsingError.type === 'entity.parse.failed' ||
+    (error instanceof SyntaxError &&
+      parsingError.status === StatusCodes.BAD_REQUEST &&
+      Object.hasOwn(parsingError, 'body'));
+
+  if (!isInvalidJson) {
+    return null;
+  }
+
+  return new ApiError(
+    errorCodes.common.validationError,
+    'Invalid JSON body',
+    StatusCodes.BAD_REQUEST,
+    ['Request body must be valid JSON']
+  );
+}
+
 export function errorHandlerMiddleware(
   error: unknown,
   req: Request,
@@ -59,7 +89,10 @@ export function errorHandlerMiddleware(
   _next: NextFunction
 ): void {
   const requestLogger = getRequestLogger(req);
-  const mappedError = error instanceof ApiError ? error : mapPrismaErrorToApiError(error);
+  const mappedError =
+    error instanceof ApiError
+      ? error
+      : (mapParsingErrorToApiError(error) ?? mapPrismaErrorToApiError(error));
 
   if (mappedError) {
     const logContext = {

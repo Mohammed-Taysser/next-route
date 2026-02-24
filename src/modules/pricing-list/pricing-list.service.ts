@@ -63,9 +63,17 @@ class PricingListService {
   }
 
   async createPricingList(data: PricingListCreateBody) {
-    await this.validateStoreExist(data.storeId);
-    await this.validatePricingTemplateExist(data.pricingTemplateId);
+    const store = await this.validateStoreExist(data.storeId);
+    const pricingTemplate = await this.validatePricingTemplateExist(data.pricingTemplateId);
     await this.validateZonesExist(data.zones.map((zone) => zone.zoneId));
+    this.validateStoreTemplateHubMatch({
+      storeHubId: store.hubId,
+      pricingTemplateHubId: pricingTemplate.hubId,
+    });
+    await this.validateZonesInPricingTemplate({
+      pricingTemplateId: data.pricingTemplateId,
+      zoneIds: data.zones.map((zone) => zone.zoneId),
+    });
 
     return prisma.pricingList.create({
       data: {
@@ -86,7 +94,7 @@ class PricingListService {
 
   async updatePricingList(options: UpdatePricingListOptions) {
     const { id, data } = options;
-    await this.getPricingListByIdOrThrow(id);
+    const pricingList = await this.getPricingListByIdOrThrow(id);
 
     if (data.storeId) {
       await this.validateStoreExist(data.storeId);
@@ -98,6 +106,28 @@ class PricingListService {
 
     if (data.zones) {
       await this.validateZonesExist(data.zones.map((zone) => zone.zoneId));
+    }
+
+    if (data.storeId || data.pricingTemplateId || data.zones) {
+      const targetStoreId = data.storeId ?? pricingList.storeId;
+      const targetPricingTemplateId = data.pricingTemplateId ?? pricingList.pricingTemplateId;
+      const targetZoneIds =
+        data.zones?.map((zone) => zone.zoneId) ?? pricingList.zones.map((zone) => zone.zoneId);
+
+      const [store, pricingTemplate] = await Promise.all([
+        this.validateStoreExist(targetStoreId),
+        this.validatePricingTemplateExist(targetPricingTemplateId),
+      ]);
+
+      this.validateStoreTemplateHubMatch({
+        storeHubId: store.hubId,
+        pricingTemplateHubId: pricingTemplate.hubId,
+      });
+
+      await this.validateZonesInPricingTemplate({
+        pricingTemplateId: targetPricingTemplateId,
+        zoneIds: targetZoneIds,
+      });
     }
 
     return prisma.pricingList.update({
@@ -151,7 +181,7 @@ class PricingListService {
   async validateStoreExist(storeId: bigint) {
     const store = await prisma.store.findUnique({
       where: { id: storeId },
-      select: { id: true, isActive: true },
+      select: { id: true, isActive: true, hubId: true },
     });
 
     if (!store) {
@@ -170,13 +200,13 @@ class PricingListService {
       );
     }
 
-    return true;
+    return store;
   }
 
   async validatePricingTemplateExist(pricingTemplateId: bigint) {
     const pricingTemplate = await prisma.pricingTemplate.findUnique({
       where: { id: pricingTemplateId },
-      select: { id: true, isActive: true },
+      select: { id: true, isActive: true, hubId: true },
     });
 
     if (!pricingTemplate) {
@@ -195,7 +225,7 @@ class PricingListService {
       );
     }
 
-    return true;
+    return pricingTemplate;
   }
 
   async validateZonesExist(zoneIds: bigint[]) {
@@ -233,6 +263,45 @@ class PricingListService {
     deleteConstraintValidationService.throwIfInUse('PricingList', pricingListId, [
       { name: 'zones', count: zonesCount },
     ]);
+
+    return true;
+  }
+
+  validateStoreTemplateHubMatch(options: { storeHubId: bigint; pricingTemplateHubId: bigint }) {
+    const { storeHubId, pricingTemplateHubId } = options;
+
+    if (storeHubId !== pricingTemplateHubId) {
+      throw new ApiError(
+        errorCodes.pricingList.storeTemplateHubMismatch,
+        `Store hub ID ${storeHubId} does not match pricing template hub ID ${pricingTemplateHubId}`,
+        StatusCodes.BAD_REQUEST
+      );
+    }
+
+    return true;
+  }
+
+  async validateZonesInPricingTemplate(options: { pricingTemplateId: bigint; zoneIds: bigint[] }) {
+    const { pricingTemplateId, zoneIds } = options;
+
+    const templateZones = await prisma.pricingTemplateZone.findMany({
+      where: {
+        pricingTemplateId,
+        zoneId: { in: zoneIds },
+      },
+      select: { zoneId: true },
+    });
+
+    const templateZoneIds = new Set(templateZones.map((zone) => zone.zoneId));
+    const outOfTemplateZoneIds = zoneIds.filter((zoneId) => !templateZoneIds.has(zoneId));
+
+    if (outOfTemplateZoneIds.length > 0) {
+      throw new ApiError(
+        errorCodes.pricingList.zoneTemplateMismatch,
+        `Zone IDs not included in pricing template ID ${pricingTemplateId}: ${outOfTemplateZoneIds.join(' | ')}`,
+        StatusCodes.BAD_REQUEST
+      );
+    }
 
     return true;
   }

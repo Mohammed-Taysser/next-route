@@ -97,7 +97,7 @@ class BrandUserService {
 
   async createBrandUser(data: BrandUserCreateBody) {
     await this.validateBrandExist(data.brandId);
-    await this.validateStoresExist(data.storeIds);
+    await this.validateStoresExist({ storeIds: data.storeIds, brandId: data.brandId });
     await userService.validateCreateUserEmailUnique(data.email);
 
     const hashedPassword = await tokenService.hash(data.password);
@@ -135,7 +135,15 @@ class BrandUserService {
     }
 
     if (data.storeIds) {
-      await this.validateStoresExist(data.storeIds);
+      await this.validateStoresExist({
+        storeIds: data.storeIds,
+        brandId: data.brandId ?? brandUser.brandId,
+      });
+    } else if (data.brandId) {
+      await this.validateStoresExist({
+        storeIds: brandUser.stores.map((store) => store.id),
+        brandId: data.brandId,
+      });
     }
 
     if (data.email) {
@@ -198,10 +206,12 @@ class BrandUserService {
     return true;
   }
 
-  async validateStoresExist(storeIds: bigint[]) {
+  async validateStoresExist(options: { storeIds: bigint[]; brandId?: bigint }) {
+    const { storeIds, brandId } = options;
+
     const existingStores = await prisma.store.findMany({
       where: { id: { in: storeIds } },
-      select: { id: true, isActive: true },
+      select: { id: true, isActive: true, brandId: true },
     });
 
     const existingIds = new Set(existingStores.map((store) => store.id));
@@ -224,6 +234,20 @@ class BrandUserService {
         `Inactive store IDs: ${inactiveStoreIds.join(' | ')}`,
         StatusCodes.BAD_REQUEST
       );
+    }
+
+    if (brandId !== undefined) {
+      const brandMismatchStoreIds = existingStores
+        .filter((store) => store.brandId !== brandId)
+        .map((store) => store.id);
+
+      if (brandMismatchStoreIds.length > 0) {
+        throw new ApiError(
+          errorCodes.brandUser.storeBrandMismatch,
+          `Store IDs not linked to brand ID ${brandId}: ${brandMismatchStoreIds.join(' | ')}`,
+          StatusCodes.BAD_REQUEST
+        );
+      }
     }
 
     return true;

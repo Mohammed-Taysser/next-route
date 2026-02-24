@@ -71,6 +71,10 @@ class PricingTemplateService {
     await this.validateHubExist(data.hubId);
 
     await this.validateZonesExist(data.zones.map((zone) => zone.zoneId));
+    await this.validateHubServesZones({
+      hubId: data.hubId,
+      zoneIds: data.zones.map((zone) => zone.zoneId),
+    });
 
     return prisma.pricingTemplate.create({
       data: {
@@ -90,7 +94,7 @@ class PricingTemplateService {
 
   async updatePricingTemplate(options: UpdatePricingTemplateOptions) {
     const { id, data } = options;
-    await this.getPricingTemplateByIdOrThrow(id);
+    const pricingTemplate = await this.getPricingTemplateByIdOrThrow(id);
 
     if (data.hubId) {
       await this.validateHubExist(data.hubId);
@@ -98,6 +102,13 @@ class PricingTemplateService {
 
     if (data.zones) {
       await this.validateZonesExist(data.zones.map((zone) => zone.zoneId));
+    }
+
+    if (data.hubId || data.zones) {
+      await this.validateHubServesZones({
+        hubId: data.hubId ?? pricingTemplate.hubId,
+        zoneIds: data.zones?.map((zone) => zone.zoneId) ?? pricingTemplate.zones.map((zone) => zone.zoneId),
+      });
     }
 
     return prisma.pricingTemplate.update({
@@ -211,6 +222,31 @@ class PricingTemplateService {
       { name: 'pricingLists', count: pricingListsCount },
       { name: 'zones', count: zonesCount },
     ]);
+
+    return true;
+  }
+
+  async validateHubServesZones(options: { hubId: bigint; zoneIds: bigint[] }) {
+    const { hubId, zoneIds } = options;
+
+    const servedZones = await prisma.hubZone.findMany({
+      where: {
+        hubId,
+        zoneId: { in: zoneIds },
+      },
+      select: { zoneId: true },
+    });
+
+    const servedZoneIds = new Set(servedZones.map((servedZone) => servedZone.zoneId));
+    const outOfScopeZoneIds = zoneIds.filter((zoneId) => !servedZoneIds.has(zoneId));
+
+    if (outOfScopeZoneIds.length > 0) {
+      throw new ApiError(
+        errorCodes.pricingTemplate.zoneHubMismatch,
+        `Zone IDs not served by hub ID ${hubId}: ${outOfScopeZoneIds.join(' | ')}`,
+        StatusCodes.BAD_REQUEST
+      );
+    }
 
     return true;
   }

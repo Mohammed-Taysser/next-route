@@ -77,12 +77,14 @@ export const errorCodes = {
   store: {
     notFound: 'STORE_NOT_FOUND',
     inactive: 'STORE_INACTIVE',
+    zoneHubMismatch: 'STORE_ZONE_HUB_MISMATCH',
   },
   storeUser: {
     notFound: 'STORE_USER_NOT_FOUND',
   },
   brandUser: {
     notFound: 'BRAND_USER_NOT_FOUND',
+    storeBrandMismatch: 'BRAND_USER_STORE_BRAND_MISMATCH',
   },
   brand: {
     notFound: 'BRAND_NOT_FOUND',
@@ -109,10 +111,13 @@ export const errorCodes = {
   pricingTemplate: {
     notFound: 'PRICING_TEMPLATE_NOT_FOUND',
     inactive: 'PRICING_TEMPLATE_INACTIVE',
+    zoneHubMismatch: 'PRICING_TEMPLATE_ZONE_HUB_MISMATCH',
   },
   pricingList: {
     notFound: 'PRICING_LIST_NOT_FOUND',
     inactive: 'PRICING_LIST_INACTIVE',
+    storeTemplateHubMismatch: 'PRICING_LIST_STORE_TEMPLATE_HUB_MISMATCH',
+    zoneTemplateMismatch: 'PRICING_LIST_ZONE_TEMPLATE_MISMATCH',
   },
   invoice: {
     notFound: 'INVOICE_NOT_FOUND',
