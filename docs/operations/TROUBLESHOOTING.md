@@ -139,6 +139,34 @@ Fix:
 2. disable inline fallback for queue-required paths when strict async behavior is required
 3. align API and worker env values to avoid mixed-mode execution
 
+## 4.5 BigInt Serialization Error on JSON Response
+
+Symptoms:
+
+- endpoint returns HTTP 500
+- log contains:
+  - `TypeError: Do not know how to serialize a BigInt`
+  - stack includes `express/lib/response.js` and `res.json(...)`
+
+Checks:
+
+1. verify global JSON replacer is configured in `src/app.ts`
+2. confirm response payload includes DB ids/fields typed as `BigInt`
+3. confirm custom serializer/middleware is not bypassing Express replacer path
+
+Fix:
+
+1. set global replacer:
+
+```ts
+app.set('json replacer', (_key, value) =>
+  typeof value === 'bigint' ? value.toString() : value
+);
+```
+
+2. restart API process after config/code change
+3. ensure clients accept id fields as strings
+
 ## 5. Event Troubleshooting (Queue + Socket)
 
 ## 5.1 `dispatch-request-dispatch` job not producing offers

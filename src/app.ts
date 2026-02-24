@@ -37,6 +37,9 @@ const app = express();
 const apiPrefix = `${env.api.prefix}/${env.api.version}`;
 
 app.set('trust proxy', true);
+app.set('json replacer', (_key: string, value: unknown) =>
+  typeof value === 'bigint' ? value.toString() : value
+);
 
 app.use(requestContextMiddleware);
 app.use(httpLogger);

@@ -22,6 +22,20 @@ Related docs:
 6. Format dates in ISO string format.
 7. Hide internal fields (`passwordHash`, internal flags, lock keys).
 
+### 2.1 BigInt response rule (mandatory)
+
+Database `BigInt` fields are not JSON-serializable by default in Node/Express.
+
+Runtime policy:
+
+1. All `bigint` response values are converted to string by global Express JSON replacer.
+2. API consumers must treat identifier fields as string-safe values.
+3. Serializers should not cast IDs to JS `number` (avoid precision loss).
+
+Failure signature when this rule is missing:
+
+- `TypeError: Do not know how to serialize a BigInt`
+
 ## 3. Suggested folder structure
 
 ```text
