@@ -51,6 +51,20 @@ const passwordSchema = z.string().trim().min(6).max(100);
 
 const tokenSchema = z.string().trim().min(1).max(4096);
 
+const queryBooleanSchema = z.preprocess((value) => {
+  if (typeof value === 'string') {
+    const lowered = value.trim().toLowerCase();
+    if (lowered === 'true') {
+      return true;
+    }
+    if (lowered === 'false') {
+      return false;
+    }
+  }
+
+  return value;
+}, z.boolean());
+
 export {
   trimmedStringSchema,
   nameSchema,
@@ -68,4 +82,5 @@ export {
   resourceIdSchema,
   passwordSchema,
   tokenSchema,
+  queryBooleanSchema,
 };

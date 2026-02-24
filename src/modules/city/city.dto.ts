@@ -2,6 +2,7 @@ import {
   basePaginationSchema,
   dateRangeSchema,
   nameSchema,
+  queryBooleanSchema,
   resourceIdSchema,
 } from '@/shared/dto/common.dto';
 import { z } from 'zod';
@@ -9,7 +10,7 @@ import { z } from 'zod';
 const getCitiesListSchema = {
   query: basePaginationSchema.extend({
     name: nameSchema.optional(),
-    isActive: z.boolean().default(true),
+    isActive: queryBooleanSchema.default(true),
     createdAt: dateRangeSchema.optional(),
   }),
 };

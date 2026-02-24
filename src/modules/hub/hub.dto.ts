@@ -5,6 +5,7 @@ import {
   latitudeSchema,
   longitudeSchema,
   nameSchema,
+  queryBooleanSchema,
   resourceIdArraySchema,
   resourceIdSchema,
 } from '@/shared/dto/common.dto';
@@ -13,7 +14,7 @@ import { z } from 'zod';
 const getHubsListSchema = {
   query: basePaginationSchema.extend({
     name: nameSchema.optional(),
-    isActive: z.boolean().default(true),
+    isActive: queryBooleanSchema.default(true),
     servedZoneIds: resourceIdArraySchema('servedZoneIds').optional(),
     latitude: latitudeSchema.optional(),
     longitude: longitudeSchema.optional(),

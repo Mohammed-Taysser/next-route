@@ -6,6 +6,7 @@ import {
   longitudeSchema,
   nameSchema,
   phoneSchema,
+  queryBooleanSchema,
   resourceIdSchema,
 } from '@/shared/dto/common.dto';
 import { z } from 'zod';
@@ -13,7 +14,7 @@ import { z } from 'zod';
 const getCustomersListSchema = {
   query: basePaginationSchema.extend({
     name: nameSchema.optional(),
-    isActive: z.boolean().default(true),
+    isActive: queryBooleanSchema.default(true),
     phone: phoneSchema.optional(),
     latitude: latitudeSchema.optional(),
     longitude: longitudeSchema.optional(),

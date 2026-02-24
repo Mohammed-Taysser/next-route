@@ -2,6 +2,7 @@ import {
   basePaginationSchema,
   dateRangeSchema,
   nameSchema,
+  queryBooleanSchema,
   resourceIdArraySchema,
   resourceIdSchema,
 } from '@/shared/dto/common.dto';
@@ -22,7 +23,7 @@ const zonesListSchema = zodUniqueArrayBy(
 const getPricingListsListSchema = {
   query: basePaginationSchema.extend({
     name: nameSchema.optional(),
-    isActive: z.boolean().default(true),
+    isActive: queryBooleanSchema.default(true),
     storeId: resourceIdSchema.optional(),
     pricingTemplateId: resourceIdSchema.optional(),
     zoneIds: resourceIdArraySchema('zoneIds').optional(),

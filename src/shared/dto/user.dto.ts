@@ -6,6 +6,7 @@ import {
   nameSchema,
   passwordSchema,
   phoneSchema,
+  queryBooleanSchema,
 } from '@/shared/dto/common.dto';
 import { z } from 'zod';
 
@@ -15,7 +16,7 @@ const getUsersListSchema = {
     email: emailSchema.optional(),
     createdAt: dateRangeSchema.optional(),
     phone: phoneSchema.optional(),
-    isActive: z.boolean().default(true),
+    isActive: queryBooleanSchema.default(true),
   }),
 };
 
