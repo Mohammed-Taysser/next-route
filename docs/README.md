@@ -16,6 +16,7 @@ This folder is the pre-build documentation set for the Node implementation.
 - `docs/domain/STATE_MACHINES.md`: State transition rules for order/dispatchRequest/trip/availability.
 - `docs/domain/RIDER_SELECTION_AND_CONCURRENCY.md`: Rider selection strategies, nearest-rider approach, and race-condition mitigations.
 - `docs/contracts/SERIALIZER_GUIDE.md`: Standard pattern for building request/response serializers in Node.
+- `docs/reference/CODE_CONVENTIONS.md`: Module-level code conventions including the `*.projection.ts` placement pattern.
 - `docs/reference/ERROR_CATALOG.md`: Standard API error model and domain-specific error codes.
 - `docs/reference/ERROR_CODES_REFERENCE.md`: Flat grouped reference of all currently implemented error codes from source constants.
 - `docs/reference/RUNTIME_BEHAVIOR.md`: Runtime middleware/serialization behavior (request IDs, API version resolution, BigInt JSON conversion, response envelope, search defaults).
@@ -60,32 +61,33 @@ This folder is the pre-build documentation set for the Node implementation.
 8. Implement transitions from `docs/domain/STATE_MACHINES.md`.
 9. Implement rider dispatch rules from `docs/domain/RIDER_SELECTION_AND_CONCURRENCY.md`.
 10. Standardize API payload mapping with `docs/contracts/SERIALIZER_GUIDE.md`.
-11. Standardize failures with `docs/reference/ERROR_CATALOG.md`.
-12. Lock runtime response/middleware contracts from `docs/reference/RUNTIME_BEHAVIOR.md`.
-13. Validate delete dependency behavior with `docs/reference/DELETE_CONSTRAINT_VALIDATION.md`.
-14. Use `docs/reference/FK_DEPENDENCY_DISCOVERY.md` when you need dynamic FK/depth discovery beyond hard-coded validators.
-15. Implement audit middleware/storage/query policy from `docs/domain/AUDIT_LOGGING.md`.
-16. Implement queue/socket payloads from `docs/contracts/EVENT_CONTRACTS.md`.
-17. Configure runtime via `docs/operations/ENV_AND_CONFIG.md`.
-18. Implement localization middleware and message keys from `docs/domain/LOCALIZATION_I18N.md`.
-19. Apply versioning policy from `docs/contracts/API_VERSIONING.md`.
-20. Implement caching from `docs/domain/CACHING_LAYER.md`.
-21. Implement loyalty from `docs/domain/LOYALTY_PROGRAM.md`.
-22. Implement customer feedback from `docs/domain/CUSTOMER_FEEDBACK_SYSTEM.md`.
-23. Implement reporting and export behavior from `docs/domain/REPORTING_SYSTEM.md`.
-24. Implement metrics and alerting from `docs/operations/PERFORMANCE_MONITORING.md`.
-25. Define load gates from `docs/operations/PERFORMANCE_TESTING.md`.
-26. Execute validation via `docs/operations/TEST_STRATEGY.md`.
-27. Validate SLOs and capacity with `docs/operations/SLOS_AND_CAPACITY.md`.
-28. Use `docs/reference/SEQUENCE_DIAGRAMS.md` as flow reference while implementing modules.
-29. Track risks from `docs/operations/RISK_REGISTER.md`.
-30. Resolve open business questions and sign-offs from `docs/architecture/QA_BUSINESS_RULES.md`.
-31. Bootstrap dev/test datasets from `docs/domain/SEEDING.md`.
-32. Apply tenant isolation and migration rules from `docs/architecture/MULTI_TENANCY.md`.
-33. Apply DevOps, deployment, backup, and SSL docs: `docs/operations/DEVOPS.md`, `docs/operations/DEPLOYMENT_RUNBOOK.md`, `docs/operations/BACKUP_AND_RECOVERY.md`, `docs/operations/SSL_CONFIGURATION.md`.
-34. Use `docs/operations/TROUBLESHOOTING.md` during integration and incident triage.
-35. Use `docs/operations/SCRIPTS_ARCHIVE.md` for script-equivalent behavior specs.
-36. Import `docs/OPENAPI.yaml` directly into Postman when collection refresh is needed.
+11. Apply coding conventions from `docs/reference/CODE_CONVENTIONS.md`.
+12. Standardize failures with `docs/reference/ERROR_CATALOG.md`.
+13. Lock runtime response/middleware contracts from `docs/reference/RUNTIME_BEHAVIOR.md`.
+14. Validate delete dependency behavior with `docs/reference/DELETE_CONSTRAINT_VALIDATION.md`.
+15. Use `docs/reference/FK_DEPENDENCY_DISCOVERY.md` when you need dynamic FK/depth discovery beyond hard-coded validators.
+16. Implement audit middleware/storage/query policy from `docs/domain/AUDIT_LOGGING.md`.
+17. Implement queue/socket payloads from `docs/contracts/EVENT_CONTRACTS.md`.
+18. Configure runtime via `docs/operations/ENV_AND_CONFIG.md`.
+19. Implement localization middleware and message keys from `docs/domain/LOCALIZATION_I18N.md`.
+20. Apply versioning policy from `docs/contracts/API_VERSIONING.md`.
+21. Implement caching from `docs/domain/CACHING_LAYER.md`.
+22. Implement loyalty from `docs/domain/LOYALTY_PROGRAM.md`.
+23. Implement customer feedback from `docs/domain/CUSTOMER_FEEDBACK_SYSTEM.md`.
+24. Implement reporting and export behavior from `docs/domain/REPORTING_SYSTEM.md`.
+25. Implement metrics and alerting from `docs/operations/PERFORMANCE_MONITORING.md`.
+26. Define load gates from `docs/operations/PERFORMANCE_TESTING.md`.
+27. Execute validation via `docs/operations/TEST_STRATEGY.md`.
+28. Validate SLOs and capacity with `docs/operations/SLOS_AND_CAPACITY.md`.
+29. Use `docs/reference/SEQUENCE_DIAGRAMS.md` as flow reference while implementing modules.
+30. Track risks from `docs/operations/RISK_REGISTER.md`.
+31. Resolve open business questions and sign-offs from `docs/architecture/QA_BUSINESS_RULES.md`.
+32. Bootstrap dev/test datasets from `docs/domain/SEEDING.md`.
+33. Apply tenant isolation and migration rules from `docs/architecture/MULTI_TENANCY.md`.
+34. Apply DevOps, deployment, backup, and SSL docs: `docs/operations/DEVOPS.md`, `docs/operations/DEPLOYMENT_RUNBOOK.md`, `docs/operations/BACKUP_AND_RECOVERY.md`, `docs/operations/SSL_CONFIGURATION.md`.
+35. Use `docs/operations/TROUBLESHOOTING.md` during integration and incident triage.
+36. Use `docs/operations/SCRIPTS_ARCHIVE.md` for script-equivalent behavior specs.
+37. Import `docs/OPENAPI.yaml` directly into Postman when collection refresh is needed.
 
 ## Glossary
 

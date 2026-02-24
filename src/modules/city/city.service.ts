@@ -11,6 +11,7 @@ import {
   GetCityListOptions,
   UpdateCityOptions,
 } from './city.type';
+import { cityDetailProjection, cityListProjection } from './city.projection';
 import { buildCityFilters } from './city.utils';
 
 class CityService {
@@ -39,13 +40,14 @@ class CityService {
         take: limit,
         orderBy: { createdAt: 'desc' },
         where,
+        select: cityListProjection,
       }),
       prisma.city.count({ where }),
     ]);
   }
 
   async getCityById(id: bigint) {
-    return prisma.city.findUnique({ where: { id } });
+    return prisma.city.findUnique({ where: { id }, select: cityDetailProjection });
   }
 
   async getCityByIdOrThrow(id: bigint) {
@@ -64,6 +66,7 @@ class CityService {
         name: data.name,
         isActive: data.isActive,
       },
+      select: cityDetailProjection,
     });
   }
 
@@ -77,6 +80,7 @@ class CityService {
         name: data.name,
         isActive: data.isActive,
       },
+      select: cityDetailProjection,
     });
   }
 
@@ -85,7 +89,7 @@ class CityService {
     await this.getCityByIdOrThrow(id);
     await this.validateCityCanDelete(id);
 
-    return prisma.city.delete({ where: { id } });
+    return prisma.city.delete({ where: { id }, select: cityDetailProjection });
   }
 
   async validateCityCanDelete(cityId: bigint) {

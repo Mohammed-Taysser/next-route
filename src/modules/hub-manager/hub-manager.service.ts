@@ -12,6 +12,7 @@ import {
   HubManagerQueryFilter,
   UpdateHubManagerOptions,
 } from './hub-manager.type';
+import { hubManagerDetailProjection, hubManagerListProjection } from './hub-manager.projection';
 import { buildHubManagerFilters } from './hub-manager.utils';
 
 class HubManagerService {
@@ -46,22 +47,36 @@ class HubManagerService {
 
     const where = buildHubManagerFilters(filters);
 
-    return prisma.$transaction([
-      prisma.hubManager.findMany({
-        skip,
-        take: limit,
-        orderBy: { createdAt: 'desc' },
-        where,
-        include: {
-          user: true,
-        },
-      }),
-      prisma.hubManager.count({ where }),
-    ]);
+    return prisma
+      .$transaction([
+        prisma.hubManager.findMany({
+          skip,
+          take: limit,
+          orderBy: { createdAt: 'desc' },
+          where,
+          select: hubManagerListProjection,
+        }),
+        prisma.hubManager.count({ where }),
+      ])
+      .then(
+        ([hubManagers, total]) =>
+          [
+            hubManagers.map((hubManager) => ({
+              id: hubManager.id,
+              userId: hubManager.userId,
+              name: hubManager.user.name,
+              email: hubManager.user.email,
+              phone: hubManager.user.phone,
+              isActive: hubManager.user.isActive,
+              createdAt: hubManager.createdAt,
+            })),
+            total,
+          ] as const
+      );
   }
 
   async getHubManagerById(id: bigint) {
-    return prisma.hubManager.findUnique({ where: { id } });
+    return prisma.hubManager.findUnique({ where: { id }, select: hubManagerDetailProjection });
   }
 
   async getHubManagerByIdOrThrow(id: bigint) {
@@ -97,6 +112,7 @@ class HubManagerService {
         },
         hubs: { connect: data.hubIds.map((id) => ({ id })) },
       },
+      select: hubManagerDetailProjection,
     });
   }
 
@@ -124,6 +140,7 @@ class HubManagerService {
         },
         hubs: { set: data.hubIds.map((id) => ({ id })) },
       },
+      select: hubManagerDetailProjection,
     });
   }
 
@@ -131,7 +148,7 @@ class HubManagerService {
     const { id } = options;
     await this.getHubManagerByIdOrThrow(id);
 
-    return prisma.hubManager.delete({ where: { id } });
+    return prisma.hubManager.delete({ where: { id }, select: hubManagerDetailProjection });
   }
 
   async validateHubsExist(hubIds: bigint[]) {

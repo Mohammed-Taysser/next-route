@@ -36,6 +36,20 @@ Failure signature when this rule is missing:
 
 - `TypeError: Do not know how to serialize a BigInt`
 
+### 2.2 List vs Detail response profile (mandatory)
+
+Use two response profiles per resource:
+
+1. `list` endpoints: minimal fields for table/index usage.
+2. `getById` and mutation endpoints (`create`, `update`, `delete`): informative detail payload.
+
+Rules:
+
+1. List payload should avoid deep relation nesting and heavy objects.
+2. Detail payload can include related non-sensitive fields required by UI details/audit views.
+3. Never include sensitive fields (for example password hash) in either profile.
+4. Keep list/detail shapes stable and documented in OpenAPI.
+
 ## 3. Suggested folder structure
 
 ```text

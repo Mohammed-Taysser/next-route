@@ -12,6 +12,7 @@ import {
   OperatorQueryFilter,
   UpdateOperatorOptions,
 } from './operator.type';
+import { operatorDetailProjection, operatorListProjection } from './operator.projection';
 import { buildOperatorFilters } from './operator.utils';
 
 class OperatorService {
@@ -46,22 +47,36 @@ class OperatorService {
 
     const where = buildOperatorFilters(filters);
 
-    return prisma.$transaction([
-      prisma.operator.findMany({
-        skip,
-        take: limit,
-        orderBy: { createdAt: 'desc' },
-        where,
-        include: {
-          user: true,
-        },
-      }),
-      prisma.operator.count({ where }),
-    ]);
+    return prisma
+      .$transaction([
+        prisma.operator.findMany({
+          skip,
+          take: limit,
+          orderBy: { createdAt: 'desc' },
+          where,
+          select: operatorListProjection,
+        }),
+        prisma.operator.count({ where }),
+      ])
+      .then(
+        ([operators, total]) =>
+          [
+            operators.map((operator) => ({
+              id: operator.id,
+              userId: operator.userId,
+              name: operator.user.name,
+              email: operator.user.email,
+              phone: operator.user.phone,
+              isActive: operator.user.isActive,
+              createdAt: operator.createdAt,
+            })),
+            total,
+          ] as const
+      );
   }
 
   async getOperatorById(id: bigint) {
-    return prisma.operator.findUnique({ where: { id } });
+    return prisma.operator.findUnique({ where: { id }, select: operatorDetailProjection });
   }
 
   async getOperatorByIdOrThrow(id: bigint) {
@@ -91,6 +106,7 @@ class OperatorService {
           },
         },
       },
+      select: operatorDetailProjection,
     });
   }
 
@@ -116,6 +132,7 @@ class OperatorService {
           },
         },
       },
+      select: operatorDetailProjection,
     });
   }
 
@@ -123,7 +140,7 @@ class OperatorService {
     const { id } = options;
     await this.getOperatorByIdOrThrow(id);
 
-    return prisma.operator.delete({ where: { id } });
+    return prisma.operator.delete({ where: { id }, select: operatorDetailProjection });
   }
 }
 

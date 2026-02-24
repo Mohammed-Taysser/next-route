@@ -9,6 +9,7 @@ import {
   GetDispatchRequestListOptions,
   DeleteDispatchRequestOptions,
 } from './dispatch-request.type';
+import { dispatchRequestDetailProjection, dispatchRequestListProjection } from './dispatch-request.projection';
 import { buildDispatchRequestFilters } from './dispatch-request.utils';
 
 class DispatchRequestService {
@@ -43,13 +44,17 @@ class DispatchRequestService {
         take: limit,
         orderBy: { createdAt: 'desc' },
         where,
+        select: dispatchRequestListProjection,
       }),
       prisma.dispatchRequest.count({ where }),
     ]);
   }
 
   async getDispatchRequestById(id: bigint) {
-    return prisma.dispatchRequest.findUnique({ where: { id } });
+    return prisma.dispatchRequest.findUnique({
+      where: { id },
+      select: dispatchRequestDetailProjection,
+    });
   }
 
   async getDispatchRequestByIdOrThrow(id: bigint) {
@@ -71,7 +76,7 @@ class DispatchRequestService {
     await this.getDispatchRequestByIdOrThrow(id);
     await this.validateDispatchRequestCanDelete(id);
 
-    return prisma.dispatchRequest.delete({ where: { id } });
+    return prisma.dispatchRequest.delete({ where: { id }, select: dispatchRequestDetailProjection });
   }
 
   async getDispatchRequestOrders(dispatchRequestId: bigint) {

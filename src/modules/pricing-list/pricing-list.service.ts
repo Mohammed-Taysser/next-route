@@ -11,6 +11,7 @@ import {
   PricingListQueryFilter,
   UpdatePricingListOptions,
 } from './pricing-list.type';
+import { pricingListDetailProjection, pricingListListProjection } from './pricing-list.projection';
 import { buildPricingListFilters } from './pricing-list.utils';
 
 class PricingListService {
@@ -37,13 +38,14 @@ class PricingListService {
         take: limit,
         orderBy: { createdAt: 'desc' },
         where,
+        select: pricingListListProjection,
       }),
       prisma.pricingList.count({ where }),
     ]);
   }
 
   async getPricingListById(id: bigint) {
-    return prisma.pricingList.findUnique({ where: { id } });
+    return prisma.pricingList.findUnique({ where: { id }, select: pricingListDetailProjection });
   }
 
   async getPricingListByIdOrThrow(id: bigint) {
@@ -78,18 +80,7 @@ class PricingListService {
           })),
         },
       },
-      include: {
-        zones: {
-          include: {
-            zone: {
-              select: {
-                id: true,
-                name: true,
-              },
-            },
-          },
-        },
-      },
+      select: pricingListDetailProjection,
     });
   }
 
@@ -126,18 +117,7 @@ class PricingListService {
             }
           : undefined,
       },
-      include: {
-        zones: {
-          include: {
-            zone: {
-              select: {
-                id: true,
-                name: true,
-              },
-            },
-          },
-        },
-      },
+      select: pricingListDetailProjection,
     });
   }
 
@@ -146,7 +126,7 @@ class PricingListService {
     await this.getPricingListByIdOrThrow(id);
     await this.validatePricingListCanDelete(id);
 
-    return prisma.pricingList.delete({ where: { id } });
+    return prisma.pricingList.delete({ where: { id }, select: pricingListDetailProjection });
   }
 
   async getPricingListZones(pricingListId: bigint) {

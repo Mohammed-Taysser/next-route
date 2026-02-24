@@ -10,6 +10,7 @@ import {
   OrderQueryFilter,
   UpdateOrderOptions,
 } from './order.type';
+import { orderDetailProjection, orderListProjection } from './order.projection';
 import { buildOrderFilters } from './order.utils';
 
 class OrderService {
@@ -40,13 +41,14 @@ class OrderService {
         take: limit,
         orderBy: { createdAt: 'desc' },
         where,
+        select: orderListProjection,
       }),
       prisma.order.count({ where }),
     ]);
   }
 
   async getOrderById(id: bigint) {
-    return prisma.order.findUnique({ where: { id } });
+    return prisma.order.findUnique({ where: { id }, select: orderDetailProjection });
   }
 
   async getOrderByIdOrThrow(id: bigint) {
@@ -74,6 +76,7 @@ class OrderService {
         deliveryFees: data.deliveryFees,
         orderAmount: data.orderAmount,
       },
+      select: orderDetailProjection,
     });
   }
 
@@ -104,6 +107,7 @@ class OrderService {
         deliveryFees: data.deliveryFees,
         orderAmount: data.orderAmount,
       },
+      select: orderDetailProjection,
     });
   }
 
@@ -111,7 +115,7 @@ class OrderService {
     const { id } = options;
     await this.getOrderByIdOrThrow(id);
 
-    return prisma.order.delete({ where: { id } });
+    return prisma.order.delete({ where: { id }, select: orderDetailProjection });
   }
 
   async validateStoreActive(storeId: bigint) {

@@ -5,6 +5,7 @@ import { errorCodes } from '@/shared/http/error-codes.constant';
 import deleteConstraintValidationService from '@/shared/services/delete-constraint-validation.service';
 import { StatusCodes } from 'http-status-codes';
 import { DeleteTripOptions, GetTripListOptions, TripQueryFilter } from './trip.type';
+import { tripDetailProjection, tripListProjection } from './trip.projection';
 import { buildTripFilters } from './trip.utils';
 
 class TripService {
@@ -34,13 +35,14 @@ class TripService {
         take: limit,
         orderBy: { createdAt: 'desc' },
         where,
+        select: tripListProjection,
       }),
       prisma.trip.count({ where }),
     ]);
   }
 
   async getTripById(id: bigint) {
-    return prisma.trip.findUnique({ where: { id } });
+    return prisma.trip.findUnique({ where: { id }, select: tripDetailProjection });
   }
 
   async getTripByIdOrThrow(id: bigint) {
@@ -58,7 +60,7 @@ class TripService {
     await this.getTripByIdOrThrow(id);
     await this.validateTripCanDelete(id);
 
-    return prisma.trip.delete({ where: { id } });
+    return prisma.trip.delete({ where: { id }, select: tripDetailProjection });
   }
 
   async getTripOrders(tripId: bigint) {

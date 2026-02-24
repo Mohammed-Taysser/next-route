@@ -12,6 +12,7 @@ import {
   HubQueryFilter,
   UpdateHubOptions,
 } from './hub.type';
+import { hubDetailProjection, hubListProjection } from './hub.projection';
 import { buildHubFilters } from './hub.utils';
 
 class HubService {
@@ -40,13 +41,14 @@ class HubService {
         take: limit,
         orderBy: { createdAt: 'desc' },
         where,
+        select: hubListProjection,
       }),
       prisma.hub.count({ where }),
     ]);
   }
 
   async getHubById(id: bigint) {
-    return prisma.hub.findUnique({ where: { id } });
+    return prisma.hub.findUnique({ where: { id }, select: hubDetailProjection });
   }
 
   async getHubByIdOrThrow(id: bigint) {
@@ -78,6 +80,7 @@ class HubService {
           })),
         },
       },
+      select: hubDetailProjection,
     });
   }
 
@@ -112,6 +115,7 @@ class HubService {
 
         zone: connectIfExists(data.zoneId),
       },
+      select: hubDetailProjection,
     });
   }
 
@@ -120,7 +124,7 @@ class HubService {
     await this.getHubByIdOrThrow(id);
     await this.validateHubCanDelete(id);
 
-    return prisma.hub.delete({ where: { id } });
+    return prisma.hub.delete({ where: { id }, select: hubDetailProjection });
   }
 
   async validateZonesExist(zoneIds: bigint[]) {

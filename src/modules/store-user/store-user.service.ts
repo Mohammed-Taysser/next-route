@@ -13,6 +13,7 @@ import {
   StoreUserQueryFilter,
   UpdateStoreUserOptions,
 } from './store-user.type';
+import { storeUserDetailProjection, storeUserListProjection } from './store-user.projection';
 import { buildStoreUserFilters } from './store-user.utils';
 
 class StoreUserService {
@@ -47,22 +48,37 @@ class StoreUserService {
 
     const where = buildStoreUserFilters(filters);
 
-    return prisma.$transaction([
-      prisma.storeUser.findMany({
-        skip,
-        take: limit,
-        orderBy: { createdAt: 'desc' },
-        where,
-        include: {
-          user: true,
-        },
-      }),
-      prisma.storeUser.count({ where }),
-    ]);
+    return prisma
+      .$transaction([
+        prisma.storeUser.findMany({
+          skip,
+          take: limit,
+          orderBy: { createdAt: 'desc' },
+          where,
+          select: storeUserListProjection,
+        }),
+        prisma.storeUser.count({ where }),
+      ])
+      .then(
+        ([storeUsers, total]) =>
+          [
+            storeUsers.map((storeUser) => ({
+              id: storeUser.id,
+              userId: storeUser.userId,
+              storeId: storeUser.storeId,
+              name: storeUser.user.name,
+              email: storeUser.user.email,
+              phone: storeUser.user.phone,
+              isActive: storeUser.user.isActive,
+              createdAt: storeUser.createdAt,
+            })),
+            total,
+          ] as const
+      );
   }
 
   async getStoreUserById(id: bigint) {
-    return prisma.storeUser.findUnique({ where: { id } });
+    return prisma.storeUser.findUnique({ where: { id }, select: storeUserDetailProjection });
   }
 
   async getStoreUserByIdOrThrow(id: bigint) {
@@ -101,6 +117,7 @@ class StoreUserService {
           },
         },
       },
+      select: storeUserDetailProjection,
     });
   }
 
@@ -132,6 +149,7 @@ class StoreUserService {
           },
         },
       },
+      select: storeUserDetailProjection,
     });
   }
 
@@ -139,7 +157,7 @@ class StoreUserService {
     const { id } = options;
     await this.getStoreUserByIdOrThrow(id);
 
-    return prisma.storeUser.delete({ where: { id } });
+    return prisma.storeUser.delete({ where: { id }, select: storeUserDetailProjection });
   }
 
   async validateStoreExist(storeId: bigint) {

@@ -26,6 +26,16 @@ import {
   UpdateRiderShiftOptions,
   UpdateRiderShiftOvertimeOptions,
 } from './rider.type';
+import {
+  riderDetailProjection,
+  riderListProjection,
+  riderShiftBreakDetailProjection,
+  riderShiftBreakListProjection,
+  riderShiftDetailProjection,
+  riderShiftListProjection,
+  riderShiftOvertimeDetailProjection,
+  riderShiftOvertimeListProjection,
+} from './rider.projection';
 import { buildRiderFilters } from './rider.utils';
 
 class RiderService {
@@ -64,22 +74,40 @@ class RiderService {
 
     const where = buildRiderFilters(filters);
 
-    return prisma.$transaction([
-      prisma.rider.findMany({
-        skip,
-        take: limit,
-        orderBy: { createdAt: 'desc' },
-        where,
-        include: {
-          user: true,
-        },
-      }),
-      prisma.rider.count({ where }),
-    ]);
+    return prisma
+      .$transaction([
+        prisma.rider.findMany({
+          skip,
+          take: limit,
+          orderBy: { createdAt: 'desc' },
+          where,
+          select: riderListProjection,
+        }),
+        prisma.rider.count({ where }),
+      ])
+      .then(
+        ([riders, total]) =>
+          [
+            riders.map((rider) => ({
+              id: rider.id,
+              userId: rider.userId,
+              hubId: rider.hubId,
+              hrCode: rider.hrCode,
+              isAvailable: rider.isAvailable,
+              hiringDate: rider.hiringDate,
+              name: rider.user.name,
+              email: rider.user.email,
+              phone: rider.user.phone,
+              isActive: rider.user.isActive,
+              createdAt: rider.createdAt,
+            })),
+            total,
+          ] as const
+      );
   }
 
   async getRiderById(id: bigint) {
-    return prisma.rider.findUnique({ where: { id } });
+    return prisma.rider.findUnique({ where: { id }, select: riderDetailProjection });
   }
 
   async getRiderByIdOrThrow(id: bigint) {
@@ -118,6 +146,7 @@ class RiderService {
           },
         },
       },
+      select: riderDetailProjection,
     });
   }
 
@@ -153,6 +182,7 @@ class RiderService {
           },
         },
       },
+      select: riderDetailProjection,
     });
   }
 
@@ -161,7 +191,7 @@ class RiderService {
     await this.getRiderByIdOrThrow(id);
     await this.validateRiderCanDelete(id);
 
-    return prisma.rider.delete({ where: { id } });
+    return prisma.rider.delete({ where: { id }, select: riderDetailProjection });
   }
 
   async createRiderShift(options: CreateRiderShiftOptions) {
@@ -177,6 +207,7 @@ class RiderService {
         endedAt: data.endedAt,
         duration: data.duration ?? this.getDurationInHours(data.startedAt, data.endedAt),
       },
+      select: riderShiftDetailProjection,
     });
   }
 
@@ -200,6 +231,7 @@ class RiderService {
         take: limit,
         orderBy: { createdAt: 'desc' },
         where,
+        select: riderShiftListProjection,
       }),
       prisma.riderShift.count({ where }),
     ]);
@@ -211,6 +243,7 @@ class RiderService {
         id: riderShiftId,
         riderId,
       },
+      select: riderShiftDetailProjection,
     });
   }
 
@@ -251,6 +284,7 @@ class RiderService {
             ? this.getDurationInHours(startedAt, endedAt)
             : undefined),
       },
+      select: riderShiftDetailProjection,
     });
   }
 
@@ -260,7 +294,10 @@ class RiderService {
     await this.getRiderShiftByIdOrThrow(riderId, riderShiftId);
     await this.validateRiderShiftCanDelete(riderShiftId);
 
-    return prisma.riderShift.delete({ where: { id: riderShiftId } });
+    return prisma.riderShift.delete({
+      where: { id: riderShiftId },
+      select: riderShiftDetailProjection,
+    });
   }
 
   async createRiderShiftOvertime(options: CreateRiderShiftOvertimeOptions) {
@@ -275,6 +312,7 @@ class RiderService {
         endedAt: data.endedAt,
         duration: data.duration ?? this.getDurationInHours(data.startedAt, data.endedAt),
       },
+      select: riderShiftOvertimeDetailProjection,
     });
   }
 
@@ -298,6 +336,7 @@ class RiderService {
         take: limit,
         orderBy: { createdAt: 'desc' },
         where,
+        select: riderShiftOvertimeListProjection,
       }),
       prisma.riderShiftOvertime.count({ where }),
     ]);
@@ -316,6 +355,7 @@ class RiderService {
           riderId,
         },
       },
+      select: riderShiftOvertimeDetailProjection,
     });
   }
 
@@ -366,6 +406,7 @@ class RiderService {
             ? this.getDurationInHours(startedAt, endedAt)
             : undefined),
       },
+      select: riderShiftOvertimeDetailProjection,
     });
   }
 
@@ -374,7 +415,10 @@ class RiderService {
 
     await this.getRiderShiftOvertimeByIdOrThrow(riderId, riderShiftId, riderShiftOvertimeId);
 
-    return prisma.riderShiftOvertime.delete({ where: { id: riderShiftOvertimeId } });
+    return prisma.riderShiftOvertime.delete({
+      where: { id: riderShiftOvertimeId },
+      select: riderShiftOvertimeDetailProjection,
+    });
   }
 
   async createRiderShiftBreak(options: CreateRiderShiftBreakOptions) {
@@ -389,6 +433,7 @@ class RiderService {
         endedAt: data.endedAt,
         duration: data.duration ?? this.getDurationInHours(data.startedAt, data.endedAt),
       },
+      select: riderShiftBreakDetailProjection,
     });
   }
 
@@ -412,6 +457,7 @@ class RiderService {
         take: limit,
         orderBy: { createdAt: 'desc' },
         where,
+        select: riderShiftBreakListProjection,
       }),
       prisma.riderShiftBreak.count({ where }),
     ]);
@@ -426,6 +472,7 @@ class RiderService {
           riderId,
         },
       },
+      select: riderShiftBreakDetailProjection,
     });
   }
 
@@ -476,6 +523,7 @@ class RiderService {
             ? this.getDurationInHours(startedAt, endedAt)
             : undefined),
       },
+      select: riderShiftBreakDetailProjection,
     });
   }
 
@@ -484,7 +532,10 @@ class RiderService {
 
     await this.getRiderShiftBreakByIdOrThrow(riderId, riderShiftId, riderShiftBreakId);
 
-    return prisma.riderShiftBreak.delete({ where: { id: riderShiftBreakId } });
+    return prisma.riderShiftBreak.delete({
+      where: { id: riderShiftBreakId },
+      select: riderShiftBreakDetailProjection,
+    });
   }
 
   async validateHubExist(hubId: bigint) {

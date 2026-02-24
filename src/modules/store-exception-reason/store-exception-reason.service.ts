@@ -10,6 +10,10 @@ import {
   StoreExceptionReasonQueryFilter,
   UpdateStoreExceptionReasonOptions,
 } from './store-exception-reason.type';
+import {
+  storeExceptionReasonDetailProjection,
+  storeExceptionReasonListProjection,
+} from './store-exception-reason.projection';
 import { buildStoreExceptionReasonFilters } from './store-exception-reason.utils';
 
 class StoreExceptionReasonService {
@@ -38,13 +42,17 @@ class StoreExceptionReasonService {
         take: limit,
         orderBy: { createdAt: 'desc' },
         where,
+        select: storeExceptionReasonListProjection,
       }),
       prisma.storeExceptionReason.count({ where }),
     ]);
   }
 
   async getStoreExceptionReasonById(id: bigint) {
-    return prisma.storeExceptionReason.findUnique({ where: { id } });
+    return prisma.storeExceptionReason.findUnique({
+      where: { id },
+      select: storeExceptionReasonDetailProjection,
+    });
   }
 
   async getStoreExceptionReasonByIdOrThrow(id: bigint) {
@@ -67,6 +75,7 @@ class StoreExceptionReasonService {
         name: data.name,
         isActive: data.isActive,
       },
+      select: storeExceptionReasonDetailProjection,
     });
   }
 
@@ -80,6 +89,7 @@ class StoreExceptionReasonService {
         name: data.name,
         isActive: data.isActive,
       },
+      select: storeExceptionReasonDetailProjection,
     });
   }
 
@@ -87,7 +97,10 @@ class StoreExceptionReasonService {
     const { id } = options;
     await this.getStoreExceptionReasonByIdOrThrow(id);
 
-    return prisma.storeExceptionReason.delete({ where: { id } });
+    return prisma.storeExceptionReason.delete({
+      where: { id },
+      select: storeExceptionReasonDetailProjection,
+    });
   }
 }
 

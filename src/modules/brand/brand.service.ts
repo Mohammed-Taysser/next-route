@@ -11,6 +11,7 @@ import {
   GetBrandListOptions,
   UpdateBrandOptions,
 } from './brand.type';
+import { brandDetailProjection, brandListProjection } from './brand.projection';
 import { buildBrandFilters } from './brand.utils';
 
 class BrandService {
@@ -39,13 +40,14 @@ class BrandService {
         take: limit,
         orderBy: { createdAt: 'desc' },
         where,
+        select: brandListProjection,
       }),
       prisma.brand.count({ where }),
     ]);
   }
 
   async getBrandById(id: bigint) {
-    return prisma.brand.findUnique({ where: { id } });
+    return prisma.brand.findUnique({ where: { id }, select: brandDetailProjection });
   }
 
   async getBrandByIdOrThrow(id: bigint) {
@@ -66,6 +68,7 @@ class BrandService {
         maxOrdersPerTrip: data.maxOrdersPerTrip,
         isReceiptRequired: data.isReceiptRequired,
       },
+      select: brandDetailProjection,
     });
   }
 
@@ -81,6 +84,7 @@ class BrandService {
         maxOrdersPerTrip: data.maxOrdersPerTrip,
         isReceiptRequired: data.isReceiptRequired,
       },
+      select: brandDetailProjection,
     });
   }
 
@@ -89,7 +93,7 @@ class BrandService {
     await this.getBrandByIdOrThrow(id);
     await this.validateBrandCanDelete(id);
 
-    return prisma.brand.delete({ where: { id } });
+    return prisma.brand.delete({ where: { id }, select: brandDetailProjection });
   }
 
   async validateBrandCanDelete(brandId: bigint) {

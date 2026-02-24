@@ -10,6 +10,10 @@ import {
   RiderExceptionReasonQueryFilter,
   UpdateRiderExceptionReasonOptions,
 } from './rider-exception-reason.type';
+import {
+  riderExceptionReasonDetailProjection,
+  riderExceptionReasonListProjection,
+} from './rider-exception-reason.projection';
 import { buildRiderExceptionReasonFilters } from './rider-exception-reason.utils';
 
 class RiderExceptionReasonService {
@@ -38,13 +42,17 @@ class RiderExceptionReasonService {
         take: limit,
         orderBy: { createdAt: 'desc' },
         where,
+        select: riderExceptionReasonListProjection,
       }),
       prisma.riderExceptionReason.count({ where }),
     ]);
   }
 
   async getRiderExceptionReasonById(id: bigint) {
-    return prisma.riderExceptionReason.findUnique({ where: { id } });
+    return prisma.riderExceptionReason.findUnique({
+      where: { id },
+      select: riderExceptionReasonDetailProjection,
+    });
   }
 
   async getRiderExceptionReasonByIdOrThrow(id: bigint) {
@@ -67,6 +75,7 @@ class RiderExceptionReasonService {
         name: data.name,
         isActive: data.isActive,
       },
+      select: riderExceptionReasonDetailProjection,
     });
   }
 
@@ -80,6 +89,7 @@ class RiderExceptionReasonService {
         name: data.name,
         isActive: data.isActive,
       },
+      select: riderExceptionReasonDetailProjection,
     });
   }
 
@@ -87,7 +97,10 @@ class RiderExceptionReasonService {
     const { id } = options;
     await this.getRiderExceptionReasonByIdOrThrow(id);
 
-    return prisma.riderExceptionReason.delete({ where: { id } });
+    return prisma.riderExceptionReason.delete({
+      where: { id },
+      select: riderExceptionReasonDetailProjection,
+    });
   }
 }
 

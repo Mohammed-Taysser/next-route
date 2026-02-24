@@ -11,6 +11,7 @@ import {
   PricingTemplateQueryFilter,
   UpdatePricingTemplateOptions,
 } from './pricing-template.type';
+import { pricingTemplateDetailProjection, pricingTemplateListProjection } from './pricing-template.projection';
 import { buildPricingTemplateFilters } from './pricing-template.utils';
 
 class PricingTemplateService {
@@ -39,13 +40,17 @@ class PricingTemplateService {
         take: limit,
         orderBy: { createdAt: 'desc' },
         where,
+        select: pricingTemplateListProjection,
       }),
       prisma.pricingTemplate.count({ where }),
     ]);
   }
 
   async getPricingTemplateById(id: bigint) {
-    return prisma.pricingTemplate.findUnique({ where: { id } });
+    return prisma.pricingTemplate.findUnique({
+      where: { id },
+      select: pricingTemplateDetailProjection,
+    });
   }
 
   async getPricingTemplateByIdOrThrow(id: bigint) {
@@ -79,18 +84,7 @@ class PricingTemplateService {
           })),
         },
       },
-      include: {
-        zones: {
-          include: {
-            zone: {
-              select: {
-                id: true,
-                name: true,
-              },
-            },
-          },
-        },
-      },
+      select: pricingTemplateDetailProjection,
     });
   }
 
@@ -122,18 +116,7 @@ class PricingTemplateService {
             }
           : undefined,
       },
-      include: {
-        zones: {
-          include: {
-            zone: {
-              select: {
-                id: true,
-                name: true,
-              },
-            },
-          },
-        },
-      },
+      select: pricingTemplateDetailProjection,
     });
   }
 
@@ -142,7 +125,7 @@ class PricingTemplateService {
     await this.getPricingTemplateByIdOrThrow(id);
     await this.validatePricingTemplateCanDelete(id);
 
-    return prisma.pricingTemplate.delete({ where: { id } });
+    return prisma.pricingTemplate.delete({ where: { id }, select: pricingTemplateDetailProjection });
   }
 
   async getPricingTemplateZones(pricingTemplateId: bigint) {

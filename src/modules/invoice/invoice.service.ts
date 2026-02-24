@@ -11,6 +11,7 @@ import {
   InvoiceQueryFilter,
   UpdateInvoiceOptions,
 } from './invoice.type';
+import { invoiceDetailProjection, invoiceListProjection } from './invoice.projection';
 import { buildInvoiceFilters } from './invoice.utils';
 
 class InvoiceService {
@@ -41,13 +42,14 @@ class InvoiceService {
         take: limit,
         orderBy: { createdAt: 'desc' },
         where,
+        select: invoiceListProjection,
       }),
       prisma.invoice.count({ where }),
     ]);
   }
 
   async getInvoiceById(id: bigint) {
-    return prisma.invoice.findUnique({ where: { id } });
+    return prisma.invoice.findUnique({ where: { id }, select: invoiceDetailProjection });
   }
 
   async getInvoiceByIdOrThrow(id: bigint) {
@@ -72,6 +74,7 @@ class InvoiceService {
         totalAmount: data.totalAmount,
         notes: data.notes,
       },
+      select: invoiceDetailProjection,
     });
   }
 
@@ -97,6 +100,7 @@ class InvoiceService {
         totalAmount: data.totalAmount,
         notes: data.notes,
       },
+      select: invoiceDetailProjection,
     });
   }
 
@@ -105,7 +109,7 @@ class InvoiceService {
     await this.getInvoiceByIdOrThrow(id);
     await this.validateInvoiceCanDelete(id);
 
-    return prisma.invoice.delete({ where: { id } });
+    return prisma.invoice.delete({ where: { id }, select: invoiceDetailProjection });
   }
 
   async validateOrdersExist(orderIds: bigint[]) {

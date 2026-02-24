@@ -13,6 +13,7 @@ import {
   GetBrandUserListOptions,
   UpdateBrandUserOptions,
 } from './brand-user.type';
+import { brandUserDetailProjection, brandUserListProjection } from './brand-user.projection';
 import { buildBrandUserFilters } from './brand-user.utils';
 
 class BrandUserService {
@@ -47,22 +48,37 @@ class BrandUserService {
 
     const where = buildBrandUserFilters(filters);
 
-    return prisma.$transaction([
-      prisma.brandUser.findMany({
-        skip,
-        take: limit,
-        orderBy: { createdAt: 'desc' },
-        where,
-        include: {
-          user: true,
-        },
-      }),
-      prisma.brandUser.count({ where }),
-    ]);
+    return prisma
+      .$transaction([
+        prisma.brandUser.findMany({
+          skip,
+          take: limit,
+          orderBy: { createdAt: 'desc' },
+          where,
+          select: brandUserListProjection,
+        }),
+        prisma.brandUser.count({ where }),
+      ])
+      .then(
+        ([brandUsers, total]) =>
+          [
+            brandUsers.map((brandUser) => ({
+              id: brandUser.id,
+              userId: brandUser.userId,
+              brandId: brandUser.brandId,
+              name: brandUser.user.name,
+              email: brandUser.user.email,
+              phone: brandUser.user.phone,
+              isActive: brandUser.user.isActive,
+              createdAt: brandUser.createdAt,
+            })),
+            total,
+          ] as const
+      );
   }
 
   async getBrandUserById(id: bigint) {
-    return prisma.brandUser.findUnique({ where: { id } });
+    return prisma.brandUser.findUnique({ where: { id }, select: brandUserDetailProjection });
   }
 
   async getBrandUserByIdOrThrow(id: bigint) {
@@ -106,6 +122,7 @@ class BrandUserService {
           },
         },
       },
+      select: brandUserDetailProjection,
     });
   }
 
@@ -145,6 +162,7 @@ class BrandUserService {
           },
         },
       },
+      select: brandUserDetailProjection,
     });
   }
 
@@ -152,7 +170,7 @@ class BrandUserService {
     const { id } = options;
     await this.getBrandUserByIdOrThrow(id);
 
-    return prisma.brandUser.delete({ where: { id } });
+    return prisma.brandUser.delete({ where: { id }, select: brandUserDetailProjection });
   }
 
   async validateBrandExist(brandId: bigint) {

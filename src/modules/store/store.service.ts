@@ -11,6 +11,7 @@ import {
   StoreQueryFilter,
   UpdateStoreOptions,
 } from './store.type';
+import { storeDetailProjection, storeListProjection } from './store.projection';
 import { buildStoreFilters } from './store.utils';
 
 class StoreService {
@@ -39,13 +40,14 @@ class StoreService {
         take: limit,
         orderBy: { createdAt: 'desc' },
         where,
+        select: storeListProjection,
       }),
       prisma.store.count({ where }),
     ]);
   }
 
   async getStoreById(id: bigint) {
-    return prisma.store.findUnique({ where: { id } });
+    return prisma.store.findUnique({ where: { id }, select: storeDetailProjection });
   }
 
   async getStoreByIdOrThrow(id: bigint) {
@@ -76,6 +78,7 @@ class StoreService {
         hubId: data.hubId,
         zoneId: data.zoneId,
       },
+      select: storeDetailProjection,
     });
   }
 
@@ -99,6 +102,7 @@ class StoreService {
       where: { id },
       data: {
         name: data.name,
+        phone: data.phone,
         isActive: data.isActive,
         maxOrders: data.maxOrders,
         latitude: data.latitude,
@@ -108,6 +112,7 @@ class StoreService {
         hubId: data.hubId,
         zoneId: data.zoneId,
       },
+      select: storeDetailProjection,
     });
   }
 
@@ -116,7 +121,7 @@ class StoreService {
     await this.getStoreByIdOrThrow(id);
     await this.validateStoreCanDelete(id);
 
-    return prisma.store.delete({ where: { id } });
+    return prisma.store.delete({ where: { id }, select: storeDetailProjection });
   }
 
   async validateBrandActive(brandId: bigint) {

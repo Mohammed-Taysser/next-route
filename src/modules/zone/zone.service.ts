@@ -12,6 +12,7 @@ import {
   ZoneCreateBody,
   ZoneQueryFilter,
 } from './zone.type';
+import { zoneDetailProjection, zoneListProjection } from './zone.projection';
 import { buildZoneFilters } from './zone.utils';
 
 class ZoneService {
@@ -40,13 +41,14 @@ class ZoneService {
         take: limit,
         orderBy: { createdAt: 'desc' },
         where,
+        select: zoneListProjection,
       }),
       prisma.zone.count({ where }),
     ]);
   }
 
   async getZoneById(id: bigint) {
-    return prisma.zone.findUnique({ where: { id } });
+    return prisma.zone.findUnique({ where: { id }, select: zoneDetailProjection });
   }
 
   async getZoneByIdOrThrow(id: bigint) {
@@ -68,6 +70,7 @@ class ZoneService {
         isActive: data.isActive,
         city: { connect: { id: data.cityId } },
       },
+      select: zoneDetailProjection,
     });
   }
 
@@ -86,6 +89,7 @@ class ZoneService {
         isActive: data.isActive,
         city: connectIfExists(data.cityId),
       },
+      select: zoneDetailProjection,
     });
   }
 
@@ -94,7 +98,7 @@ class ZoneService {
     await this.getZoneByIdOrThrow(id);
     await this.validateZoneCanDelete(id);
 
-    return prisma.zone.delete({ where: { id } });
+    return prisma.zone.delete({ where: { id }, select: zoneDetailProjection });
   }
 
   async validateCityActive(cityId: bigint) {

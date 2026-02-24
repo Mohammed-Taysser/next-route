@@ -11,6 +11,7 @@ import {
   GetCustomerListOptions,
   UpdateCustomerOptions,
 } from './customer.type';
+import { customerDetailProjection, customerListProjection } from './customer.projection';
 import { buildCustomerFilters } from './customer.utils';
 
 class CustomerService {
@@ -39,13 +40,14 @@ class CustomerService {
         take: limit,
         orderBy: { createdAt: 'desc' },
         where,
+        select: customerListProjection,
       }),
       prisma.customer.count({ where }),
     ]);
   }
 
   async getCustomerById(id: bigint) {
-    return prisma.customer.findUnique({ where: { id } });
+    return prisma.customer.findUnique({ where: { id }, select: customerDetailProjection });
   }
 
   async getCustomerByIdOrThrow(id: bigint) {
@@ -68,6 +70,7 @@ class CustomerService {
         longitude: data.longitude,
         address: data.address,
       },
+      select: customerDetailProjection,
     });
   }
 
@@ -80,10 +83,12 @@ class CustomerService {
       data: {
         name: data.name,
         isActive: data.isActive,
+        phone: data.phone,
         latitude: data.latitude,
         longitude: data.longitude,
         address: data.address,
       },
+      select: customerDetailProjection,
     });
   }
 
@@ -92,7 +97,7 @@ class CustomerService {
     await this.getCustomerByIdOrThrow(id);
     await this.validateCustomerCanDelete(id);
 
-    return prisma.customer.delete({ where: { id } });
+    return prisma.customer.delete({ where: { id }, select: customerDetailProjection });
   }
 
   async validateCustomerCanDelete(customerId: bigint) {
