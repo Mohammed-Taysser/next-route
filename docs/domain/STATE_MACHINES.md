@@ -13,13 +13,13 @@ Use this file as the source of truth for:
 
 Related docs:
 
-1. `docs/SEQUENCE_DIAGRAMS.md`
-2. `docs/RIDER_SELECTION_AND_CONCURRENCY.md`
-3. `docs/ERROR_CATALOG.md`
-4. `docs/RBAC_MATRIX.md`
-5. `docs/EVENT_CONTRACTS.md`
-6. `docs/SLOS_AND_CAPACITY.md`
-7. `docs/SERIALIZER_GUIDE.md`
+1. `docs/reference/SEQUENCE_DIAGRAMS.md`
+2. `docs/domain/RIDER_SELECTION_AND_CONCURRENCY.md`
+3. `docs/reference/ERROR_CATALOG.md`
+4. `docs/contracts/RBAC_MATRIX.md`
+5. `docs/contracts/EVENT_CONTRACTS.md`
+6. `docs/operations/SLOS_AND_CAPACITY.md`
+7. `docs/contracts/SERIALIZER_GUIDE.md`
 
 ## 2. Global Transition Rules
 
@@ -514,7 +514,7 @@ Use deterministic codes:
 
 Reference list:
 
-1. `docs/ERROR_CATALOG.md`
+1. `docs/reference/ERROR_CATALOG.md`
 
 ## 18. Atomic Dependent Updates
 
@@ -546,20 +546,20 @@ Use these defaults unless a module-level contract overrides them:
 
 Config source:
 
-1. `docs/ENV_AND_CONFIG.md`
+1. `docs/operations/ENV_AND_CONFIG.md`
 
 ## 21. Event and Audit Mapping by Transition
 
 For each successful transition:
 
-1. publish domain event listed in `docs/EVENT_CONTRACTS.md`
+1. publish domain event listed in `docs/contracts/EVENT_CONTRACTS.md`
 2. write audit log row from API/worker/system actor
 3. include `traceId`, `actorId`, `actorType`, `entityType`, `entityId`, `beforeState`, `afterState`
 
 Fail-closed rules:
 
 1. critical security transitions (`auth`, `mfa`, `switchUser`) fail if audit write fails
-2. business transitions may queue audit fallback only if explicitly approved in `docs/AUDIT_LOGGING.md`
+2. business transitions may queue audit fallback only if explicitly approved in `docs/domain/AUDIT_LOGGING.md`
 
 ## 22. Serializer and API Contract Requirements
 
@@ -568,7 +568,7 @@ To keep contract stability:
 1. serializer status fields must expose only machine-defined values
 2. endpoints must reject unknown state values before service execution
 3. response payloads must include terminal timestamps when applicable (`deliveredAt`, `endedAt`, `expiredAt`)
-4. transition errors must use the deterministic codes in `docs/ERROR_CATALOG.md`
+4. transition errors must use the deterministic codes in `docs/reference/ERROR_CATALOG.md`
 
 ## 23. Release Gate Checklist for State Changes
 
@@ -576,8 +576,8 @@ Before adding or changing any state:
 
 1. update this document first
 2. update `docs/OPENAPI.yaml` request/response enums
-3. update `docs/EVENT_CONTRACTS.md` event payload/state notes
-4. update `docs/PARITY_MATRIX.md` if behavior changed from baseline
+3. update `docs/contracts/EVENT_CONTRACTS.md` event payload/state notes
+4. update `docs/contracts/PARITY_MATRIX.md` if behavior changed from baseline
 5. add/adjust tests listed in Section 19
 
 ## 24. Coverage Matrix

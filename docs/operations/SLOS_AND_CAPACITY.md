@@ -2,9 +2,9 @@
 
 Related docs:
 
-1. `docs/STATE_MACHINES.md`
-2. `docs/PERFORMANCE_MONITORING.md`
-3. `docs/PERFORMANCE_TESTING.md`
+1. `docs/domain/STATE_MACHINES.md`
+2. `docs/operations/PERFORMANCE_MONITORING.md`
+3. `docs/operations/PERFORMANCE_TESTING.md`
 
 ## 1. Service Objectives
 
@@ -122,7 +122,7 @@ Core APIs:
 
 Execution and pass/fail policy reference:
 
-- `docs/PERFORMANCE_TESTING.md`
+- `docs/operations/PERFORMANCE_TESTING.md`
 
 ## 6. Performance Test Governance
 

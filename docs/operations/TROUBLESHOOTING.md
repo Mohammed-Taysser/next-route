@@ -6,18 +6,18 @@ This runbook covers:
 
 1. Platform failures (API/DB/Redis/worker/socket).
 2. Event delivery issues (queue + websocket).
-3. Business errors from `docs/ERROR_CATALOG.md`.
+3. Business errors from `docs/reference/ERROR_CATALOG.md`.
 
 Use this with:
 
-- `docs/EVENT_CONTRACTS.md`
-- `docs/ERROR_CATALOG.md`
-- `docs/AUDIT_LOGGING.md`
-- `docs/DEPLOYMENT_RUNBOOK.md`
-- `docs/PERFORMANCE_TESTING.md`
-- `docs/DEVOPS.md`
-- `docs/BACKUP_AND_RECOVERY.md`
-- `docs/SSL_CONFIGURATION.md`
+- `docs/contracts/EVENT_CONTRACTS.md`
+- `docs/reference/ERROR_CATALOG.md`
+- `docs/domain/AUDIT_LOGGING.md`
+- `docs/operations/DEPLOYMENT_RUNBOOK.md`
+- `docs/operations/PERFORMANCE_TESTING.md`
+- `docs/operations/DEVOPS.md`
+- `docs/operations/BACKUP_AND_RECOVERY.md`
+- `docs/operations/SSL_CONFIGURATION.md`
 
 ## 2. First 5 Minutes (Fast Triage)
 
@@ -71,7 +71,7 @@ Symptoms:
 
 Checks:
 
-1. verify env in `docs/ENV_AND_CONFIG.md`
+1. verify env in `docs/operations/ENV_AND_CONFIG.md`
 2. verify `DATABASE_URL`, `REDIS_URL`, `API_PREFIX`, `API_VERSION`, `API_VERSION_HEADER_NAME`
 3. verify stage selection (`APP_STAGE`/`NODE_ENV`) and expected `.env.{stage}` files exist.
 
@@ -117,7 +117,7 @@ Fix:
 
 1. restart workers
 2. inspect dead-letter/stalled job reasons before retry
-3. validate queue names from `docs/EVENT_CONTRACTS.md`
+3. validate queue names from `docs/contracts/EVENT_CONTRACTS.md`
 
 ## 4.4 Queue Running in Unexpected Inline Mode
 
@@ -162,7 +162,7 @@ Checks:
 
 1. rider socket connected and authenticated
 2. rider joined room `rider:{riderId}`
-3. event payload validated against `docs/EVENT_CONTRACTS.md`
+3. event payload validated against `docs/contracts/EVENT_CONTRACTS.md`
 
 Fix:
 
@@ -382,7 +382,7 @@ Use this table when API returns domain errors.
 
 Checks:
 
-1. role checks from `docs/RBAC_MATRIX.md`
+1. role checks from `docs/contracts/RBAC_MATRIX.md`
 2. object-level query filters by hub/store/brand
 
 Fix:
@@ -402,7 +402,7 @@ Checks:
 
 Fix:
 
-1. enforce version resolver precedence from `docs/API_VERSIONING.md`.
+1. enforce version resolver precedence from `docs/contracts/API_VERSIONING.md`.
 2. normalize and validate incoming version header format.
 3. return deterministic version errors (`API_VERSION_REQUIRED`, `API_VERSION_UNSUPPORTED`, `API_VERSION_MISMATCH`).
 4. always return `X-API-Version` response header for resolved version.
@@ -435,8 +435,8 @@ Checks:
 
 Fix:
 
-1. verify OAuth env values from `docs/ENV_AND_CONFIG.md`
-2. verify social flow contract from `docs/AUTH_AND_IDENTITY.md`
+1. verify OAuth env values from `docs/operations/ENV_AND_CONFIG.md`
+2. verify social flow contract from `docs/domain/AUTH_AND_IDENTITY.md`
 3. rotate invalid client secret and re-test callback/exchange endpoints
 
 ## 8.5 MFA Fails
@@ -451,8 +451,8 @@ Checks:
 
 Fix:
 
-1. verify MFA env values from `docs/ENV_AND_CONFIG.md`.
-2. verify MFA contract from `docs/AUTH_AND_IDENTITY.md`.
+1. verify MFA env values from `docs/operations/ENV_AND_CONFIG.md`.
+2. verify MFA contract from `docs/domain/AUTH_AND_IDENTITY.md`.
 3. issue new MFA challenge and retry verify/recovery.
 
 ## 8.6 Logged Device Tracking Fails
@@ -466,8 +466,8 @@ Checks:
 
 Fix:
 
-1. verify device tracking env values from `docs/ENV_AND_CONFIG.md`.
-2. verify contract from `docs/AUTH_AND_IDENTITY.md`.
+1. verify device tracking env values from `docs/operations/ENV_AND_CONFIG.md`.
+2. verify contract from `docs/domain/AUTH_AND_IDENTITY.md`.
 3. revalidate ownership check for revoke endpoints.
 
 ## 8.7 Cache Layer Fails or Returns Stale Data
@@ -481,8 +481,8 @@ Checks:
 
 Fix:
 
-1. verify cache env values from `docs/ENV_AND_CONFIG.md`.
-2. verify rules from `docs/CACHING_LAYER.md`.
+1. verify cache env values from `docs/operations/ENV_AND_CONFIG.md`.
+2. verify rules from `docs/domain/CACHING_LAYER.md`.
 3. rotate cache key prefix/version if schema shape changed.
 
 ## 8.8 Super Admin `switch-user` Fails
@@ -497,7 +497,7 @@ Checks:
 
 Fix:
 
-1. verify RBAC and impersonation decision from `docs/RBAC_MATRIX.md` and `docs/IMPLEMENTATION_DECISIONS.md`.
+1. verify RBAC and impersonation decision from `docs/contracts/RBAC_MATRIX.md` and `docs/architecture/IMPLEMENTATION_DECISIONS.md`.
 2. enforce request validation before auth token minting.
 3. deny cross-tenant impersonation unless explicitly enabled by multi-tenant policy.
 4. fail closed when audit write fails for switch-user action.
@@ -513,8 +513,8 @@ Checks:
 
 Fix:
 
-1. verify loyalty env values from `docs/ENV_AND_CONFIG.md`.
-2. verify loyalty contract from `docs/LOYALTY_PROGRAM.md`.
+1. verify loyalty env values from `docs/operations/ENV_AND_CONFIG.md`.
+2. verify loyalty contract from `docs/domain/LOYALTY_PROGRAM.md`.
 3. clear stale reward cache and retry redeem flow.
 
 ## 8.10 Customer Feedback Flows Fail
@@ -525,13 +525,13 @@ Checks:
 2. feedback submission is tied to eligible order status and authenticated owner scope.
 3. unique `(orderId,userId)` policy is enforced and conflict responses are deterministic.
 4. low-rating submissions enqueue `feedback-escalate` when threshold is met.
-5. resolve endpoint role checks follow `docs/RBAC_MATRIX.md`.
+5. resolve endpoint role checks follow `docs/contracts/RBAC_MATRIX.md`.
 
 Fix:
 
-1. verify feedback env values from `docs/ENV_AND_CONFIG.md`.
-2. verify feedback contract from `docs/CUSTOMER_FEEDBACK_SYSTEM.md`.
-3. verify queue/event payloads from `docs/EVENT_CONTRACTS.md`.
+1. verify feedback env values from `docs/operations/ENV_AND_CONFIG.md`.
+2. verify feedback contract from `docs/domain/CUSTOMER_FEEDBACK_SYSTEM.md`.
+3. verify queue/event payloads from `docs/contracts/EVENT_CONTRACTS.md`.
 4. replay failed moderation transitions with audit correlation checks.
 
 ## 8.11 Performance Monitoring Fails or Is Blind
@@ -546,8 +546,8 @@ Checks:
 
 Fix:
 
-1. verify monitoring env values from `docs/ENV_AND_CONFIG.md`.
-2. verify contracts from `docs/PERFORMANCE_MONITORING.md`.
+1. verify monitoring env values from `docs/operations/ENV_AND_CONFIG.md`.
+2. verify contracts from `docs/operations/PERFORMANCE_MONITORING.md`.
 3. validate scrape target config and relabel rules in monitoring stack.
 4. reduce query window/label dimensions for heavy summary endpoints.
 
@@ -563,8 +563,8 @@ Checks:
 
 Fix:
 
-1. verify reporting env values from `docs/ENV_AND_CONFIG.md`.
-2. verify contract from `docs/REPORTING_SYSTEM.md`.
+1. verify reporting env values from `docs/operations/ENV_AND_CONFIG.md`.
+2. verify contract from `docs/domain/REPORTING_SYSTEM.md`.
 3. inspect `report-export` worker logs with `reportJobId` correlation.
 4. reduce report range or split large exports for heavy datasets.
 
@@ -573,9 +573,9 @@ Fix:
 Checks:
 
 1. workload profile matches declared target (`smoke|baseline|stress|spike|soak`) and not a mixed custom run.
-2. seed profile matches expected dataset scale from `docs/PERFORMANCE_TESTING.md`.
+2. seed profile matches expected dataset scale from `docs/operations/PERFORMANCE_TESTING.md`.
 3. no concurrent deployment/config change occurred during run window.
-4. gate thresholds are loaded from the approved release profile and `docs/SLOS_AND_CAPACITY.md`.
+4. gate thresholds are loaded from the approved release profile and `docs/operations/SLOS_AND_CAPACITY.md`.
 5. infrastructure saturation (CPU/memory/network) is not masking application regressions.
 
 Fix:
@@ -602,7 +602,7 @@ Fix:
 2. pin deployment to known-good image digest and redeploy.
 3. validate `docker compose -f docker-compose.prod.yml config` before applying.
 4. run `nginx -t` and `pm2 status` on host, then reload services gracefully.
-5. update `docs/DEVOPS.md` and workflow templates when deploy policy changes.
+5. update `docs/operations/DEVOPS.md` and workflow templates when deploy policy changes.
 
 ## 8.15 Backup or Restore Fails
 
@@ -618,7 +618,7 @@ Fix:
 
 1. rerun failed backup component in isolation and capture new artifact checksum.
 2. rotate expired credentials/keys for encrypted backup destination access.
-3. validate restore on staging using documented process in `docs/BACKUP_AND_RECOVERY.md`.
+3. validate restore on staging using documented process in `docs/operations/BACKUP_AND_RECOVERY.md`.
 4. block risky deploy/migration until backup health is restored.
 5. open incident if two consecutive scheduled backup runs fail.
 
@@ -638,7 +638,7 @@ Fix:
 2. renew/reissue certificate and verify chain/intermediate files.
 3. ensure `SSL_CERT_PATH` and `SSL_CERT_KEY_PATH` are mounted/readable in container.
 4. verify redirect and health over HTTPS with `curl -I`.
-5. apply policy from `docs/SSL_CONFIGURATION.md` and rerun smoke checks.
+5. apply policy from `docs/operations/SSL_CONFIGURATION.md` and rerun smoke checks.
 
 ## 9. Production Incident Triage Order
 
@@ -648,7 +648,7 @@ Fix:
 4. worker health and restart loops
 5. DB lock waits / long transactions
 6. audit write failures and retry depth
-7. rollback decision from `docs/DEPLOYMENT_RUNBOOK.md`
+7. rollback decision from `docs/operations/DEPLOYMENT_RUNBOOK.md`
 
 ## 10. Diagnostic Commands
 

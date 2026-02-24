@@ -12,11 +12,11 @@ Define how the Node platform measures, exposes, and alerts on runtime performanc
 
 Reference specification:
 
-- `docs/SCRIPTS_ARCHIVE.md#2-mapping`
+- `docs/operations/SCRIPTS_ARCHIVE.md#2-mapping`
 
 Performance test execution and release gates:
 
-- `docs/PERFORMANCE_TESTING.md`
+- `docs/operations/PERFORMANCE_TESTING.md`
 
 ## 2. Scope
 
@@ -83,7 +83,7 @@ Admin/operator:
 3. metrics endpoint should never expose secrets or PII.
 4. performance summary endpoints are role-restricted (admin/operator/hub manager policy).
 5. metrics collection must be non-blocking for business paths.
-6. alert thresholds must map to `docs/SLOS_AND_CAPACITY.md`.
+6. alert thresholds must map to `docs/operations/SLOS_AND_CAPACITY.md`.
 
 ## 5. Metric Families
 

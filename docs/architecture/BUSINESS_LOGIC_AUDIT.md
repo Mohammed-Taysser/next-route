@@ -73,9 +73,9 @@ Reviewed modules:
 
 Before deleting legacy directory:
 
-1. Confirm `docs/ARD.md` is accepted.
-2. Confirm `docs/ERD.md` is accepted.
-3. Confirm `docs/API_CONTRACT_SNAPSHOT.md` is accepted.
+1. Confirm `docs/architecture/ARD.md` is accepted.
+2. Confirm `docs/architecture/ERD.md` is accepted.
+3. Confirm `docs/contracts/API_CONTRACT_SNAPSHOT.md` is accepted.
 4. Freeze unresolved contract decisions into `IMPLEMENTATION_DECISIONS.md`.
 5. Create Node contract tests from snapshot routes and filters.
 6. Keep one archive copy/tag of legacy backend until parity test suite passes.

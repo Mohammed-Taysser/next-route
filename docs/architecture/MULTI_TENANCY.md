@@ -105,7 +105,7 @@ Optional hard isolation:
 
 Related docs:
 
-1. `docs/AUTH_AND_IDENTITY.md`
+1. `docs/domain/AUTH_AND_IDENTITY.md`
 
 ## 7. Cross-Cutting Concerns
 
@@ -154,8 +154,8 @@ Related docs:
 
 Related docs:
 
-1. `docs/REPORTING_SYSTEM.md`
-2. `docs/AUDIT_LOGGING.md`
+1. `docs/domain/REPORTING_SYSTEM.md`
+2. `docs/domain/AUDIT_LOGGING.md`
 
 ## 9. Environment and Configuration
 

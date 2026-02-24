@@ -8,8 +8,8 @@ Use this guide for all modules: users, hubs, stores, prices, orders, requests, t
 
 Related docs:
 
-1. `docs/STATE_MACHINES.md`
-2. `docs/ERROR_CATALOG.md`
+1. `docs/domain/STATE_MACHINES.md`
+2. `docs/reference/ERROR_CATALOG.md`
 3. `docs/OPENAPI.yaml`
 
 ## 2. Serializer rules
@@ -266,7 +266,7 @@ Before merging a new serializer:
 ## 11. Response helper conventions
 
 1. Keep one shared success/pagination envelope helper to avoid response shape drift across modules.
-2. Ensure helper output stays aligned with OpenAPI and `docs/ERROR_CATALOG.md`.
+2. Ensure helper output stays aligned with OpenAPI and `docs/reference/ERROR_CATALOG.md`.
 3. For large export payloads, prefer async export jobs and streamed writers instead of in-memory full-array serialization.
 
 ## 12. Nested resource serialization pattern

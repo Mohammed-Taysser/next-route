@@ -42,7 +42,7 @@ Response rules:
 
 ## 2.1 State Machine Alignment
 
-1. Transition-related errors in this catalog are constrained by `docs/STATE_MACHINES.md`.
+1. Transition-related errors in this catalog are constrained by `docs/domain/STATE_MACHINES.md`.
 2. If endpoint behavior and state machine guards conflict, state machine guards are the source of truth and endpoint docs must be updated.
 
 ## 2.2 Error Handling Rules

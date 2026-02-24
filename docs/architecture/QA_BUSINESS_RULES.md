@@ -209,6 +209,6 @@ This file is intentionally broader than business logic only. It includes:
 Before implementation freeze:
 
 1. sort by `Answer provided = No` and resolve each item with owner + due date
-2. update final decisions in `docs/IMPLEMENTATION_DECISIONS.md`
-3. propagate approved decisions into `docs/ERD.md`, `docs/STATE_MACHINES.md`, `docs/ERROR_CATALOG.md`, and `docs/OPENAPI.yaml`
+2. update final decisions in `docs/architecture/IMPLEMENTATION_DECISIONS.md`
+3. propagate approved decisions into `docs/architecture/ERD.md`, `docs/domain/STATE_MACHINES.md`, `docs/reference/ERROR_CATALOG.md`, and `docs/OPENAPI.yaml`
 4. add tests for all `Yes` decisions labeled high-risk (auth, money, dispatch, audit, tenant isolation)

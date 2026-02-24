@@ -53,7 +53,7 @@ Nginx:
 1. Reverse proxy for API traffic.
 2. WebSocket upgrade support for Socket.IO.
 3. Forwarded headers for real client IP and proto.
-4. TLS termination and HTTPS redirect policy from `docs/SSL_CONFIGURATION.md`.
+4. TLS termination and HTTPS redirect policy from `docs/operations/SSL_CONFIGURATION.md`.
 
 PM2:
 
@@ -95,7 +95,7 @@ GitHub repository secrets:
 
 Server-side:
 
-1. `.env` aligned with `docs/ENV_AND_CONFIG.md`.
+1. `.env` aligned with `docs/operations/ENV_AND_CONFIG.md`.
 2. Docker and Docker Compose plugin installed.
 3. Target deploy path (default in workflow script: `/opt/next-route`).
 4. Stage file policy is defined (`.env.staging` and `.env.production` at minimum).
@@ -107,7 +107,7 @@ Server-side:
 2. CI validates quality gates.
 3. Deploy workflow builds/pushes image.
 4. Server pulls new tag and runs `docker compose -f docker-compose.prod.yml up -d`.
-5. Validate smoke checks from `docs/DEPLOYMENT_RUNBOOK.md`.
+5. Validate smoke checks from `docs/operations/DEPLOYMENT_RUNBOOK.md`.
 
 ## 8. Operational Notes
 
@@ -120,10 +120,10 @@ Server-side:
 
 ## 9. References
 
-1. `docs/DEPLOYMENT_RUNBOOK.md`
-2. `docs/ENV_AND_CONFIG.md`
-3. `docs/TEST_STRATEGY.md`
-4. `docs/TROUBLESHOOTING.md`
-5. `docs/BACKUP_AND_RECOVERY.md`
-6. `docs/SSL_CONFIGURATION.md`
-7. `docs/EVENT_CONTRACTS.md`
+1. `docs/operations/DEPLOYMENT_RUNBOOK.md`
+2. `docs/operations/ENV_AND_CONFIG.md`
+3. `docs/operations/TEST_STRATEGY.md`
+4. `docs/operations/TROUBLESHOOTING.md`
+5. `docs/operations/BACKUP_AND_RECOVERY.md`
+6. `docs/operations/SSL_CONFIGURATION.md`
+7. `docs/contracts/EVENT_CONTRACTS.md`

@@ -24,12 +24,12 @@ Out of scope:
 
 Reference specification:
 
-- `docs/SCRIPTS_ARCHIVE.md#2-mapping`
+- `docs/operations/SCRIPTS_ARCHIVE.md#2-mapping`
 
 Related observability contract:
 
-- `docs/PERFORMANCE_MONITORING.md`
-- `docs/REPORTING_SYSTEM.md`
+- `docs/operations/PERFORMANCE_MONITORING.md`
+- `docs/domain/REPORTING_SYSTEM.md`
 
 ## 3. Design
 

@@ -114,7 +114,7 @@ Example mount pattern:
 
 ## 10. References
 
-1. `docs/DEVOPS.md`
-2. `docs/DEPLOYMENT_RUNBOOK.md`
-3. `docs/ENV_AND_CONFIG.md`
-4. `docs/TROUBLESHOOTING.md`
+1. `docs/operations/DEVOPS.md`
+2. `docs/operations/DEPLOYMENT_RUNBOOK.md`
+3. `docs/operations/ENV_AND_CONFIG.md`
+4. `docs/operations/TROUBLESHOOTING.md`

@@ -30,7 +30,7 @@ Use this file to lock contract/business decisions before coding.
 
 - Status: Decided
 - Question: Exact allowed transitions and actor restrictions by role.
-- Decision: Enforce `pending -> picked -> onTheWay -> delivered|returned`; allow role-restricted transitions only (`rider`, `storeUser`, `operator`, `admin`, `superAdmin`) per `docs/STATE_MACHINES.md`.
+- Decision: Enforce `pending -> picked -> onTheWay -> delivered|returned`; allow role-restricted transitions only (`rider`, `storeUser`, `operator`, `admin`, `superAdmin`) per `docs/domain/STATE_MACHINES.md`.
 - Reasoning: Locks deterministic state machine behavior and prevents ambiguous or unsafe transitions.
 - Date: 2026-02-19
 
@@ -46,7 +46,7 @@ Use this file to lock contract/business decisions before coding.
 
 - Status: Decided
 - Question: Which actions are fail-closed on audit write failure, and what retention period is mandatory?
-- Decision: Keep fail-closed for critical mutations defined in `docs/AUDIT_LOGGING.md`; retain hot audit data for `180` days minimum.
+- Decision: Keep fail-closed for critical mutations defined in `docs/domain/AUDIT_LOGGING.md`; retain hot audit data for `180` days minimum.
 - Reasoning: Balances compliance/forensics needs with operational practicality and existing config defaults.
 - Date: 2026-02-19
 
@@ -87,7 +87,7 @@ Use this file to lock contract/business decisions before coding.
 - Status: Decided
 - Question: What TTL per namespace is mandatory, and which mutations trigger invalidation events?
 - Decision: Use TTLs `analytics=30s`, `lookup=5m`, `reports=2m`, `negative=15s`; invalidate directly in API post-commit mutation handlers (API-only cache phase).
-- Reasoning: Consistent with `docs/CACHING_LAYER.md` and avoids queue/worker dependency for cache correctness in v1.
+- Reasoning: Consistent with `docs/domain/CACHING_LAYER.md` and avoids queue/worker dependency for cache correctness in v1.
 - Date: 2026-02-19
 
 ## Decision 012 - Loyalty Accrual and Redemption Policy
@@ -110,7 +110,7 @@ Use this file to lock contract/business decisions before coding.
 
 - Status: Decided
 - Question: What metric label policy, scrape protection, trace sampling ratio, and alert thresholds are mandatory per environment?
-- Decision: Enforce low-cardinality labels only, protect `/metrics` by network and optional scrape token, trace sampling `dev=1.0`, `staging=0.2`, `prod=0.1`, and use baseline alerts from `docs/PERFORMANCE_MONITORING.md`/`docs/SLOS_AND_CAPACITY.md`.
+- Decision: Enforce low-cardinality labels only, protect `/metrics` by network and optional scrape token, trace sampling `dev=1.0`, `staging=0.2`, `prod=0.1`, and use baseline alerts from `docs/operations/PERFORMANCE_MONITORING.md`/`docs/operations/SLOS_AND_CAPACITY.md`.
 - Reasoning: Ensures observability quality without uncontrolled metric cost or trace volume.
 - Date: 2026-02-19
 

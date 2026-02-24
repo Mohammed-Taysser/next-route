@@ -2,7 +2,7 @@
 
 State machine reference:
 
-1. `docs/STATE_MACHINES.md`
+1. `docs/domain/STATE_MACHINES.md`
 2. rider eligibility, dispatch request acceptance, and trip-end behavior must follow the dispatchRequest/trip/availability machines.
 
 ## 1. Current selection behavior (from extracted logic)
@@ -52,7 +52,7 @@ LIMIT $4;
 
 ## 3. Recommended selection strategy
 
-Use one of these strategies and lock it in `docs/IMPLEMENTATION_DECISIONS.md`:
+Use one of these strategies and lock it in `docs/architecture/IMPLEMENTATION_DECISIONS.md`:
 
 1. Queue only
    - order by `turn`

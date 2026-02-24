@@ -20,7 +20,7 @@ Environment files are loaded with `dotenv-flow` using stage-aware precedence.
 
 Reference specification:
 
-- `docs/SCRIPTS_ARCHIVE.md#2-mapping`
+- `docs/operations/SCRIPTS_ARCHIVE.md#2-mapping`
 
 Stage:
 

@@ -11,7 +11,7 @@ Define the reporting subsystem contract for the Node API:
 
 Reference specification:
 
-- `docs/SCRIPTS_ARCHIVE.md#2-mapping`
+- `docs/operations/SCRIPTS_ARCHIVE.md#2-mapping`
 
 ## 2. Scope
 

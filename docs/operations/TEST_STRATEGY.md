@@ -37,7 +37,7 @@ Tools:
 
 Scope:
 
-- endpoints from `docs/API_CONTRACT_SNAPSHOT.md`
+- endpoints from `docs/contracts/API_CONTRACT_SNAPSHOT.md`
 - request/response shape and status codes
 - query filters and pagination shape
 
@@ -71,12 +71,12 @@ Tools:
 
 Execution contract:
 
-- `docs/PERFORMANCE_TESTING.md`
+- `docs/operations/PERFORMANCE_TESTING.md`
 
 ## 2.6 Performance gate evaluation
 
-1. Use deterministic thresholds aligned with `docs/SLOS_AND_CAPACITY.md`.
-2. Evaluate scenario outputs using the deterministic gates in `docs/PERFORMANCE_TESTING.md`.
+1. Use deterministic thresholds aligned with `docs/operations/SLOS_AND_CAPACITY.md`.
+2. Evaluate scenario outputs using the deterministic gates in `docs/operations/PERFORMANCE_TESTING.md`.
 3. Persist run metadata (environment, commit SHA, seed profile) with artifacts.
 
 ## 2.7 API test harness conventions

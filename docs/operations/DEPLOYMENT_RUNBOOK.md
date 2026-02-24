@@ -6,17 +6,17 @@ Standard deployment and rollback procedure for the Node backend.
 
 Related baseline:
 
-- `docs/DEVOPS.md`
-- `docs/BACKUP_AND_RECOVERY.md`
-- `docs/SSL_CONFIGURATION.md`
+- `docs/operations/DEVOPS.md`
+- `docs/operations/BACKUP_AND_RECOVERY.md`
+- `docs/operations/SSL_CONFIGURATION.md`
 
 ## 2. Preconditions
 
 1. All CI checks are green.
 2. Migrations are reviewed and backward-compatible.
-3. `docs/IMPLEMENTATION_DECISIONS.md` has no unresolved critical decisions.
+3. `docs/architecture/IMPLEMENTATION_DECISIONS.md` has no unresolved critical decisions.
 4. Staging smoke tests passed.
-5. Latest required performance profiles passed (`baseline` and pre-release profiles per `docs/PERFORMANCE_TESTING.md`).
+5. Latest required performance profiles passed (`baseline` and pre-release profiles per `docs/operations/PERFORMANCE_TESTING.md`).
 6. Latest GitHub Actions CI workflow run is green for release commit.
 7. Latest scheduled backup completed successfully and restore point is verified.
 8. TLS certificate is valid and not near expiry for production domain.
@@ -95,7 +95,7 @@ Abort thresholds:
 5. Re-run smoke checks on rolled-back version.
 6. Publish incident update and next-action plan.
 7. Pin previous image digest/tag and redeploy via the same workflow path.
-8. If app rollback is insufficient, execute restore process from `docs/BACKUP_AND_RECOVERY.md`.
+8. If app rollback is insufficient, execute restore process from `docs/operations/BACKUP_AND_RECOVERY.md`.
 
 ## 8. Data Transition Safety
 

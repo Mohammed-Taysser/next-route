@@ -2,7 +2,7 @@
 
 State machine reference:
 
-1. `docs/STATE_MACHINES.md`
+1. `docs/domain/STATE_MACHINES.md`
 2. Sequence diagrams show runtime flow order; final transition legality is governed by state machine guards.
 
 ## 1. Dispatch Request and Accept

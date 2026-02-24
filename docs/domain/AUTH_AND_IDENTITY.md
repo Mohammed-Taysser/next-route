@@ -236,8 +236,8 @@ Rules:
 
 Reference:
 
-1. `docs/ERROR_CATALOG.md`
-2. `docs/TROUBLESHOOTING.md`
+1. `docs/reference/ERROR_CATALOG.md`
+2. `docs/operations/TROUBLESHOOTING.md`
 
 ## 9. Configuration Matrix (Grouped)
 
@@ -283,7 +283,7 @@ Reference:
 
 Reference:
 
-1. `docs/ENV_AND_CONFIG.md`
+1. `docs/operations/ENV_AND_CONFIG.md`
 
 ## 10. Audit Logging Contract
 
@@ -319,7 +319,7 @@ Required audit fields:
 
 Reference:
 
-1. `docs/AUDIT_LOGGING.md`
+1. `docs/domain/AUDIT_LOGGING.md`
 
 ## 11. Test Checklist (Categorized)
 
@@ -348,8 +348,8 @@ Reference:
 
 ## 12. Operational Notes
 
-1. keep this document in sync with `docs/ERROR_CATALOG.md` and `docs/ENV_AND_CONFIG.md`.
+1. keep this document in sync with `docs/reference/ERROR_CATALOG.md` and `docs/operations/ENV_AND_CONFIG.md`.
 2. if any auth endpoint contract changes, update:
-   - `docs/API_CONTRACT_SNAPSHOT.md`
+   - `docs/contracts/API_CONTRACT_SNAPSHOT.md`
    - `docs/OPENAPI.yaml`
-   - `docs/PARITY_MATRIX.md`
+   - `docs/contracts/PARITY_MATRIX.md`

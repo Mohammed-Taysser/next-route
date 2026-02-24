@@ -4,7 +4,7 @@
 
 Track parity between:
 
-1. `docs/API_CONTRACT_SNAPSHOT.md` (business contract reference)
+1. `docs/contracts/API_CONTRACT_SNAPSHOT.md` (business contract reference)
 2. `docs/OPENAPI.yaml` (implementation contract baseline)
 
 This matrix is prefilled to show current alignment and gaps before implementation starts.
@@ -136,7 +136,7 @@ Mark done when:
 
 1. all 26 explicit missing endpoints are added or intentionally deprecated with decision references
 2. all 23 path-only resource families have explicit method contracts in OpenAPI
-3. `docs/IMPLEMENTATION_DECISIONS.md` pending items tied to endpoint changes are resolved
+3. `docs/architecture/IMPLEMENTATION_DECISIONS.md` pending items tied to endpoint changes are resolved
 4. this matrix status moves from `Partial` to `Complete`
 
 ## 10. Recent Parity Notes

@@ -150,7 +150,7 @@ Validation:
 ## 9.4 Production cut-in after restore
 
 1. Keep application in maintenance/read-only mode until validation passes.
-2. Run smoke checks from `docs/DEPLOYMENT_RUNBOOK.md`.
+2. Run smoke checks from `docs/operations/DEPLOYMENT_RUNBOOK.md`.
 3. Re-enable workers and realtime services gradually.
 
 ## 10. Verification and Drill Policy
@@ -177,7 +177,7 @@ If restore fails:
 
 ## 12. References
 
-1. `docs/DEPLOYMENT_RUNBOOK.md`
-2. `docs/DEVOPS.md`
-3. `docs/ENV_AND_CONFIG.md`
-4. `docs/TROUBLESHOOTING.md`
+1. `docs/operations/DEPLOYMENT_RUNBOOK.md`
+2. `docs/operations/DEVOPS.md`
+3. `docs/operations/ENV_AND_CONFIG.md`
+4. `docs/operations/TROUBLESHOOTING.md`

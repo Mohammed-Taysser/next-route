@@ -4,7 +4,7 @@
 
 Define the performance test contract for the Node platform so every release is validated with the same workload model, thresholds, and pass/fail criteria.
 
-This complements `docs/PERFORMANCE_MONITORING.md` (runtime observability) and `docs/SLOS_AND_CAPACITY.md` (target service levels).
+This complements `docs/operations/PERFORMANCE_MONITORING.md` (runtime observability) and `docs/operations/SLOS_AND_CAPACITY.md` (target service levels).
 
 ## 2. Scope
 
@@ -48,7 +48,7 @@ Primary tools:
 1. `k6` for HTTP scenarios and thresholds.
 2. `Artillery` for socket/connections soak tests (optional if k6 websocket coverage is sufficient).
 3. `prometheus` + `grafana` for runtime correlation during test windows.
-4. deterministic gate evaluation based on this doc thresholds and `docs/TEST_STRATEGY.md`.
+4. deterministic gate evaluation based on this doc thresholds and `docs/operations/TEST_STRATEGY.md`.
 
 ## 5. Data Profile (Seed Baseline)
 
@@ -62,7 +62,7 @@ Use deterministic seed data before baseline/stress/soak tests:
 6. loyalty accounts: >= 2000
 7. feedback records: >= 10000
 
-Reference: `docs/SEEDING.md`.
+Reference: `docs/domain/SEEDING.md`.
 
 ## 6. Workload Profiles
 
@@ -95,7 +95,7 @@ Profile:
 
 Gate:
 
-- meets SLO thresholds from `docs/SLOS_AND_CAPACITY.md`
+- meets SLO thresholds from `docs/operations/SLOS_AND_CAPACITY.md`
 
 ## 6.3 `stress`
 
@@ -248,8 +248,8 @@ When gates fail:
 
 ## 12. References
 
-- `docs/SLOS_AND_CAPACITY.md`
-- `docs/PERFORMANCE_MONITORING.md`
-- `docs/TEST_STRATEGY.md`
-- `docs/DEPLOYMENT_RUNBOOK.md`
-- `docs/TROUBLESHOOTING.md`
+- `docs/operations/SLOS_AND_CAPACITY.md`
+- `docs/operations/PERFORMANCE_MONITORING.md`
+- `docs/operations/TEST_STRATEGY.md`
+- `docs/operations/DEPLOYMENT_RUNBOOK.md`
+- `docs/operations/TROUBLESHOOTING.md`

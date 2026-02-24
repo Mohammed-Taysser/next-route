@@ -5,7 +5,7 @@
 This plan is based on business logic extracted from the existing backend and Postman contracts.
 Target: implement the same behavior in Node.js + TypeScript.
 Non-goal: rebuilding or depending on the previous framework stack.
-State transition source of truth: `docs/STATE_MACHINES.md`.
+State transition source of truth: `docs/domain/STATE_MACHINES.md`.
 
 ## 2) Extracted system data (needed for implementation)
 
@@ -366,7 +366,7 @@ Feature groups this implementation plan must cover end-to-end:
 
 2. Cross-cutting behavior
    - rider queue + shift scheduling
-   - state machines (`order`, `request`, `trip`, availability, auth session, MFA, switch-user, reporting jobs) from `docs/STATE_MACHINES.md`
+   - state machines (`order`, `request`, `trip`, availability, auth session, MFA, switch-user, reporting jobs) from `docs/domain/STATE_MACHINES.md`
    - object-level RBAC scope rules
    - standardized error catalog
    - unified audit logging (`api`, `worker`, `system`)
@@ -456,14 +456,14 @@ No coding tasks are included for the previous backend framework.
 ### Phase 5 - Orders lifecycle and audit logs
 
 - Goal: implement order state machine and return confirmation flow in Node.
-- Implement: order CRUD + filters, status transitions, rider/store reasons, confirm-order-return logic, order logs, receipt upload handling, route history endpoint, and strict audit writes for critical order mutations (all transition guards aligned with `docs/STATE_MACHINES.md`).
+- Implement: order CRUD + filters, status transitions, rider/store reasons, confirm-order-return logic, order logs, receipt upload handling, route history endpoint, and strict audit writes for critical order mutations (all transition guards aligned with `docs/domain/STATE_MACHINES.md`).
 - Deliverables: order service with transition guards and audit tables.
 - Exit criteria: status transition matrix and log generation verified by tests.
 
 ### Phase 6 - Requests dispatch and trips orchestration
 
 - Goal: implement core dispatch workflow in Node.
-- Implement: request create -> trip create, pending orders endpoint excluding unexpired requested orders, notify-riders worker using queue turns, accept with atomic lock, trip end and reassignment flows, and worker audit for offer/timeout/accept/reassign decisions, all aligned with request/trip machine rules in `docs/STATE_MACHINES.md`.
+- Implement: request create -> trip create, pending orders endpoint excluding unexpired requested orders, notify-riders worker using queue turns, accept with atomic lock, trip end and reassignment flows, and worker audit for offer/timeout/accept/reassign decisions, all aligned with request/trip machine rules in `docs/domain/STATE_MACHINES.md`.
 - Deliverables: dispatch workers + trip orchestration APIs.
 - Exit criteria: no double-accept and no orphan trip/request states in load tests.
 

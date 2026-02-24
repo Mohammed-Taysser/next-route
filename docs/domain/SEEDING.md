@@ -14,9 +14,9 @@ Goals:
 
 Reference index:
 
-- `docs/SCRIPTS_ARCHIVE.md#2-mapping`
-- `docs/ERD.md` (tables + constraints)
-- section `Schema Constraints` in `docs/ERD.md`
+- `docs/operations/SCRIPTS_ARCHIVE.md#2-mapping`
+- `docs/architecture/ERD.md` (tables + constraints)
+- section `Schema Constraints` in `docs/architecture/ERD.md`
 
 ## 2. Seed Modes and Profiles
 
@@ -170,7 +170,7 @@ Seeded data should obey domain constraints:
 
 Seed profile must include deterministic RBAC bootstrap data when authz is enabled:
 
-1. permission catalog rows from `docs/RBAC_MATRIX.md` key grammar (`{action}:{module}`)
+1. permission catalog rows from `docs/contracts/RBAC_MATRIX.md` key grammar (`{action}:{module}`)
 2. permission groups/templates (`superAdmin`, `operationsManager`, `storeManager`, `supportManager`)
 3. role-to-group binding matrix with stable ids/keys
 4. optional direct user permission overrides for QA scenarios
