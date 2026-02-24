@@ -6,6 +6,7 @@ const buildZoneFilters = (filters: ZoneQueryFilter): Prisma.ZoneWhereInput => {
   const where: Prisma.ZoneWhereInput = {
     name: {
       contains: filters.name,
+      mode: 'insensitive',
     },
 
     cityId: filters.cityId,

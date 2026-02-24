@@ -8,6 +8,7 @@ const buildPricingTemplateFilters = (
   const where: Prisma.PricingTemplateWhereInput = {
     name: {
       contains: filters.name,
+      mode: 'insensitive',
     },
     isActive: filters.isActive,
     hubId: filters.hubId,

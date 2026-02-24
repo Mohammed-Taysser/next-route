@@ -1,7 +1,7 @@
 import prisma from '@/apps/prisma';
 import type { BasicListItem } from '@/shared/dto/list-options.dto';
-import { ApiError } from '@/shared/http/apiError.error';
-import { errorCodes } from '@/shared/http/errorCodes.constant';
+import { ApiError } from '@/shared/http/api-error.error';
+import { errorCodes } from '@/shared/http/error-codes.constant';
 import { StatusCodes } from 'http-status-codes';
 import {
   DeleteRiderExceptionReasonOptions,

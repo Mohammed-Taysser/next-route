@@ -1,7 +1,8 @@
 import prisma from '@/apps/prisma';
 import type { BasicListItem } from '@/shared/dto/list-options.dto';
-import { ApiError } from '@/shared/http/apiError.error';
-import { errorCodes } from '@/shared/http/errorCodes.constant';
+import { ApiError } from '@/shared/http/api-error.error';
+import { errorCodes } from '@/shared/http/error-codes.constant';
+import deleteConstraintValidationService from '@/shared/services/delete-constraint-validation.service';
 import { StatusCodes } from 'http-status-codes';
 import {
   DeleteStoreOptions,
@@ -113,6 +114,7 @@ class StoreService {
   async deleteStore(options: DeleteStoreOptions) {
     const { id } = options;
     await this.getStoreByIdOrThrow(id);
+    await this.validateStoreCanDelete(id);
 
     return prisma.store.delete({ where: { id } });
   }
@@ -188,6 +190,30 @@ class StoreService {
         StatusCodes.BAD_REQUEST
       );
     }
+
+    return true;
+  }
+
+  async validateStoreCanDelete(storeId: bigint) {
+    const [ordersCount, pricingListsCount, storeUsersCount, brandUsersCount] = await Promise.all([
+      prisma.order.count({ where: { storeId } }),
+      prisma.pricingList.count({ where: { storeId } }),
+      prisma.storeUser.count({ where: { storeId } }),
+      prisma.brandUser.count({
+        where: {
+          stores: {
+            some: { id: storeId },
+          },
+        },
+      }),
+    ]);
+
+    deleteConstraintValidationService.throwIfInUse('Store', storeId, [
+      { name: 'orders', count: ordersCount },
+      { name: 'pricingLists', count: pricingListsCount },
+      { name: 'storeUsers', count: storeUsersCount },
+      { name: 'brandUsers', count: brandUsersCount },
+    ]);
 
     return true;
   }

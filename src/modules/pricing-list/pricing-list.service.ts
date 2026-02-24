@@ -1,7 +1,8 @@
 import prisma from '@/apps/prisma';
 import type { BasicListItem } from '@/shared/dto/list-options.dto';
-import { ApiError } from '@/shared/http/apiError.error';
-import { errorCodes } from '@/shared/http/errorCodes.constant';
+import { ApiError } from '@/shared/http/api-error.error';
+import { errorCodes } from '@/shared/http/error-codes.constant';
+import deleteConstraintValidationService from '@/shared/services/delete-constraint-validation.service';
 import { StatusCodes } from 'http-status-codes';
 import {
   DeletePricingListOptions,
@@ -143,6 +144,7 @@ class PricingListService {
   async deletePricingList(options: DeletePricingListOptions) {
     const { id } = options;
     await this.getPricingListByIdOrThrow(id);
+    await this.validatePricingListCanDelete(id);
 
     return prisma.pricingList.delete({ where: { id } });
   }
@@ -241,6 +243,16 @@ class PricingListService {
         StatusCodes.BAD_REQUEST
       );
     }
+
+    return true;
+  }
+
+  async validatePricingListCanDelete(pricingListId: bigint) {
+    const zonesCount = await prisma.pricingListZone.count({ where: { pricingListId } });
+
+    deleteConstraintValidationService.throwIfInUse('PricingList', pricingListId, [
+      { name: 'zones', count: zonesCount },
+    ]);
 
     return true;
   }

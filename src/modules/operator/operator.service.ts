@@ -1,9 +1,9 @@
 import prisma from '@/apps/prisma';
 import type { BasicListItem } from '@/shared/dto/list-options.dto';
-import { ApiError } from '@/shared/http/apiError.error';
-import { errorCodes } from '@/shared/http/errorCodes.constant';
+import { ApiError } from '@/shared/http/api-error.error';
+import { errorCodes } from '@/shared/http/error-codes.constant';
 import tokenService from '@/shared/services/token.service';
-import userValidationService from '@/shared/services/userValidation.service';
+import userService from '@/shared/services/user.service';
 import { StatusCodes } from 'http-status-codes';
 import {
   DeleteOperatorOptions,
@@ -75,7 +75,7 @@ class OperatorService {
   }
 
   async createOperator(data: OperatorCreateBody) {
-    await userValidationService.validateCreateUserEmailUnique(data.email);
+    await userService.validateCreateUserEmailUnique(data.email);
 
     const hashedPassword = await tokenService.hash(data.password);
 
@@ -96,7 +96,14 @@ class OperatorService {
 
   async updateOperator(options: UpdateOperatorOptions) {
     const { id, data } = options;
-    await this.getOperatorByIdOrThrow(id);
+    const operator = await this.getOperatorByIdOrThrow(id);
+
+    if (data.email) {
+      await userService.validateUpdateUserEmailUnique({
+        email: data.email,
+        userId: operator.userId,
+      });
+    }
 
     return prisma.operator.update({
       where: { id },

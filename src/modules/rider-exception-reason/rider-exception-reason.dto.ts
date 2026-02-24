@@ -1,9 +1,14 @@
-import { basePaginationSchema, dateRangeSchema, resourceIdSchema } from '@/shared/dto/filter.dto';
+import {
+  basePaginationSchema,
+  dateRangeSchema,
+  nameSchema,
+  resourceIdSchema,
+} from '@/shared/dto/common.dto';
 import { z } from 'zod';
 
 const getRiderExceptionReasonsListSchema = {
   query: basePaginationSchema.extend({
-    name: z.string().trim().min(3).max(100).optional(),
+    name: nameSchema.optional(),
     isActive: z.boolean().default(true),
     createdAt: dateRangeSchema.optional(),
   }),
@@ -11,7 +16,7 @@ const getRiderExceptionReasonsListSchema = {
 
 const createRiderExceptionReasonSchema = {
   body: z.object({
-    name: z.string().trim().min(3).max(100),
+    name: nameSchema,
     isActive: z.boolean().optional(),
   }),
 };
@@ -25,7 +30,7 @@ const getRiderExceptionReasonByIdSchema = {
 const updateRiderExceptionReasonSchema = {
   params: getRiderExceptionReasonByIdSchema.params,
   body: z.object({
-    name: z.string().trim().min(3).max(100).optional(),
+    name: nameSchema.optional(),
     isActive: z.boolean().optional(),
   }),
 };

@@ -27,10 +27,10 @@ import storeRoutes from './modules/store/store.route';
 import { systemRoutes } from './modules/system/system.route';
 import tripRoutes from './modules/trip/trip.route';
 import zoneRoutes from './modules/zone/zone.route';
-import { apiVersionMiddleware } from './shared/middleware/apiVersion.middleware';
-import { errorHandlerMiddleware } from './shared/middleware/errorHandler.middleware';
-import { notFoundMiddleware } from './shared/middleware/notFound.middleware';
-import { requestContextMiddleware } from './shared/middleware/requestContext.middleware';
+import { apiVersionMiddleware } from './shared/middleware/api-version.middleware';
+import { errorHandlerMiddleware } from './shared/middleware/error-handler.middleware';
+import { notFoundMiddleware } from './shared/middleware/not-found.middleware';
+import { requestContextMiddleware } from './shared/middleware/request-context.middleware';
 
 const app = express();
 

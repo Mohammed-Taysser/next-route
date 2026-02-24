@@ -1,8 +1,9 @@
 import type { BasicListItem } from '@/shared/dto/list-options.dto';
 import prisma from '@/apps/prisma';
 import { StatusCodes } from 'http-status-codes';
-import { ApiError } from '@/shared/http/apiError.error';
-import { errorCodes } from '@/shared/http/errorCodes.constant';
+import { ApiError } from '@/shared/http/api-error.error';
+import { errorCodes } from '@/shared/http/error-codes.constant';
+import deleteConstraintValidationService from '@/shared/services/delete-constraint-validation.service';
 import {
   DispatchRequestQueryFilter,
   GetDispatchRequestListOptions,
@@ -68,6 +69,7 @@ class DispatchRequestService {
   async deleteDispatchRequest(options: DeleteDispatchRequestOptions) {
     const { id } = options;
     await this.getDispatchRequestByIdOrThrow(id);
+    await this.validateDispatchRequestCanDelete(id);
 
     return prisma.dispatchRequest.delete({ where: { id } });
   }
@@ -91,6 +93,16 @@ class DispatchRequestService {
       },
       orderBy: { createdAt: 'desc' },
     });
+  }
+
+  async validateDispatchRequestCanDelete(dispatchRequestId: bigint) {
+    const ordersCount = await prisma.order.count({ where: { dispatchRequestId } });
+
+    deleteConstraintValidationService.throwIfInUse('DispatchRequest', dispatchRequestId, [
+      { name: 'orders', count: ordersCount },
+    ]);
+
+    return true;
   }
 }
 

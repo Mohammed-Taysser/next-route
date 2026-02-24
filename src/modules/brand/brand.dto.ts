@@ -1,9 +1,14 @@
-import { basePaginationSchema, dateRangeSchema, resourceIdSchema } from '@/shared/dto/filter.dto';
+import {
+  basePaginationSchema,
+  dateRangeSchema,
+  nameSchema,
+  resourceIdSchema,
+} from '@/shared/dto/common.dto';
 import { z } from 'zod';
 
 const getBrandsListSchema = {
   query: basePaginationSchema.extend({
-    name: z.string().trim().min(3).max(100).optional(),
+    name: nameSchema.optional(),
     isActive: z.boolean().default(true),
     maxOrdersPerTrip: z.number().int().optional(),
     isReceiptRequired: z.boolean().optional(),
@@ -13,7 +18,7 @@ const getBrandsListSchema = {
 
 const createBrandSchema = {
   body: z.object({
-    name: z.string().trim().min(3).max(100),
+    name: nameSchema,
     isActive: z.boolean().optional(),
     maxOrdersPerTrip: z.number().int().optional(),
     isReceiptRequired: z.boolean().optional(),
@@ -29,7 +34,7 @@ const getBrandByIdSchema = {
 const updateBrandSchema = {
   params: getBrandByIdSchema.params,
   body: z.object({
-    name: z.string().trim().min(3).max(100).optional(),
+    name: nameSchema.optional(),
     isActive: z.boolean().optional(),
     maxOrdersPerTrip: z.number().int().optional(),
     isReceiptRequired: z.boolean().optional(),

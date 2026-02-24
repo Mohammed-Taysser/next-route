@@ -2,8 +2,8 @@ import { env } from '@/apps/env';
 import { UserTokenPayload } from '@/types/express';
 import bcrypt from 'bcrypt';
 import jwt, { JwtPayload } from 'jsonwebtoken';
-import { errorCodes } from '../http/errorCodes.constant';
-import { ApiError } from '../http/apiError.error';
+import { errorCodes } from '../http/error-codes.constant';
+import { ApiError } from '../http/api-error.error';
 import { StatusCodes } from 'http-status-codes';
 
 class TokenService {

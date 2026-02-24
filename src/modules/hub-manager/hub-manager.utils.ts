@@ -7,12 +7,15 @@ const buildHubManagerFilters = (filters: HubManagerQueryFilter): Prisma.HubManag
     user: {
       name: {
         contains: filters.name,
+        mode: 'insensitive',
       },
       email: {
         contains: filters.email,
+        mode: 'insensitive',
       },
       phone: {
         contains: filters.phone,
+        mode: 'insensitive',
       },
       createdAt: toDateTimeFilter(filters.createdAt),
       isActive: filters.isActive,

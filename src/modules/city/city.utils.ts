@@ -6,6 +6,7 @@ const buildCityFilters = (filters: CityQueryFilter): Prisma.CityWhereInput => {
   const where: Prisma.CityWhereInput = {
     name: {
       contains: filters.name,
+      mode: 'insensitive',
     },
     createdAt: toDateTimeFilter(filters.createdAt),
 

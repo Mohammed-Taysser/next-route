@@ -1,6 +1,5 @@
 import { UserRole } from '@/generated';
-import { resourceIdSchema } from '@/shared/dto/filter.dto';
-import { zodUniqueArray } from '@/shared/utils/zod.utils';
+import { resourceIdArraySchema, resourceIdSchema } from '@/shared/dto/common.dto';
 import userDTO from '@/shared/dto/user.dto';
 import { z } from 'zod';
 
@@ -10,7 +9,7 @@ const getHubManagersListSchema = {
 
 const createHubManagerSchema = {
   body: userDTO.createUser.body.extend({
-    hubIds: zodUniqueArray(resourceIdSchema, 'hubIds values must be unique'),
+    hubIds: resourceIdArraySchema('hubIds'),
     role: z.literal(UserRole.HUB_MANAGER).default(UserRole.HUB_MANAGER),
   }),
 };
@@ -24,7 +23,7 @@ const getHubManagerByIdSchema = {
 const updateHubManagerSchema = {
   params: getHubManagerByIdSchema.params,
   body: userDTO.updateUser.body.extend({
-    hubIds: zodUniqueArray(resourceIdSchema, 'hubIds values must be unique'),
+    hubIds: resourceIdArraySchema('hubIds'),
   }),
 };
 

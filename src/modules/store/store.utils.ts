@@ -6,10 +6,12 @@ const buildStoreFilters = (filters: StoreQueryFilter): Prisma.StoreWhereInput =>
   const where: Prisma.StoreWhereInput = {
     name: {
       contains: filters.name,
+      mode: 'insensitive',
     },
 
     phone: {
       contains: filters.phone,
+      mode: 'insensitive',
     },
 
     maxOrders: filters.maxOrders,

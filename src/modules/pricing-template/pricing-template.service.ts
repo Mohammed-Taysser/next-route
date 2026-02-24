@@ -1,7 +1,8 @@
 import prisma from '@/apps/prisma';
 import type { BasicListItem } from '@/shared/dto/list-options.dto';
-import { ApiError } from '@/shared/http/apiError.error';
-import { errorCodes } from '@/shared/http/errorCodes.constant';
+import { ApiError } from '@/shared/http/api-error.error';
+import { errorCodes } from '@/shared/http/error-codes.constant';
+import deleteConstraintValidationService from '@/shared/services/delete-constraint-validation.service';
 import { StatusCodes } from 'http-status-codes';
 import {
   DeletePricingTemplateOptions,
@@ -139,6 +140,7 @@ class PricingTemplateService {
   async deletePricingTemplate(options: DeletePricingTemplateOptions) {
     const { id } = options;
     await this.getPricingTemplateByIdOrThrow(id);
+    await this.validatePricingTemplateCanDelete(id);
 
     return prisma.pricingTemplate.delete({ where: { id } });
   }
@@ -212,6 +214,20 @@ class PricingTemplateService {
         StatusCodes.BAD_REQUEST
       );
     }
+
+    return true;
+  }
+
+  async validatePricingTemplateCanDelete(pricingTemplateId: bigint) {
+    const [pricingListsCount, zonesCount] = await Promise.all([
+      prisma.pricingList.count({ where: { pricingTemplateId } }),
+      prisma.pricingTemplateZone.count({ where: { pricingTemplateId } }),
+    ]);
+
+    deleteConstraintValidationService.throwIfInUse('PricingTemplate', pricingTemplateId, [
+      { name: 'pricingLists', count: pricingListsCount },
+      { name: 'zones', count: zonesCount },
+    ]);
 
     return true;
   }

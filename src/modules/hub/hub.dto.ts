@@ -1,41 +1,37 @@
 import {
+  addressSchema,
   basePaginationSchema,
   dateRangeSchema,
   latitudeSchema,
   longitudeSchema,
+  nameSchema,
+  resourceIdArraySchema,
   resourceIdSchema,
-} from '@/shared/dto/filter.dto';
-import { zodUniqueArray } from '@/shared/utils/zod.utils';
+} from '@/shared/dto/common.dto';
 import { z } from 'zod';
 
 const getHubsListSchema = {
   query: basePaginationSchema.extend({
-    name: z.string().trim().min(3).max(100).optional(),
+    name: nameSchema.optional(),
     isActive: z.boolean().default(true),
-    servedZoneIds: zodUniqueArray(
-      resourceIdSchema,
-      'servedZoneIds values must be unique'
-    ).optional(),
+    servedZoneIds: resourceIdArraySchema('servedZoneIds').optional(),
     latitude: latitudeSchema.optional(),
     longitude: longitudeSchema.optional(),
     createdAt: dateRangeSchema.optional(),
     zoneId: resourceIdSchema.optional(),
-    hubManagerIds: zodUniqueArray(
-      resourceIdSchema,
-      'hubManagerIds values must be unique'
-    ).optional(),
+    hubManagerIds: resourceIdArraySchema('hubManagerIds').optional(),
   }),
 };
 
 const createHubSchema = {
   body: z.object({
-    name: z.string().trim().min(5).max(100),
+    name: nameSchema.min(5),
     radius: z.number(),
-    servedZoneIds: zodUniqueArray(resourceIdSchema, 'servedZoneIds values must be unique').min(1),
+    servedZoneIds: resourceIdArraySchema('servedZoneIds').min(1),
     latitude: latitudeSchema,
     longitude: longitudeSchema,
     zoneId: resourceIdSchema,
-    address: z.string().trim().min(5).max(200),
+    address: addressSchema.min(5),
   }),
 };
 
@@ -48,16 +44,13 @@ const getHubByIdSchema = {
 const updateHubSchema = {
   params: getHubByIdSchema.params,
   body: z.object({
-    name: z.string().trim().min(5).max(100).optional(),
+    name: nameSchema.min(5).optional(),
     radius: z.number().optional(),
-    servedZoneIds: zodUniqueArray(
-      resourceIdSchema,
-      'servedZoneIds values must be unique'
-    ).optional(),
+    servedZoneIds: resourceIdArraySchema('servedZoneIds').optional(),
     latitude: latitudeSchema.optional(),
     longitude: longitudeSchema.optional(),
     zoneId: resourceIdSchema.optional(),
-    address: z.string().trim().min(5).max(200).optional(),
+    address: addressSchema.min(5).optional(),
   }),
 };
 

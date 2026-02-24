@@ -1,9 +1,9 @@
 import prisma from '@/apps/prisma';
 import type { BasicListItem } from '@/shared/dto/list-options.dto';
-import { ApiError } from '@/shared/http/apiError.error';
-import { errorCodes } from '@/shared/http/errorCodes.constant';
+import { ApiError } from '@/shared/http/api-error.error';
+import { errorCodes } from '@/shared/http/error-codes.constant';
 import tokenService from '@/shared/services/token.service';
-import userValidationService from '@/shared/services/userValidation.service';
+import userService from '@/shared/services/user.service';
 import { StatusCodes } from 'http-status-codes';
 import {
   DeleteHubManagerOptions,
@@ -80,7 +80,7 @@ class HubManagerService {
 
   async createHubManager(data: HubManagerCreateBody) {
     await this.validateHubsExist(data.hubIds);
-    await userValidationService.validateCreateUserEmailUnique(data.email);
+    await userService.validateCreateUserEmailUnique(data.email);
 
     const hashedPassword = await tokenService.hash(data.password);
 
@@ -102,8 +102,15 @@ class HubManagerService {
 
   async updateHubManager(options: UpdateHubManagerOptions) {
     const { id, data } = options;
-    await this.getHubManagerByIdOrThrow(id);
+    const hubManager = await this.getHubManagerByIdOrThrow(id);
     await this.validateHubsExist(data.hubIds);
+
+    if (data.email) {
+      await userService.validateUpdateUserEmailUnique({
+        email: data.email,
+        userId: hubManager.userId,
+      });
+    }
 
     return prisma.hubManager.update({
       where: { id },

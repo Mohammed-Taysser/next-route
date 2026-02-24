@@ -1,7 +1,8 @@
 import prisma from '@/apps/prisma';
 import type { BasicListItem } from '@/shared/dto/list-options.dto';
-import { ApiError } from '@/shared/http/apiError.error';
-import { errorCodes } from '@/shared/http/errorCodes.constant';
+import { ApiError } from '@/shared/http/api-error.error';
+import { errorCodes } from '@/shared/http/error-codes.constant';
+import deleteConstraintValidationService from '@/shared/services/delete-constraint-validation.service';
 import { StatusCodes } from 'http-status-codes';
 import {
   DeleteInvoiceOptions,
@@ -61,6 +62,7 @@ class InvoiceService {
 
   async createInvoice(data: InvoiceCreateBody) {
     await this.validateOrdersExist(data.orderIds);
+    await this.validateInvoicePeriodUnique(data.month, data.year);
 
     return prisma.invoice.create({
       data: {
@@ -75,7 +77,12 @@ class InvoiceService {
 
   async updateInvoice(options: UpdateInvoiceOptions) {
     const { id, data } = options;
-    await this.getInvoiceByIdOrThrow(id);
+    const invoice = await this.getInvoiceByIdOrThrow(id);
+
+    const month = data.month ?? invoice.month;
+    const year = data.year ?? invoice.year;
+
+    await this.validateInvoicePeriodUnique(month, year, id);
 
     if (data.orderIds) {
       await this.validateOrdersExist(data.orderIds);
@@ -96,6 +103,7 @@ class InvoiceService {
   async deleteInvoice(options: DeleteInvoiceOptions) {
     const { id } = options;
     await this.getInvoiceByIdOrThrow(id);
+    await this.validateInvoiceCanDelete(id);
 
     return prisma.invoice.delete({ where: { id } });
   }
@@ -117,6 +125,47 @@ class InvoiceService {
         StatusCodes.NOT_FOUND
       );
     }
+
+    return true;
+  }
+
+  async validateInvoicePeriodUnique(month: number, year: number, excludeInvoiceId?: bigint) {
+    const existingInvoice = await prisma.invoice.findFirst({
+      where: {
+        month,
+        year,
+        id: excludeInvoiceId ? { not: excludeInvoiceId } : undefined,
+      },
+      select: { id: true },
+    });
+
+    if (existingInvoice) {
+      throw new ApiError(
+        errorCodes.invoice.periodAlreadyExists,
+        `Invoice period already exists for ${month}/${year}`,
+        StatusCodes.CONFLICT
+      );
+    }
+
+    return true;
+  }
+
+  async validateInvoiceCanDelete(invoiceId: bigint) {
+    const [ordersCount, storesCount] = await Promise.all([
+      prisma.order.count({ where: { invoiceId } }),
+      prisma.store.count({
+        where: {
+          invoices: {
+            some: { id: invoiceId },
+          },
+        },
+      }),
+    ]);
+
+    deleteConstraintValidationService.throwIfInUse('Invoice', invoiceId, [
+      { name: 'orders', count: ordersCount },
+      { name: 'stores', count: storesCount },
+    ]);
 
     return true;
   }

@@ -1,4 +1,9 @@
-import { basePaginationSchema, dateRangeSchema, resourceIdSchema } from '@/shared/dto/filter.dto';
+import {
+  basePaginationSchema,
+  dateRangeSchema,
+  nameSchema,
+  resourceIdSchema,
+} from '@/shared/dto/common.dto';
 import { zodUniqueArrayBy } from '@/shared/utils/zod.utils';
 import { z } from 'zod';
 
@@ -15,7 +20,7 @@ const zonesListSchema = zodUniqueArrayBy(
 
 const getPricingTemplatesListSchema = {
   query: basePaginationSchema.extend({
-    name: z.string().trim().min(3).max(100).optional(),
+    name: nameSchema.optional(),
     isActive: z.boolean().default(true),
     hubId: resourceIdSchema.optional(),
     createdAt: dateRangeSchema.optional(),
@@ -30,7 +35,7 @@ const getPricingTemplateByIdSchema = {
 
 const createPricingTemplateSchema = {
   body: z.object({
-    name: z.string().trim().min(3).max(100),
+    name: nameSchema,
     isActive: z.boolean().optional(),
     hubId: resourceIdSchema,
     zones: zonesListSchema,
@@ -40,7 +45,7 @@ const createPricingTemplateSchema = {
 const updatePricingTemplateSchema = {
   params: getPricingTemplateByIdSchema.params,
   body: z.object({
-    name: z.string().trim().min(3).max(100).optional(),
+    name: nameSchema.optional(),
     isActive: z.boolean().optional(),
     hubId: resourceIdSchema.optional(),
     zones: zonesListSchema.optional(),

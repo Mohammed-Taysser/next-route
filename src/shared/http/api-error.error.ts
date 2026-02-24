@@ -1,6 +1,6 @@
 import { StatusCodes } from 'http-status-codes';
 
-import type { ErrorCode } from './errorCodes.constant';
+import type { ErrorCode } from './error-codes.constant';
 
 export class ApiError extends Error {
   readonly statusCode: number;

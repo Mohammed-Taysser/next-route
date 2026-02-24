@@ -1,5 +1,5 @@
 import { OrderStatus } from '@/generated';
-import { basePaginationSchema, dateRangeSchema, resourceIdSchema } from '@/shared/dto/filter.dto';
+import { basePaginationSchema, dateRangeSchema, resourceIdSchema } from '@/shared/dto/common.dto';
 import { zodParseEnumList } from '@/shared/utils/zod.utils';
 import { z } from 'zod';
 

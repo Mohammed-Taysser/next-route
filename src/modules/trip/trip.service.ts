@@ -1,7 +1,8 @@
 import prisma from '@/apps/prisma';
 import type { BasicListItem } from '@/shared/dto/list-options.dto';
-import { ApiError } from '@/shared/http/apiError.error';
-import { errorCodes } from '@/shared/http/errorCodes.constant';
+import { ApiError } from '@/shared/http/api-error.error';
+import { errorCodes } from '@/shared/http/error-codes.constant';
+import deleteConstraintValidationService from '@/shared/services/delete-constraint-validation.service';
 import { StatusCodes } from 'http-status-codes';
 import { DeleteTripOptions, GetTripListOptions, TripQueryFilter } from './trip.type';
 import { buildTripFilters } from './trip.utils';
@@ -55,6 +56,7 @@ class TripService {
   async deleteTrip(options: DeleteTripOptions) {
     const { id } = options;
     await this.getTripByIdOrThrow(id);
+    await this.validateTripCanDelete(id);
 
     return prisma.trip.delete({ where: { id } });
   }
@@ -69,6 +71,22 @@ class TripService {
     await this.getTripByIdOrThrow(tripId);
 
     return prisma.trip.findUnique({ where: { id: tripId } }).tripLocations();
+  }
+
+  async validateTripCanDelete(tripId: bigint) {
+    const [ordersCount, ridersCount, tripLocationsCount] = await Promise.all([
+      prisma.order.count({ where: { tripId } }),
+      prisma.rider.count({ where: { tripId } }),
+      prisma.tripLocation.count({ where: { tripId } }),
+    ]);
+
+    deleteConstraintValidationService.throwIfInUse('Trip', tripId, [
+      { name: 'orders', count: ordersCount },
+      { name: 'riders', count: ridersCount },
+      { name: 'tripLocations', count: tripLocationsCount },
+    ]);
+
+    return true;
   }
 }
 

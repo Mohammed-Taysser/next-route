@@ -1,5 +1,11 @@
-import { basePaginationSchema, dateRangeSchema, resourceIdSchema } from '@/shared/dto/filter.dto';
-import { zodUniqueArray, zodUniqueArrayBy } from '@/shared/utils/zod.utils';
+import {
+  basePaginationSchema,
+  dateRangeSchema,
+  nameSchema,
+  resourceIdArraySchema,
+  resourceIdSchema,
+} from '@/shared/dto/common.dto';
+import { zodUniqueArrayBy } from '@/shared/utils/zod.utils';
 import { z } from 'zod';
 
 const pricingListZoneSchema = z.object({
@@ -15,11 +21,11 @@ const zonesListSchema = zodUniqueArrayBy(
 
 const getPricingListsListSchema = {
   query: basePaginationSchema.extend({
-    name: z.string().trim().min(3).max(100).optional(),
+    name: nameSchema.optional(),
     isActive: z.boolean().default(true),
     storeId: resourceIdSchema.optional(),
     pricingTemplateId: resourceIdSchema.optional(),
-    zoneIds: zodUniqueArray(resourceIdSchema, 'zoneIds values must be unique').optional(),
+    zoneIds: resourceIdArraySchema('zoneIds').optional(),
     createdAt: dateRangeSchema.optional(),
   }),
 };
@@ -32,7 +38,7 @@ const getPricingListByIdSchema = {
 
 const createPricingListSchema = {
   body: z.object({
-    name: z.string().trim().min(3).max(100),
+    name: nameSchema,
     isActive: z.boolean().optional(),
     storeId: resourceIdSchema,
     pricingTemplateId: resourceIdSchema,
@@ -43,7 +49,7 @@ const createPricingListSchema = {
 const updatePricingListSchema = {
   params: getPricingListByIdSchema.params,
   body: z.object({
-    name: z.string().trim().min(3).max(100).optional(),
+    name: nameSchema.optional(),
     isActive: z.boolean().optional(),
     storeId: resourceIdSchema.optional(),
     pricingTemplateId: resourceIdSchema.optional(),

@@ -1,7 +1,8 @@
 import prisma from '@/apps/prisma';
 import type { BasicListItem } from '@/shared/dto/list-options.dto';
-import { ApiError } from '@/shared/http/apiError.error';
-import { errorCodes } from '@/shared/http/errorCodes.constant';
+import { ApiError } from '@/shared/http/api-error.error';
+import { errorCodes } from '@/shared/http/error-codes.constant';
+import deleteConstraintValidationService from '@/shared/services/delete-constraint-validation.service';
 import { StatusCodes } from 'http-status-codes';
 import {
   CityCreateBody,
@@ -82,8 +83,19 @@ class CityService {
   async deleteCity(options: DeleteCityOptions) {
     const { id } = options;
     await this.getCityByIdOrThrow(id);
+    await this.validateCityCanDelete(id);
 
     return prisma.city.delete({ where: { id } });
+  }
+
+  async validateCityCanDelete(cityId: bigint) {
+    const zonesCount = await prisma.zone.count({ where: { cityId } });
+
+    deleteConstraintValidationService.throwIfInUse('City', cityId, [
+      { name: 'zones', count: zonesCount },
+    ]);
+
+    return true;
   }
 }
 

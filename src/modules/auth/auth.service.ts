@@ -1,8 +1,9 @@
 import prisma from '@/apps/prisma';
 import tokenService from '@/shared/services/token.service';
+import userService from '@/shared/services/user.service';
 import { StatusCodes } from 'http-status-codes';
-import { ApiError } from '@/shared/http/apiError.error';
-import { errorCodes } from '@/shared/http/errorCodes.constant';
+import { ApiError } from '@/shared/http/api-error.error';
+import { errorCodes } from '@/shared/http/error-codes.constant';
 import type { User } from '@/generated';
 import type { UserTokenPayload } from '@/types/express';
 import type { AuthPayload, AuthTokens } from './auth.type';
@@ -23,7 +24,7 @@ class AuthService {
   }
 
   getUserByEmail(email: string) {
-    return prisma.user.findUnique({ where: { email } });
+    return userService.getUserByEmail(email);
   }
 
   async login(email: string, password: string): Promise<AuthPayload> {

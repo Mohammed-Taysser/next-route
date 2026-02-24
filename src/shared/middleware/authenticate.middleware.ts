@@ -1,7 +1,7 @@
 import { TypedAuthenticatedRequest, UserTokenPayload } from '@/types/express';
 import { NextFunction, Request, Response } from 'express';
-import { ApiError } from '../http/apiError.error';
-import { errorCodes } from '../http/errorCodes.constant';
+import { ApiError } from '../http/api-error.error';
+import { errorCodes } from '../http/error-codes.constant';
 import { StatusCodes } from 'http-status-codes';
 import tokenService from '../services/token.service';
 import userService from '../services/user.service';

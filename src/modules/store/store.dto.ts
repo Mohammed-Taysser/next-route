@@ -1,16 +1,18 @@
 import {
+  addressSchema,
   basePaginationSchema,
   dateRangeSchema,
   latitudeSchema,
   longitudeSchema,
+  nameSchema,
   phoneSchema,
   resourceIdSchema,
-} from '@/shared/dto/filter.dto';
+} from '@/shared/dto/common.dto';
 import { z } from 'zod';
 
 const getStoresListSchema = {
   query: basePaginationSchema.extend({
-    name: z.string().trim().min(3).max(100).optional(),
+    name: nameSchema.optional(),
     isActive: z.boolean().default(true),
     phone: phoneSchema.optional(),
     maxOrders: z.number().int().optional(),
@@ -25,13 +27,13 @@ const getStoresListSchema = {
 
 const createStoreSchema = {
   body: z.object({
-    name: z.string().trim().min(3).max(100),
+    name: nameSchema,
     phone: phoneSchema,
     isActive: z.boolean().optional(),
     maxOrders: z.number().int(),
     latitude: latitudeSchema,
     longitude: longitudeSchema,
-    address: z.string().trim().min(3).max(100),
+    address: addressSchema,
     brandId: resourceIdSchema,
     hubId: resourceIdSchema,
     zoneId: resourceIdSchema,
@@ -47,13 +49,13 @@ const getStoreByIdSchema = {
 const updateStoreSchema = {
   params: getStoreByIdSchema.params,
   body: z.object({
-    name: z.string().trim().min(3).max(100).optional(),
+    name: nameSchema.optional(),
     phone: phoneSchema.optional(),
     isActive: z.boolean().optional(),
     maxOrders: z.number().int().optional(),
     latitude: latitudeSchema.optional(),
     longitude: longitudeSchema.optional(),
-    address: z.string().trim().min(3).max(100).optional(),
+    address: addressSchema.optional(),
     brandId: resourceIdSchema.optional(),
     hubId: resourceIdSchema.optional(),
     zoneId: resourceIdSchema.optional(),

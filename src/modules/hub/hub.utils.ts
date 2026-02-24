@@ -6,6 +6,7 @@ const buildHubFilters = (filters: HubQueryFilter): Prisma.HubWhereInput => {
   const where: Prisma.HubWhereInput = {
     name: {
       contains: filters.name,
+      mode: 'insensitive',
     },
     isActive: filters.isActive,
 

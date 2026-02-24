@@ -1,5 +1,5 @@
 import { UserRole } from '@/generated';
-import { basePaginationSchema, dateRangeSchema, resourceIdSchema } from '@/shared/dto/filter.dto';
+import { basePaginationSchema, dateRangeSchema, resourceIdSchema } from '@/shared/dto/common.dto';
 import userDTO from '@/shared/dto/user.dto';
 import { z } from 'zod';
 

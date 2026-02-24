@@ -1,6 +1,6 @@
 # Error Codes and Business Meanings
 
-Source of truth: `src/shared/http/errorCodes.constant.ts`.
+Source of truth: `src/shared/http/error-codes.constant.ts`.
 
 This reference adds business meaning for each code so API, worker, and frontend behavior stays consistent.
 
@@ -12,6 +12,7 @@ This reference adds business meaning for each code so API, worker, and frontend 
 | unauthorized    | `UNAUTHORIZED`     | Caller is not authenticated or token is missing/invalid for protected endpoint.        | 401               | Re-authenticate (refresh/login) and retry.                |
 | forbidden       | `FORBIDDEN`        | Caller is authenticated but lacks permission for the attempted action.                 | 403               | Do not retry; request required permission/support action. |
 | notFound        | `NOT_FOUND`        | Generic fallback when route/resource is not found and no domain-specific code applies. | 404               | Verify identifier/state and refresh local data.           |
+| resourceInUse   | `RESOURCE_IN_USE`  | Resource is referenced by dependent records and cannot be deleted/changed safely.      | 409               | Remove dependent links/records first, then retry.         |
 | internalError   | `INTERNAL_ERROR`   | Unexpected server failure; client should retry only when appropriate.                  | 500               | Retry with backoff; escalate if persistent.               |
 
 ## API Versioning
@@ -85,6 +86,7 @@ This reference adds business meaning for each code so API, worker, and frontend 
 | key      | code                    | description                                 | defaultHttpStatus | clientAction                                    |
 | -------- | ----------------------- | ------------------------------------------- | ----------------- | ----------------------------------------------- |
 | notFound | `RIDER_SHIFT_NOT_FOUND` | Rider shift not found for scope/identifier. | 404               | Verify identifier/state and refresh local data. |
+| startedAtAlreadyExists | `RIDER_SHIFT_STARTED_AT_ALREADY_EXISTS` | Another rider shift already uses this exact `startedAt` value. | 409 | Use a different shift start timestamp and retry. |
 
 ## Rider Shift Overtime
 
@@ -183,6 +185,7 @@ This reference adds business meaning for each code so API, worker, and frontend 
 | key      | code                | description                    | defaultHttpStatus | clientAction                                    |
 | -------- | ------------------- | ------------------------------ | ----------------- | ----------------------------------------------- |
 | notFound | `INVOICE_NOT_FOUND` | Invoice entity does not exist. | 404               | Verify identifier/state and refresh local data. |
+| periodAlreadyExists | `INVOICE_PERIOD_ALREADY_EXISTS` | Invoice month/year pair already exists. | 409 | Use a different month/year pair or update existing invoice. |
 
 ## Trip
 

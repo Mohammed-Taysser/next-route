@@ -3,8 +3,8 @@ import { ZodError } from 'zod';
 
 import { ValidateRequestSchemas } from '@/types/express';
 import { StatusCodes } from 'http-status-codes';
-import { ApiError } from '../http/apiError.error';
-import { errorCodes } from '../http/errorCodes.constant';
+import { ApiError } from '../http/api-error.error';
+import { errorCodes } from '../http/error-codes.constant';
 
 function validateRequest(schemas: ValidateRequestSchemas) {
   return (request: Request, _res: Response, next: NextFunction) => {

@@ -1,7 +1,8 @@
 import prisma from '@/apps/prisma';
 import type { BasicListItem } from '@/shared/dto/list-options.dto';
-import { ApiError } from '@/shared/http/apiError.error';
-import { errorCodes } from '@/shared/http/errorCodes.constant';
+import { ApiError } from '@/shared/http/api-error.error';
+import { errorCodes } from '@/shared/http/error-codes.constant';
+import deleteConstraintValidationService from '@/shared/services/delete-constraint-validation.service';
 import { connectIfExists } from '@/shared/utils/prisma.utils';
 import { StatusCodes } from 'http-status-codes';
 import {
@@ -117,6 +118,7 @@ class HubService {
   async deleteHub(options: DeleteHubOptions) {
     const { id } = options;
     await this.getHubByIdOrThrow(id);
+    await this.validateHubCanDelete(id);
 
     return prisma.hub.delete({ where: { id } });
   }
@@ -172,6 +174,33 @@ class HubService {
         StatusCodes.BAD_REQUEST
       );
     }
+
+    return true;
+  }
+
+  async validateHubCanDelete(hubId: bigint) {
+    const [storesCount, ridersCount, pricingTemplatesCount, servedZonesCount, hubManagersCount] =
+      await Promise.all([
+        prisma.store.count({ where: { hubId } }),
+        prisma.rider.count({ where: { hubId } }),
+        prisma.pricingTemplate.count({ where: { hubId } }),
+        prisma.hubZone.count({ where: { hubId } }),
+        prisma.hubManager.count({
+          where: {
+            hubs: {
+              some: { id: hubId },
+            },
+          },
+        }),
+      ]);
+
+    deleteConstraintValidationService.throwIfInUse('Hub', hubId, [
+      { name: 'stores', count: storesCount },
+      { name: 'riders', count: ridersCount },
+      { name: 'pricingTemplates', count: pricingTemplatesCount },
+      { name: 'servedZones', count: servedZonesCount },
+      { name: 'hubManagers', count: hubManagersCount },
+    ]);
 
     return true;
   }

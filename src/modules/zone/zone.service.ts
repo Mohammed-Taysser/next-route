@@ -1,7 +1,8 @@
 import prisma from '@/apps/prisma';
 import type { BasicListItem } from '@/shared/dto/list-options.dto';
-import { ApiError } from '@/shared/http/apiError.error';
-import { errorCodes } from '@/shared/http/errorCodes.constant';
+import { ApiError } from '@/shared/http/api-error.error';
+import { errorCodes } from '@/shared/http/error-codes.constant';
+import deleteConstraintValidationService from '@/shared/services/delete-constraint-validation.service';
 import { connectIfExists } from '@/shared/utils/prisma.utils';
 import { StatusCodes } from 'http-status-codes';
 import {
@@ -91,6 +92,7 @@ class ZoneService {
   async deleteZone(options: DeleteZoneOptions) {
     const { id } = options;
     await this.getZoneByIdOrThrow(id);
+    await this.validateZoneCanDelete(id);
 
     return prisma.zone.delete({ where: { id } });
   }
@@ -116,6 +118,30 @@ class ZoneService {
         StatusCodes.BAD_REQUEST
       );
     }
+
+    return true;
+  }
+
+  async validateZoneCanDelete(zoneId: bigint) {
+    const [hubsCount, storesCount, ordersCount, hubServedZonesCount, pricingTemplateZonesCount] =
+      await Promise.all([
+        prisma.hub.count({ where: { zoneId } }),
+        prisma.store.count({ where: { zoneId } }),
+        prisma.order.count({ where: { zoneId } }),
+        prisma.hubZone.count({ where: { zoneId } }),
+        prisma.pricingTemplateZone.count({ where: { zoneId } }),
+      ]);
+
+    const pricingListZonesCount = await prisma.pricingListZone.count({ where: { zoneId } });
+
+    deleteConstraintValidationService.throwIfInUse('Zone', zoneId, [
+      { name: 'hubs', count: hubsCount },
+      { name: 'stores', count: storesCount },
+      { name: 'orders', count: ordersCount },
+      { name: 'hubServedZones', count: hubServedZonesCount },
+      { name: 'pricingTemplateZones', count: pricingTemplateZonesCount },
+      { name: 'pricingListZones', count: pricingListZonesCount },
+    ]);
 
     return true;
   }

@@ -1,9 +1,9 @@
 import prisma from '@/apps/prisma';
 import type { BasicListItem } from '@/shared/dto/list-options.dto';
-import { ApiError } from '@/shared/http/apiError.error';
-import { errorCodes } from '@/shared/http/errorCodes.constant';
+import { ApiError } from '@/shared/http/api-error.error';
+import { errorCodes } from '@/shared/http/error-codes.constant';
 import tokenService from '@/shared/services/token.service';
-import userValidationService from '@/shared/services/userValidation.service';
+import userService from '@/shared/services/user.service';
 import { connectIfExists } from '@/shared/utils/prisma.utils';
 import { StatusCodes } from 'http-status-codes';
 import {
@@ -82,7 +82,7 @@ class BrandUserService {
   async createBrandUser(data: BrandUserCreateBody) {
     await this.validateBrandExist(data.brandId);
     await this.validateStoresExist(data.storeIds);
-    await userValidationService.validateCreateUserEmailUnique(data.email);
+    await userService.validateCreateUserEmailUnique(data.email);
 
     const hashedPassword = await tokenService.hash(data.password);
 
@@ -111,7 +111,7 @@ class BrandUserService {
 
   async updateBrandUser(options: UpdateBrandUserOptions) {
     const { id, data } = options;
-    await this.getBrandUserByIdOrThrow(id);
+    const brandUser = await this.getBrandUserByIdOrThrow(id);
 
     if (data.brandId) {
       await this.validateBrandExist(data.brandId);
@@ -119,6 +119,13 @@ class BrandUserService {
 
     if (data.storeIds) {
       await this.validateStoresExist(data.storeIds);
+    }
+
+    if (data.email) {
+      await userService.validateUpdateUserEmailUnique({
+        email: data.email,
+        userId: brandUser.userId,
+      });
     }
 
     return prisma.brandUser.update({

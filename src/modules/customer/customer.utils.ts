@@ -6,10 +6,12 @@ const buildCustomerFilters = (filters: CustomerQueryFilter): Prisma.CustomerWher
   const where: Prisma.CustomerWhereInput = {
     name: {
       contains: filters.name,
+      mode: 'insensitive',
     },
 
     phone: {
       contains: filters.phone,
+      mode: 'insensitive',
     },
 
     latitude: filters.latitude,

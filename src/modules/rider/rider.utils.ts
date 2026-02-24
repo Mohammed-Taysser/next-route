@@ -7,12 +7,15 @@ const buildRiderFilters = (filters: RiderQueryFilter): Prisma.RiderWhereInput =>
     user: {
       name: {
         contains: filters.name,
+        mode: 'insensitive',
       },
       email: {
         contains: filters.email,
+        mode: 'insensitive',
       },
       phone: {
         contains: filters.phone,
+        mode: 'insensitive',
       },
       isActive: filters.isActive,
     },

@@ -1,24 +1,30 @@
-import { resourceIdSchema } from '@/shared/dto/filter.dto';
+import {
+  emailSchema,
+  nameSchema,
+  passwordSchema,
+  resourceIdSchema,
+  tokenSchema,
+} from '@/shared/dto/common.dto';
 import { z } from 'zod';
 
 const registerSchema = {
   body: z.object({
-    name: z.string().trim().min(2).max(100),
-    email: z.email().max(100),
-    password: z.string().trim().min(6).max(100),
+    name: nameSchema,
+    email: emailSchema,
+    password: passwordSchema,
   }),
 };
 
 const loginSchema = {
   body: z.object({
-    email: z.email().max(100),
-    password: z.string().trim().min(6).max(100),
+    email: emailSchema,
+    password: passwordSchema,
   }),
 };
 
 const refreshTokenSchema = {
   body: z.object({
-    refreshToken: z.string().trim(),
+    refreshToken: tokenSchema,
   }),
 };
 

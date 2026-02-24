@@ -2,8 +2,8 @@ import type { NextFunction, Request, Response } from 'express';
 import { StatusCodes } from 'http-status-codes';
 
 import { env } from '../../apps/env';
-import { ApiError } from '../http/apiError.error';
-import { errorCodes } from '../http/errorCodes.constant';
+import { ApiError } from '../http/api-error.error';
+import { errorCodes } from '../http/error-codes.constant';
 
 function normalizeHeaderVersion(headerValue: string | undefined): string | undefined {
   if (!headerValue) {

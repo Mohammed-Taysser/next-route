@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto';
 
 import type { NextFunction, Request, Response } from 'express';
 
-import { runWithRequestContext } from '../context/requestContext.context';
+import { runWithRequestContext } from '../context/request-context.context';
 
 function getHeaderValue(req: Request, name: string): string | undefined {
   const value = req.header(name);

@@ -3,6 +3,7 @@ const commonErrorCodes = {
   unauthorized: 'UNAUTHORIZED',
   forbidden: 'FORBIDDEN',
   notFound: 'NOT_FOUND',
+  resourceInUse: 'RESOURCE_IN_USE',
   internalError: 'INTERNAL_ERROR',
 } as const;
 
@@ -61,6 +62,7 @@ export const errorCodes = {
   },
   riderShift: {
     notFound: 'RIDER_SHIFT_NOT_FOUND',
+    startedAtAlreadyExists: 'RIDER_SHIFT_STARTED_AT_ALREADY_EXISTS',
   },
   riderShiftOvertime: {
     notFound: 'RIDER_SHIFT_OVERTIME_NOT_FOUND',
@@ -114,6 +116,7 @@ export const errorCodes = {
   },
   invoice: {
     notFound: 'INVOICE_NOT_FOUND',
+    periodAlreadyExists: 'INVOICE_PERIOD_ALREADY_EXISTS',
   },
   trip: {
     notFound: 'TRIP_NOT_FOUND',

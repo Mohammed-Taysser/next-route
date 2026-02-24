@@ -1,9 +1,14 @@
-import { basePaginationSchema, dateRangeSchema, resourceIdSchema } from '@/shared/dto/filter.dto';
+import {
+  basePaginationSchema,
+  dateRangeSchema,
+  nameSchema,
+  resourceIdSchema,
+} from '@/shared/dto/common.dto';
 import { z } from 'zod';
 
 const getZonesListSchema = {
   query: basePaginationSchema.extend({
-    name: z.string().trim().min(3).max(100).optional(),
+    name: nameSchema.optional(),
     isActive: z.boolean().default(true),
     cityId: resourceIdSchema.optional(),
     createdAt: dateRangeSchema.optional(),
@@ -12,7 +17,7 @@ const getZonesListSchema = {
 
 const createZoneSchema = {
   body: z.object({
-    name: z.string().trim().min(3).max(100),
+    name: nameSchema,
     isActive: z.boolean().optional(),
     cityId: resourceIdSchema,
   }),
@@ -27,7 +32,7 @@ const getZoneByIdSchema = {
 const updateZoneSchema = {
   params: getZoneByIdSchema.params,
   body: z.object({
-    name: z.string().trim().min(3).max(100).optional(),
+    name: nameSchema.optional(),
     isActive: z.boolean().optional(),
     cityId: resourceIdSchema.optional(),
   }),

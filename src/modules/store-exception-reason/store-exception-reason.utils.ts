@@ -8,6 +8,7 @@ const buildStoreExceptionReasonFilters = (
   const where: Prisma.StoreExceptionReasonWhereInput = {
     name: {
       contains: filters.name,
+      mode: 'insensitive',
     },
     createdAt: toDateTimeFilter(filters.createdAt),
     isActive: filters.isActive,

@@ -6,6 +6,7 @@ const buildBrandFilters = (filters: BrandQueryFilter): Prisma.BrandWhereInput =>
   const where: Prisma.BrandWhereInput = {
     name: {
       contains: filters.name,
+      mode: 'insensitive',
     },
 
     maxOrdersPerTrip: filters.maxOrdersPerTrip,

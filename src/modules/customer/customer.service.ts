@@ -1,7 +1,8 @@
 import prisma from '@/apps/prisma';
 import type { BasicListItem } from '@/shared/dto/list-options.dto';
-import { ApiError } from '@/shared/http/apiError.error';
-import { errorCodes } from '@/shared/http/errorCodes.constant';
+import { ApiError } from '@/shared/http/api-error.error';
+import { errorCodes } from '@/shared/http/error-codes.constant';
+import deleteConstraintValidationService from '@/shared/services/delete-constraint-validation.service';
 import { StatusCodes } from 'http-status-codes';
 import {
   CustomerCreateBody,
@@ -89,8 +90,19 @@ class CustomerService {
   async deleteCustomer(options: DeleteCustomerOptions) {
     const { id } = options;
     await this.getCustomerByIdOrThrow(id);
+    await this.validateCustomerCanDelete(id);
 
     return prisma.customer.delete({ where: { id } });
+  }
+
+  async validateCustomerCanDelete(customerId: bigint) {
+    const ordersCount = await prisma.order.count({ where: { customerId } });
+
+    deleteConstraintValidationService.throwIfInUse('Customer', customerId, [
+      { name: 'orders', count: ordersCount },
+    ]);
+
+    return true;
   }
 }
 

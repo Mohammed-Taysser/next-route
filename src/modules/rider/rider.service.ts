@@ -1,9 +1,10 @@
 import prisma from '@/apps/prisma';
 import type { BasicListItem } from '@/shared/dto/list-options.dto';
-import { ApiError } from '@/shared/http/apiError.error';
-import { errorCodes } from '@/shared/http/errorCodes.constant';
+import { ApiError } from '@/shared/http/api-error.error';
+import { errorCodes } from '@/shared/http/error-codes.constant';
+import deleteConstraintValidationService from '@/shared/services/delete-constraint-validation.service';
 import tokenService from '@/shared/services/token.service';
-import userValidationService from '@/shared/services/userValidation.service';
+import userService from '@/shared/services/user.service';
 import { connectIfExists, toDateTimeFilter } from '@/shared/utils/prisma.utils';
 import { StatusCodes } from 'http-status-codes';
 import {
@@ -93,7 +94,7 @@ class RiderService {
 
   async createRider(data: RiderCreateBody) {
     await this.validateHubExist(data.hubId);
-    await userValidationService.validateCreateUserEmailUnique(data.email);
+    await userService.validateCreateUserEmailUnique(data.email);
 
     const hashedPassword = await tokenService.hash(data.password);
 
@@ -122,10 +123,17 @@ class RiderService {
 
   async updateRider(options: UpdateRiderOptions) {
     const { id, data } = options;
-    await this.getRiderByIdOrThrow(id);
+    const rider = await this.getRiderByIdOrThrow(id);
 
     if (data.hubId) {
       await this.validateHubExist(data.hubId);
+    }
+
+    if (data.email) {
+      await userService.validateUpdateUserEmailUnique({
+        email: data.email,
+        userId: rider.userId,
+      });
     }
 
     return prisma.rider.update({
@@ -151,6 +159,7 @@ class RiderService {
   async deleteRider(options: DeleteRiderOptions) {
     const { id } = options;
     await this.getRiderByIdOrThrow(id);
+    await this.validateRiderCanDelete(id);
 
     return prisma.rider.delete({ where: { id } });
   }
@@ -159,6 +168,7 @@ class RiderService {
     const { riderId, data } = options;
 
     await this.getRiderByIdOrThrow(riderId);
+    await this.validateRiderShiftStartedAtUnique(data.startedAt);
 
     return prisma.riderShift.create({
       data: {
@@ -228,6 +238,8 @@ class RiderService {
     const startedAt = data.startedAt ?? riderShift.startedAt;
     const endedAt = data.endedAt ?? riderShift.endedAt;
 
+    await this.validateRiderShiftStartedAtUnique(startedAt, riderShiftId);
+
     return prisma.riderShift.update({
       where: { id: riderShiftId },
       data: {
@@ -246,6 +258,7 @@ class RiderService {
     const { riderId, riderShiftId } = options;
 
     await this.getRiderShiftByIdOrThrow(riderId, riderShiftId);
+    await this.validateRiderShiftCanDelete(riderShiftId);
 
     return prisma.riderShift.delete({ where: { id: riderShiftId } });
   }
@@ -495,6 +508,50 @@ class RiderService {
         StatusCodes.BAD_REQUEST
       );
     }
+
+    return true;
+  }
+
+  async validateRiderShiftStartedAtUnique(startedAt: Date, excludeRiderShiftId?: bigint) {
+    const existingRiderShift = await prisma.riderShift.findFirst({
+      where: {
+        startedAt,
+        id: excludeRiderShiftId ? { not: excludeRiderShiftId } : undefined,
+      },
+      select: { id: true },
+    });
+
+    if (existingRiderShift) {
+      throw new ApiError(
+        errorCodes.riderShift.startedAtAlreadyExists,
+        `Rider shift startedAt already exists: ${startedAt.toISOString()}`,
+        StatusCodes.CONFLICT
+      );
+    }
+
+    return true;
+  }
+
+  async validateRiderCanDelete(riderId: bigint) {
+    const riderShiftsCount = await prisma.riderShift.count({ where: { riderId } });
+
+    deleteConstraintValidationService.throwIfInUse('Rider', riderId, [
+      { name: 'riderShifts', count: riderShiftsCount },
+    ]);
+
+    return true;
+  }
+
+  async validateRiderShiftCanDelete(riderShiftId: bigint) {
+    const [riderShiftOvertimesCount, riderShiftBreaksCount] = await Promise.all([
+      prisma.riderShiftOvertime.count({ where: { riderShiftId } }),
+      prisma.riderShiftBreak.count({ where: { riderShiftId } }),
+    ]);
+
+    deleteConstraintValidationService.throwIfInUse('RiderShift', riderShiftId, [
+      { name: 'riderShiftOvertimes', count: riderShiftOvertimesCount },
+      { name: 'riderShiftBreaks', count: riderShiftBreaksCount },
+    ]);
 
     return true;
   }

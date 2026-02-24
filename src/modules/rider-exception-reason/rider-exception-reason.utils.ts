@@ -8,6 +8,7 @@ const buildRiderExceptionReasonFilters = (
   const where: Prisma.RiderExceptionReasonWhereInput = {
     name: {
       contains: filters.name,
+      mode: 'insensitive',
     },
     createdAt: toDateTimeFilter(filters.createdAt),
     isActive: filters.isActive,

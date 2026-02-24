@@ -8,7 +8,7 @@ import operatorDTO from './operator.dto';
 const operatorRoutes = Router();
 
 // Make All Endpoints Private
-// operatorRoutes.use(authenticateMiddleware);
+operatorRoutes.use(authenticateMiddleware);
 
 operatorRoutes
   .route('/')

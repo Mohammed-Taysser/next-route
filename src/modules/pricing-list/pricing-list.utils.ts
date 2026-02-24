@@ -6,6 +6,7 @@ const buildPricingListFilters = (filters: PricingListQueryFilter): Prisma.Pricin
   const where: Prisma.PricingListWhereInput = {
     name: {
       contains: filters.name,
+      mode: 'insensitive',
     },
     isActive: filters.isActive,
     storeId: filters.storeId,

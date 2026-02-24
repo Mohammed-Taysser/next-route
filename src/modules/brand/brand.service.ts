@@ -1,7 +1,8 @@
 import prisma from '@/apps/prisma';
 import type { BasicListItem } from '@/shared/dto/list-options.dto';
-import { ApiError } from '@/shared/http/apiError.error';
-import { errorCodes } from '@/shared/http/errorCodes.constant';
+import { ApiError } from '@/shared/http/api-error.error';
+import { errorCodes } from '@/shared/http/error-codes.constant';
+import deleteConstraintValidationService from '@/shared/services/delete-constraint-validation.service';
 import { StatusCodes } from 'http-status-codes';
 import {
   BrandCreateBody,
@@ -86,8 +87,23 @@ class BrandService {
   async deleteBrand(options: DeleteBrandOptions) {
     const { id } = options;
     await this.getBrandByIdOrThrow(id);
+    await this.validateBrandCanDelete(id);
 
     return prisma.brand.delete({ where: { id } });
+  }
+
+  async validateBrandCanDelete(brandId: bigint) {
+    const [storesCount, brandUsersCount] = await Promise.all([
+      prisma.store.count({ where: { brandId } }),
+      prisma.brandUser.count({ where: { brandId } }),
+    ]);
+
+    deleteConstraintValidationService.throwIfInUse('Brand', brandId, [
+      { name: 'stores', count: storesCount },
+      { name: 'brandUsers', count: brandUsersCount },
+    ]);
+
+    return true;
   }
 }
 

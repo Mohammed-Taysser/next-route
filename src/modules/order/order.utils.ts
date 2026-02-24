@@ -6,6 +6,7 @@ const buildOrderFilters = (filters: OrderQueryFilter): Prisma.OrderWhereInput =>
   const where: Prisma.OrderWhereInput = {
     orderNumber: {
       contains: filters.orderNumber,
+      mode: 'insensitive',
     },
 
     status: {
