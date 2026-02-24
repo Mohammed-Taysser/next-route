@@ -1,10 +1,16 @@
 import type { NextFunction, Request, Response } from 'express';
 import { StatusCodes } from 'http-status-codes';
+import type { ServerResponse } from 'node:http';
 
 import { logger } from '../../apps/logger';
 import { ApiError } from '../http/api-error.error';
 import { errorCodes } from '../http/error-codes.constant';
 import { mapPrismaErrorToApiError } from '../http/prisma-error-mapper';
+
+type RequestLogger = {
+  warn: (context: unknown, message: string) => void;
+  error: (context: unknown, message: string) => void;
+};
 
 function toErrorLogObject(error: unknown) {
   if (error instanceof Error) {
@@ -20,85 +26,77 @@ function toErrorLogObject(error: unknown) {
   };
 }
 
+function getRequestLogger(req: Request): RequestLogger | undefined {
+  return (req as Request & { log?: RequestLogger }).log;
+}
+
+function markErrorLogged(res: Response): void {
+  (res as Response & ServerResponse & { __errorLogged?: boolean }).__errorLogged = true;
+}
+
+function sendErrorResponse(res: Response, requestId: string | undefined, error: ApiError): void {
+  markErrorLogged(res);
+  res.status(error.statusCode).json({
+    error: error.message,
+    code: error.code,
+    details: error.details,
+    requestId,
+  });
+}
+
+function toLogBase(req: Request) {
+  return {
+    requestId: req.requestId,
+    method: req.method,
+    path: req.originalUrl,
+  };
+}
+
 export function errorHandlerMiddleware(
   error: unknown,
   req: Request,
   res: Response,
   _next: NextFunction
 ): void {
-  const requestId = req.requestId;
-  const requestLogger = (
-    req as Request & { log?: { warn: (context: unknown, message: string) => void } }
-  ).log;
+  const requestLogger = getRequestLogger(req);
+  const mappedError = error instanceof ApiError ? error : mapPrismaErrorToApiError(error);
 
-  if (error instanceof ApiError) {
+  if (mappedError) {
     const logContext = {
-      requestId,
-      method: req.method,
-      path: req.originalUrl,
-      code: error.code,
-      statusCode: error.statusCode,
-      details: error.details,
-      error: toErrorLogObject(error),
+      ...toLogBase(req),
+      code: mappedError.code,
+      statusCode: mappedError.statusCode,
+      details: mappedError.details,
+      error: toErrorLogObject(mappedError),
+      ...(error instanceof ApiError ? {} : { sourceError: toErrorLogObject(error) }),
     };
 
     if (requestLogger) {
-      requestLogger.warn(logContext, error.message);
+      requestLogger.warn(logContext, mappedError.message);
     } else {
-      logger.warn(logContext, error.message);
+      logger.warn(logContext, mappedError.message);
     }
-
-    res.status(error.statusCode).json({
-      error: error.message,
-      code: error.code,
-      details: error.details,
-      requestId,
-    });
+    sendErrorResponse(res, req.requestId, mappedError);
     return;
   }
 
-  const prismaMappedError = mapPrismaErrorToApiError(error);
+  const unhandledContext = {
+    ...toLogBase(req),
+    error: toErrorLogObject(error),
+  };
 
-  if (prismaMappedError) {
-    const logContext = {
-      requestId,
-      method: req.method,
-      path: req.originalUrl,
-      code: prismaMappedError.code,
-      statusCode: prismaMappedError.statusCode,
-      details: prismaMappedError.details,
-      mappedError: toErrorLogObject(prismaMappedError),
-      sourceError: toErrorLogObject(error),
-    };
-
-    if (requestLogger) {
-      requestLogger.warn(logContext, prismaMappedError.message);
-    } else {
-      logger.warn(logContext, prismaMappedError.message);
-    }
-
-    res.status(prismaMappedError.statusCode).json({
-      error: prismaMappedError.message,
-      code: prismaMappedError.code,
-      details: prismaMappedError.details,
-      requestId,
-    });
-    return;
+  if (requestLogger) {
+    requestLogger.error(unhandledContext, 'Unhandled error');
+  } else {
+    logger.error(unhandledContext, 'Unhandled error');
   }
-
-  logger.error(
-    {
-      requestId,
-      method: req.method,
-      path: req.originalUrl,
-      error: toErrorLogObject(error),
-    },
-    'Unhandled error'
+  sendErrorResponse(
+    res,
+    req.requestId,
+    new ApiError(
+      errorCodes.common.internalError,
+      'Internal server error',
+      StatusCodes.INTERNAL_SERVER_ERROR
+    )
   );
-
-  res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({
-    error: 'Internal server error',
-    code: errorCodes.common.internalError,
-    requestId,
-  });
 }

@@ -83,7 +83,7 @@ class AuthService {
   }
 
   private buildAuthPayload(user: User): AuthPayload {
-    const tokenPayload: UserTokenPayload = { id: user.id, email: user.email };
+    const tokenPayload: UserTokenPayload = { id: user.id.toString(), email: user.email };
     const { password, ...restUser } = user;
 
     return {

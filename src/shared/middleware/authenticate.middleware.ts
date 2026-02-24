@@ -6,6 +6,28 @@ import { StatusCodes } from 'http-status-codes';
 import tokenService from '../services/token.service';
 import userService from '../services/user.service';
 
+function parseTokenUserId(id: unknown): bigint {
+  try {
+    if (typeof id === 'string' && id.trim().length > 0) {
+      return BigInt(id.trim());
+    }
+    if (typeof id === 'number' && Number.isInteger(id)) {
+      return BigInt(id);
+    }
+    if (typeof id === 'bigint') {
+      return id;
+    }
+  } catch {
+    // Handled below with a unified API error.
+  }
+
+  throw new ApiError(
+    errorCodes.auth.tokenInvalid,
+    'Invalid token payload',
+    StatusCodes.UNAUTHORIZED
+  );
+}
+
 async function authenticateMiddleware(req: Request, _res: Response, next: NextFunction) {
   try {
     const request = req as TypedAuthenticatedRequest;
@@ -51,8 +73,10 @@ async function authenticateMiddleware(req: Request, _res: Response, next: NextFu
       );
     }
 
+    const userId = parseTokenUserId(decoded.id);
+
     // Fetch only required user details (minimal)
-    const user = await userService.getUserById(decoded.id);
+    const user = await userService.getUserById(userId);
 
     if (!user) {
       throw new ApiError(errorCodes.user.notFound, 'User not found', StatusCodes.NOT_FOUND);

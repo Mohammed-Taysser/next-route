@@ -4,7 +4,7 @@ import z from 'zod';
 import 'express-serve-static-core';
 
 interface UserTokenPayload {
-  id: bigint;
+  id: string;
   email: string;
 }
 

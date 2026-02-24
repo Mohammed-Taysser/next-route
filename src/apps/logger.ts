@@ -1,3 +1,4 @@
+import type { ServerResponse } from 'node:http';
 import pino from 'pino';
 import pinoHttp from 'pino-http';
 
@@ -12,6 +13,10 @@ export const logger = pino({
 export const httpLogger = pinoHttp({
   logger,
   customLogLevel: (_req, res, err) => {
+    if ((res as ServerResponse & { __errorLogged?: boolean }).__errorLogged === true) {
+      return 'silent';
+    }
+
     if (err || res.statusCode >= 500) {
       return 'error';
     }
