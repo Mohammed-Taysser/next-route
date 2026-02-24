@@ -4,6 +4,7 @@ import { StoreUserQueryFilter } from './store-user.type';
 
 const buildStoreUserFilters = (filters: StoreUserQueryFilter): Prisma.StoreUserWhereInput => {
   const where: Prisma.StoreUserWhereInput = {
+    storeId: filters.storeId,
     user: {
       name: {
         contains: filters.name,

@@ -4,6 +4,7 @@ import { BrandUserQueryFilter } from './brand-user.type';
 
 const buildBrandUserFilters = (filters: BrandUserQueryFilter): Prisma.BrandUserWhereInput => {
   const where: Prisma.BrandUserWhereInput = {
+    brandId: filters.brandId,
     user: {
       name: {
         contains: filters.name,
