@@ -55,11 +55,12 @@ This reference adds business meaning for each code so API, worker, and frontend 
 
 ## User
 
-| key      | code              | description                                          | defaultHttpStatus | clientAction                                              |
-| -------- | ----------------- | ---------------------------------------------------- | ----------------- | --------------------------------------------------------- |
-| notFound | `USER_NOT_FOUND`  | User record does not exist for requested identifier. | 404               | Verify identifier/state and refresh local data.           |
-| inactive | `USER_NOT_ACTIVE` | User exists but is deactivated and cannot proceed.   | 403               | Use an active resource/account or reactivate first.       |
-| blocked  | `USER_BLOCKED`    | User is blocked by policy/risk controls.             | 403               | Do not retry; request required permission/support action. |
+| key                | code                        | description                                          | defaultHttpStatus | clientAction                                              |
+| ------------------ | --------------------------- | ---------------------------------------------------- | ----------------- | --------------------------------------------------------- |
+| notFound           | `USER_NOT_FOUND`            | User record does not exist for requested identifier. | 404               | Verify identifier/state and refresh local data.           |
+| inactive           | `USER_NOT_ACTIVE`           | User exists but is deactivated and cannot proceed.   | 403               | Use an active resource/account or reactivate first.       |
+| blocked            | `USER_BLOCKED`              | User is blocked by policy/risk controls.             | 403               | Do not retry; request required permission/support action. |
+| emailAlreadyExists | `USER_EMAIL_ALREADY_EXISTS` | A user with this email already exists.               | 400               | Use a different email or update the existing user.        |
 
 ## Rider
 

@@ -3,6 +3,7 @@ import type { BasicListItem } from '@/shared/dto/list-options.dto';
 import { ApiError } from '@/shared/http/apiError.error';
 import { errorCodes } from '@/shared/http/errorCodes.constant';
 import tokenService from '@/shared/services/token.service';
+import userValidationService from '@/shared/services/userValidation.service';
 import { connectIfExists, toDateTimeFilter } from '@/shared/utils/prisma.utils';
 import { StatusCodes } from 'http-status-codes';
 import {
@@ -92,6 +93,7 @@ class RiderService {
 
   async createRider(data: RiderCreateBody) {
     await this.validateHubExist(data.hubId);
+    await userValidationService.validateCreateUserEmailUnique(data.email);
 
     const hashedPassword = await tokenService.hash(data.password);
 

@@ -17,6 +17,7 @@ const userErrorCodes = {
   notFound: 'USER_NOT_FOUND',
   inactive: 'USER_NOT_ACTIVE',
   blocked: 'USER_BLOCKED',
+  emailAlreadyExists: 'USER_EMAIL_ALREADY_EXISTS',
 } as const;
 
 const authErrorCodes = {

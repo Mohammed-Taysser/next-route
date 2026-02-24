@@ -3,6 +3,7 @@ import type { BasicListItem } from '@/shared/dto/list-options.dto';
 import { ApiError } from '@/shared/http/apiError.error';
 import { errorCodes } from '@/shared/http/errorCodes.constant';
 import tokenService from '@/shared/services/token.service';
+import userValidationService from '@/shared/services/userValidation.service';
 import { StatusCodes } from 'http-status-codes';
 import {
   DeleteHubManagerOptions,
@@ -79,6 +80,7 @@ class HubManagerService {
 
   async createHubManager(data: HubManagerCreateBody) {
     await this.validateHubsExist(data.hubIds);
+    await userValidationService.validateCreateUserEmailUnique(data.email);
 
     const hashedPassword = await tokenService.hash(data.password);
 

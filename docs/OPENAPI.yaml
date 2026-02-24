@@ -20,6 +20,20 @@ tags:
   - name: Loyalty
   - name: Feedback
   - name: Monitoring
+  - name: Brands
+  - name: BrandUsers
+  - name: Cities
+  - name: Zones
+  - name: Hubs
+  - name: HubManagers
+  - name: StoreUsers
+  - name: Operators
+  - name: Customers
+  - name: PricingTemplates
+  - name: PricingLists
+  - name: RiderExceptionReasons
+  - name: StoreExceptionReasons
+  - name: System
 paths:
   /login/:
     post:
@@ -1249,6 +1263,6306 @@ paths:
                 format: binary
         '403':
           $ref: '#/components/responses/Forbidden'
+
+  # BEGIN: CURRENT_NODE_ENDPOINTS
+
+  /auth/login:
+    post:
+      tags: [Auth]
+      security: []
+      summary: Login with email and password
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties:
+                email:
+                  type: string
+                  format: email
+                password:
+                  type: string
+            example: { 'email': 'admin@nextroute.com', 'password': 'Secret123' }
+      responses:
+        '200':
+          description: Login successful
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CurrentSuccessEnvelope'
+              example:
+                {
+                  'success': true,
+                  'message': 'Login successful',
+                  'data':
+                    {
+                      'accessToken': 'jwt.access.token',
+                      'refreshToken': 'jwt.refresh.token',
+                      'user':
+                        {
+                          'id': 1,
+                          'email': 'admin@nextroute.com',
+                          'name': 'Admin User',
+                          'role': 'ADMIN',
+                        },
+                    },
+                }
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /auth/refresh-token:
+    post:
+      tags: [Auth]
+      security: []
+      summary: Refresh access token
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [refreshToken]
+              properties:
+                refreshToken:
+                  type: string
+            example: { 'refreshToken': 'jwt.refresh.token' }
+      responses:
+        '200':
+          description: Token refreshed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CurrentSuccessEnvelope'
+              example:
+                {
+                  'success': true,
+                  'message': 'New access token issued',
+                  'data':
+                    {
+                      'accessToken': 'jwt.new.access.token',
+                      'refreshToken': 'jwt.new.refresh.token',
+                    },
+                }
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /auth/switch-user:
+    post:
+      tags: [Auth]
+      summary: Switch to another user (impersonation flow)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [userId]
+              properties:
+                userId:
+                  type: integer
+                  format: int64
+            example: { 'userId': 9 }
+      responses:
+        '200':
+          description: User switched
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CurrentSuccessEnvelope'
+              example:
+                {
+                  'success': true,
+                  'message': 'Switched user successfully',
+                  'data':
+                    {
+                      'accessToken': 'jwt.access.token',
+                      'refreshToken': 'jwt.refresh.token',
+                      'user':
+                        {
+                          'id': 9,
+                          'email': 'ops@nextroute.com',
+                          'name': 'Ops User',
+                          'role': 'OPERATOR',
+                        },
+                    },
+                }
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /brand:
+    get:
+      tags: [Brands]
+      summary: List Brands
+      parameters:
+        - name: page
+          in: query
+          required: false
+          schema:
+            type: integer
+            example: 1
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            example: 20
+        - name: name
+          in: query
+          required: false
+          schema:
+            type: string
+            example: 'Acme'
+        - name: isActive
+          in: query
+          required: false
+          schema:
+            type: boolean
+            example: true
+      responses:
+        '200':
+          description: Brands list
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CurrentPaginatedEnvelope'
+              example:
+                {
+                  'success': true,
+                  'message': 'Brands fetched successfully',
+                  'data':
+                    {
+                      'data':
+                        [
+                          {
+                            'id': 1,
+                            'name': 'Acme Foods',
+                            'isActive': true,
+                            'maxOrdersPerTrip': 5,
+                            'isReceiptRequired': true,
+                          },
+                        ],
+                      'metadata':
+                        {
+                          'total': 1,
+                          'page': 1,
+                          'limit': 20,
+                          'totalPages': 1,
+                          'hasNext': false,
+                          'hasPrev': false,
+                        },
+                    },
+                }
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+    post:
+      tags: [Brands]
+      summary: Create Brand
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+            example:
+              {
+                'name': 'Acme Foods',
+                'isActive': true,
+                'maxOrdersPerTrip': 5,
+                'isReceiptRequired': true,
+              }
+      responses:
+        '201':
+          description: Brand created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CurrentSuccessEnvelope'
+              example:
+                {
+                  'success': true,
+                  'message': 'Brand created successfully',
+                  'data':
+                    {
+                      'id': 1,
+                      'name': 'Acme Foods',
+                      'isActive': true,
+                      'maxOrdersPerTrip': 5,
+                      'isReceiptRequired': true,
+                    },
+                }
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /brand/basic:
+    get:
+      tags: [Brands]
+      summary: List Brands as id/name
+      parameters:
+        - name: page
+          in: query
+          required: false
+          schema:
+            type: integer
+            example: 1
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            example: 20
+        - name: name
+          in: query
+          required: false
+          schema:
+            type: string
+            example: 'Acme'
+        - name: isActive
+          in: query
+          required: false
+          schema:
+            type: boolean
+            example: true
+      responses:
+        '200':
+          description: Basic list
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CurrentSuccessEnvelope'
+              example:
+                {
+                  'success': true,
+                  'message': 'Brands fetched successfully',
+                  'data': [{ 'id': 1, 'name': 'Acme Foods' }],
+                }
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /brand/{brandId}:
+    get:
+      tags: [Brands]
+      summary: Get Brand by id
+      parameters:
+        - name: brandId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '200':
+          description: Brand details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CurrentSuccessEnvelope'
+              example:
+                {
+                  'success': true,
+                  'message': 'Brand fetched successfully',
+                  'data':
+                    {
+                      'id': 1,
+                      'name': 'Acme Foods',
+                      'isActive': true,
+                      'maxOrdersPerTrip': 5,
+                      'isReceiptRequired': true,
+                    },
+                }
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+    patch:
+      tags: [Brands]
+      summary: Update Brand
+      parameters:
+        - name: brandId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+            example: { 'name': 'Acme Foods Updated', 'isActive': true }
+      responses:
+        '200':
+          description: Brand updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CurrentSuccessEnvelope'
+              example:
+                {
+                  'success': true,
+                  'message': 'Brand updated successfully',
+                  'data':
+                    {
+                      'id': 1,
+                      'name': 'Acme Foods',
+                      'isActive': true,
+                      'maxOrdersPerTrip': 5,
+                      'isReceiptRequired': true,
+                    },
+                }
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+    delete:
+      tags: [Brands]
+      summary: Delete Brand
+      parameters:
+        - name: brandId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '200':
+          description: Brand deleted
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CurrentSuccessEnvelope'
+              example:
+                {
+                  'success': true,
+                  'message': 'Brand deleted successfully',
+                  'data':
+                    {
+                      'id': 1,
+                      'name': 'Acme Foods',
+                      'isActive': true,
+                      'maxOrdersPerTrip': 5,
+                      'isReceiptRequired': true,
+                    },
+                }
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /city:
+    get:
+      tags: [Cities]
+      summary: List Cities
+      parameters:
+        - name: page
+          in: query
+          required: false
+          schema:
+            type: integer
+            example: 1
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            example: 20
+        - name: name
+          in: query
+          required: false
+          schema:
+            type: string
+            example: 'Cai'
+        - name: isActive
+          in: query
+          required: false
+          schema:
+            type: boolean
+            example: true
+      responses:
+        '200':
+          description: Cities list
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CurrentPaginatedEnvelope'
+              example:
+                {
+                  'success': true,
+                  'message': 'Cities fetched successfully',
+                  'data':
+                    {
+                      'data': [{ 'id': 1, 'name': 'Cairo', 'isActive': true }],
+                      'metadata':
+                        {
+                          'total': 1,
+                          'page': 1,
+                          'limit': 20,
+                          'totalPages': 1,
+                          'hasNext': false,
+                          'hasPrev': false,
+                        },
+                    },
+                }
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+    post:
+      tags: [Cities]
+      summary: Create City
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+            example: { 'name': 'Cairo', 'isActive': true }
+      responses:
+        '201':
+          description: City created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CurrentSuccessEnvelope'
+              example:
+                {
+                  'success': true,
+                  'message': 'City created successfully',
+                  'data': { 'id': 1, 'name': 'Cairo', 'isActive': true },
+                }
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /city/basic:
+    get:
+      tags: [Cities]
+      summary: List Cities as id/name
+      parameters:
+        - name: page
+          in: query
+          required: false
+          schema:
+            type: integer
+            example: 1
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            example: 20
+        - name: name
+          in: query
+          required: false
+          schema:
+            type: string
+            example: 'Cai'
+        - name: isActive
+          in: query
+          required: false
+          schema:
+            type: boolean
+            example: true
+      responses:
+        '200':
+          description: Basic list
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CurrentSuccessEnvelope'
+              example:
+                {
+                  'success': true,
+                  'message': 'Cities fetched successfully',
+                  'data': [{ 'id': 1, 'name': 'Cairo' }],
+                }
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /city/{cityId}:
+    get:
+      tags: [Cities]
+      summary: Get City by id
+      parameters:
+        - name: cityId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '200':
+          description: City details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CurrentSuccessEnvelope'
+              example:
+                {
+                  'success': true,
+                  'message': 'City fetched successfully',
+                  'data': { 'id': 1, 'name': 'Cairo', 'isActive': true },
+                }
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+    patch:
+      tags: [Cities]
+      summary: Update City
+      parameters:
+        - name: cityId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+            example: { 'name': 'Giza', 'isActive': true }
+      responses:
+        '200':
+          description: City updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CurrentSuccessEnvelope'
+              example:
+                {
+                  'success': true,
+                  'message': 'City updated successfully',
+                  'data': { 'id': 1, 'name': 'Cairo', 'isActive': true },
+                }
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+    delete:
+      tags: [Cities]
+      summary: Delete City
+      parameters:
+        - name: cityId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '200':
+          description: City deleted
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CurrentSuccessEnvelope'
+              example:
+                {
+                  'success': true,
+                  'message': 'City deleted successfully',
+                  'data': { 'id': 1, 'name': 'Cairo', 'isActive': true },
+                }
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /zone:
+    get:
+      tags: [Zones]
+      summary: List Zones
+      parameters:
+        - name: page
+          in: query
+          required: false
+          schema:
+            type: integer
+            example: 1
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            example: 20
+        - name: name
+          in: query
+          required: false
+          schema:
+            type: string
+            example: 'Nasr'
+        - name: cityId
+          in: query
+          required: false
+          schema:
+            type: integer
+            example: 1
+        - name: isActive
+          in: query
+          required: false
+          schema:
+            type: boolean
+            example: true
+      responses:
+        '200':
+          description: Zones list
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CurrentPaginatedEnvelope'
+              example:
+                {
+                  'success': true,
+                  'message': 'Zones fetched successfully',
+                  'data':
+                    {
+                      'data': [{ 'id': 1, 'name': 'Nasr City', 'cityId': 1, 'isActive': true }],
+                      'metadata':
+                        {
+                          'total': 1,
+                          'page': 1,
+                          'limit': 20,
+                          'totalPages': 1,
+                          'hasNext': false,
+                          'hasPrev': false,
+                        },
+                    },
+                }
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+    post:
+      tags: [Zones]
+      summary: Create Zone
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+            example: { 'name': 'Nasr City', 'cityId': 1, 'isActive': true }
+      responses:
+        '201':
+          description: Zone created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CurrentSuccessEnvelope'
+              example:
+                {
+                  'success': true,
+                  'message': 'Zone created successfully',
+                  'data': { 'id': 1, 'name': 'Nasr City', 'cityId': 1, 'isActive': true },
+                }
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /zone/basic:
+    get:
+      tags: [Zones]
+      summary: List Zones as id/name
+      parameters:
+        - name: page
+          in: query
+          required: false
+          schema:
+            type: integer
+            example: 1
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            example: 20
+        - name: name
+          in: query
+          required: false
+          schema:
+            type: string
+            example: 'Nasr'
+        - name: cityId
+          in: query
+          required: false
+          schema:
+            type: integer
+            example: 1
+        - name: isActive
+          in: query
+          required: false
+          schema:
+            type: boolean
+            example: true
+      responses:
+        '200':
+          description: Basic list
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CurrentSuccessEnvelope'
+              example:
+                {
+                  'success': true,
+                  'message': 'Zones fetched successfully',
+                  'data': [{ 'id': 1, 'name': 'Nasr City' }],
+                }
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /zone/{zoneId}:
+    get:
+      tags: [Zones]
+      summary: Get Zone by id
+      parameters:
+        - name: zoneId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '200':
+          description: Zone details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CurrentSuccessEnvelope'
+              example:
+                {
+                  'success': true,
+                  'message': 'Zone fetched successfully',
+                  'data': { 'id': 1, 'name': 'Nasr City', 'cityId': 1, 'isActive': true },
+                }
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+    patch:
+      tags: [Zones]
+      summary: Update Zone
+      parameters:
+        - name: zoneId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+            example: { 'name': 'Heliopolis', 'cityId': 1, 'isActive': true }
+      responses:
+        '200':
+          description: Zone updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CurrentSuccessEnvelope'
+              example:
+                {
+                  'success': true,
+                  'message': 'Zone updated successfully',
+                  'data': { 'id': 1, 'name': 'Nasr City', 'cityId': 1, 'isActive': true },
+                }
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+    delete:
+      tags: [Zones]
+      summary: Delete Zone
+      parameters:
+        - name: zoneId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '200':
+          description: Zone deleted
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CurrentSuccessEnvelope'
+              example:
+                {
+                  'success': true,
+                  'message': 'Zone deleted successfully',
+                  'data': { 'id': 1, 'name': 'Nasr City', 'cityId': 1, 'isActive': true },
+                }
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /hub:
+    get:
+      tags: [Hubs]
+      summary: List Hubs
+      parameters:
+        - name: page
+          in: query
+          required: false
+          schema:
+            type: integer
+            example: 1
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            example: 20
+        - name: name
+          in: query
+          required: false
+          schema:
+            type: string
+            example: 'Main'
+        - name: zoneId
+          in: query
+          required: false
+          schema:
+            type: integer
+            example: 1
+        - name: isActive
+          in: query
+          required: false
+          schema:
+            type: boolean
+            example: true
+      responses:
+        '200':
+          description: Hubs list
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CurrentPaginatedEnvelope'
+              example:
+                {
+                  'success': true,
+                  'message': 'Hubs fetched successfully',
+                  'data':
+                    {
+                      'data':
+                        [
+                          {
+                            'id': 1,
+                            'name': 'Main Hub',
+                            'radius': 15,
+                            'latitude': 30.0444,
+                            'longitude': 31.2357,
+                            'zoneId': 1,
+                            'address': 'Street 1',
+                            'servedZoneIds': [1, 2],
+                          },
+                        ],
+                      'metadata':
+                        {
+                          'total': 1,
+                          'page': 1,
+                          'limit': 20,
+                          'totalPages': 1,
+                          'hasNext': false,
+                          'hasPrev': false,
+                        },
+                    },
+                }
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+    post:
+      tags: [Hubs]
+      summary: Create Hub
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+            example:
+              {
+                'name': 'Main Hub',
+                'radius': 15,
+                'latitude': 30.0444,
+                'longitude': 31.2357,
+                'zoneId': 1,
+                'address': 'Street 1',
+                'servedZoneIds': [1, 2],
+              }
+      responses:
+        '201':
+          description: Hub created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CurrentSuccessEnvelope'
+              example:
+                {
+                  'success': true,
+                  'message': 'Hub created successfully',
+                  'data':
+                    {
+                      'id': 1,
+                      'name': 'Main Hub',
+                      'radius': 15,
+                      'latitude': 30.0444,
+                      'longitude': 31.2357,
+                      'zoneId': 1,
+                      'address': 'Street 1',
+                      'servedZoneIds': [1, 2],
+                    },
+                }
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /hub/basic:
+    get:
+      tags: [Hubs]
+      summary: List Hubs as id/name
+      parameters:
+        - name: page
+          in: query
+          required: false
+          schema:
+            type: integer
+            example: 1
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            example: 20
+        - name: name
+          in: query
+          required: false
+          schema:
+            type: string
+            example: 'Main'
+        - name: zoneId
+          in: query
+          required: false
+          schema:
+            type: integer
+            example: 1
+        - name: isActive
+          in: query
+          required: false
+          schema:
+            type: boolean
+            example: true
+      responses:
+        '200':
+          description: Basic list
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CurrentSuccessEnvelope'
+              example:
+                {
+                  'success': true,
+                  'message': 'Hubs fetched successfully',
+                  'data': [{ 'id': 1, 'name': 'Main Hub' }],
+                }
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /hub/{hubId}:
+    get:
+      tags: [Hubs]
+      summary: Get Hub by id
+      parameters:
+        - name: hubId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '200':
+          description: Hub details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CurrentSuccessEnvelope'
+              example:
+                {
+                  'success': true,
+                  'message': 'Hub fetched successfully',
+                  'data':
+                    {
+                      'id': 1,
+                      'name': 'Main Hub',
+                      'radius': 15,
+                      'latitude': 30.0444,
+                      'longitude': 31.2357,
+                      'zoneId': 1,
+                      'address': 'Street 1',
+                      'servedZoneIds': [1, 2],
+                    },
+                }
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+    patch:
+      tags: [Hubs]
+      summary: Update Hub
+      parameters:
+        - name: hubId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+            example: { 'name': 'Main Hub Updated', 'radius': 20, 'servedZoneIds': [1] }
+      responses:
+        '200':
+          description: Hub updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CurrentSuccessEnvelope'
+              example:
+                {
+                  'success': true,
+                  'message': 'Hub updated successfully',
+                  'data':
+                    {
+                      'id': 1,
+                      'name': 'Main Hub',
+                      'radius': 15,
+                      'latitude': 30.0444,
+                      'longitude': 31.2357,
+                      'zoneId': 1,
+                      'address': 'Street 1',
+                      'servedZoneIds': [1, 2],
+                    },
+                }
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+    delete:
+      tags: [Hubs]
+      summary: Delete Hub
+      parameters:
+        - name: hubId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '200':
+          description: Hub deleted
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CurrentSuccessEnvelope'
+              example:
+                {
+                  'success': true,
+                  'message': 'Hub deleted successfully',
+                  'data':
+                    {
+                      'id': 1,
+                      'name': 'Main Hub',
+                      'radius': 15,
+                      'latitude': 30.0444,
+                      'longitude': 31.2357,
+                      'zoneId': 1,
+                      'address': 'Street 1',
+                      'servedZoneIds': [1, 2],
+                    },
+                }
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /store:
+    get:
+      tags: [Stores]
+      summary: List Stores
+      parameters:
+        - name: page
+          in: query
+          required: false
+          schema:
+            type: integer
+            example: 1
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            example: 20
+        - name: name
+          in: query
+          required: false
+          schema:
+            type: string
+            example: 'Store'
+        - name: brandId
+          in: query
+          required: false
+          schema:
+            type: integer
+            example: 1
+        - name: hubId
+          in: query
+          required: false
+          schema:
+            type: integer
+            example: 1
+        - name: zoneId
+          in: query
+          required: false
+          schema:
+            type: integer
+            example: 1
+      responses:
+        '200':
+          description: Stores list
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CurrentPaginatedEnvelope'
+              example:
+                {
+                  'success': true,
+                  'message': 'Stores fetched successfully',
+                  'data':
+                    {
+                      'data':
+                        [
+                          {
+                            'id': 1,
+                            'name': 'Store A',
+                            'phone': '+201001234567',
+                            'isActive': true,
+                            'maxOrders': 100,
+                            'latitude': 30.01,
+                            'longitude': 31.01,
+                            'address': 'Address A',
+                            'brandId': 1,
+                            'hubId': 1,
+                            'zoneId': 1,
+                          },
+                        ],
+                      'metadata':
+                        {
+                          'total': 1,
+                          'page': 1,
+                          'limit': 20,
+                          'totalPages': 1,
+                          'hasNext': false,
+                          'hasPrev': false,
+                        },
+                    },
+                }
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+    post:
+      tags: [Stores]
+      summary: Create Store
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+            example:
+              {
+                'name': 'Store A',
+                'phone': '+201001234567',
+                'isActive': true,
+                'maxOrders': 100,
+                'latitude': 30.01,
+                'longitude': 31.01,
+                'address': 'Address A',
+                'brandId': 1,
+                'hubId': 1,
+                'zoneId': 1,
+              }
+      responses:
+        '201':
+          description: Store created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CurrentSuccessEnvelope'
+              example:
+                {
+                  'success': true,
+                  'message': 'Store created successfully',
+                  'data':
+                    {
+                      'id': 1,
+                      'name': 'Store A',
+                      'phone': '+201001234567',
+                      'isActive': true,
+                      'maxOrders': 100,
+                      'latitude': 30.01,
+                      'longitude': 31.01,
+                      'address': 'Address A',
+                      'brandId': 1,
+                      'hubId': 1,
+                      'zoneId': 1,
+                    },
+                }
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /store/basic:
+    get:
+      tags: [Stores]
+      summary: List Stores as id/name
+      parameters:
+        - name: page
+          in: query
+          required: false
+          schema:
+            type: integer
+            example: 1
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            example: 20
+        - name: name
+          in: query
+          required: false
+          schema:
+            type: string
+            example: 'Store'
+        - name: brandId
+          in: query
+          required: false
+          schema:
+            type: integer
+            example: 1
+        - name: hubId
+          in: query
+          required: false
+          schema:
+            type: integer
+            example: 1
+        - name: zoneId
+          in: query
+          required: false
+          schema:
+            type: integer
+            example: 1
+      responses:
+        '200':
+          description: Basic list
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CurrentSuccessEnvelope'
+              example:
+                {
+                  'success': true,
+                  'message': 'Stores fetched successfully',
+                  'data': [{ 'id': 1, 'name': 'Store A' }],
+                }
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /store/{storeId}:
+    get:
+      tags: [Stores]
+      summary: Get Store by id
+      parameters:
+        - name: storeId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '200':
+          description: Store details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CurrentSuccessEnvelope'
+              example:
+                {
+                  'success': true,
+                  'message': 'Store fetched successfully',
+                  'data':
+                    {
+                      'id': 1,
+                      'name': 'Store A',
+                      'phone': '+201001234567',
+                      'isActive': true,
+                      'maxOrders': 100,
+                      'latitude': 30.01,
+                      'longitude': 31.01,
+                      'address': 'Address A',
+                      'brandId': 1,
+                      'hubId': 1,
+                      'zoneId': 1,
+                    },
+                }
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+    patch:
+      tags: [Stores]
+      summary: Update Store
+      parameters:
+        - name: storeId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+            example: { 'name': 'Store A Updated', 'maxOrders': 150, 'hubId': 2 }
+      responses:
+        '200':
+          description: Store updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CurrentSuccessEnvelope'
+              example:
+                {
+                  'success': true,
+                  'message': 'Store updated successfully',
+                  'data':
+                    {
+                      'id': 1,
+                      'name': 'Store A',
+                      'phone': '+201001234567',
+                      'isActive': true,
+                      'maxOrders': 100,
+                      'latitude': 30.01,
+                      'longitude': 31.01,
+                      'address': 'Address A',
+                      'brandId': 1,
+                      'hubId': 1,
+                      'zoneId': 1,
+                    },
+                }
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+    delete:
+      tags: [Stores]
+      summary: Delete Store
+      parameters:
+        - name: storeId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '200':
+          description: Store deleted
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CurrentSuccessEnvelope'
+              example:
+                {
+                  'success': true,
+                  'message': 'Store deleted successfully',
+                  'data':
+                    {
+                      'id': 1,
+                      'name': 'Store A',
+                      'phone': '+201001234567',
+                      'isActive': true,
+                      'maxOrders': 100,
+                      'latitude': 30.01,
+                      'longitude': 31.01,
+                      'address': 'Address A',
+                      'brandId': 1,
+                      'hubId': 1,
+                      'zoneId': 1,
+                    },
+                }
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /customer:
+    get:
+      tags: [Customers]
+      summary: List Customers
+      parameters:
+        - name: page
+          in: query
+          required: false
+          schema:
+            type: integer
+            example: 1
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            example: 20
+        - name: name
+          in: query
+          required: false
+          schema:
+            type: string
+            example: 'Cust'
+        - name: phone
+          in: query
+          required: false
+          schema:
+            type: string
+            example: '+201009876543'
+      responses:
+        '200':
+          description: Customers list
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CurrentPaginatedEnvelope'
+              example:
+                {
+                  'success': true,
+                  'message': 'Customers fetched successfully',
+                  'data':
+                    {
+                      'data':
+                        [
+                          {
+                            'id': 1,
+                            'name': 'Customer One',
+                            'phone': '+201009876543',
+                            'isActive': true,
+                            'latitude': 30.02,
+                            'longitude': 31.02,
+                            'address': 'Customer Address',
+                          },
+                        ],
+                      'metadata':
+                        {
+                          'total': 1,
+                          'page': 1,
+                          'limit': 20,
+                          'totalPages': 1,
+                          'hasNext': false,
+                          'hasPrev': false,
+                        },
+                    },
+                }
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+    post:
+      tags: [Customers]
+      summary: Create Customer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+            example:
+              {
+                'name': 'Customer One',
+                'phone': '+201009876543',
+                'isActive': true,
+                'latitude': 30.02,
+                'longitude': 31.02,
+                'address': 'Customer Address',
+              }
+      responses:
+        '201':
+          description: Customer created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CurrentSuccessEnvelope'
+              example:
+                {
+                  'success': true,
+                  'message': 'Customer created successfully',
+                  'data':
+                    {
+                      'id': 1,
+                      'name': 'Customer One',
+                      'phone': '+201009876543',
+                      'isActive': true,
+                      'latitude': 30.02,
+                      'longitude': 31.02,
+                      'address': 'Customer Address',
+                    },
+                }
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /customer/basic:
+    get:
+      tags: [Customers]
+      summary: List Customers as id/name
+      parameters:
+        - name: page
+          in: query
+          required: false
+          schema:
+            type: integer
+            example: 1
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            example: 20
+        - name: name
+          in: query
+          required: false
+          schema:
+            type: string
+            example: 'Cust'
+        - name: phone
+          in: query
+          required: false
+          schema:
+            type: string
+            example: '+201009876543'
+      responses:
+        '200':
+          description: Basic list
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CurrentSuccessEnvelope'
+              example:
+                {
+                  'success': true,
+                  'message': 'Customers fetched successfully',
+                  'data': [{ 'id': 1, 'name': 'Customer One' }],
+                }
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /customer/{customerId}:
+    get:
+      tags: [Customers]
+      summary: Get Customer by id
+      parameters:
+        - name: customerId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '200':
+          description: Customer details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CurrentSuccessEnvelope'
+              example:
+                {
+                  'success': true,
+                  'message': 'Customer fetched successfully',
+                  'data':
+                    {
+                      'id': 1,
+                      'name': 'Customer One',
+                      'phone': '+201009876543',
+                      'isActive': true,
+                      'latitude': 30.02,
+                      'longitude': 31.02,
+                      'address': 'Customer Address',
+                    },
+                }
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+    patch:
+      tags: [Customers]
+      summary: Update Customer
+      parameters:
+        - name: customerId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+            example: { 'name': 'Customer One Updated', 'isActive': true }
+      responses:
+        '200':
+          description: Customer updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CurrentSuccessEnvelope'
+              example:
+                {
+                  'success': true,
+                  'message': 'Customer updated successfully',
+                  'data':
+                    {
+                      'id': 1,
+                      'name': 'Customer One',
+                      'phone': '+201009876543',
+                      'isActive': true,
+                      'latitude': 30.02,
+                      'longitude': 31.02,
+                      'address': 'Customer Address',
+                    },
+                }
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+    delete:
+      tags: [Customers]
+      summary: Delete Customer
+      parameters:
+        - name: customerId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '200':
+          description: Customer deleted
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CurrentSuccessEnvelope'
+              example:
+                {
+                  'success': true,
+                  'message': 'Customer deleted successfully',
+                  'data':
+                    {
+                      'id': 1,
+                      'name': 'Customer One',
+                      'phone': '+201009876543',
+                      'isActive': true,
+                      'latitude': 30.02,
+                      'longitude': 31.02,
+                      'address': 'Customer Address',
+                    },
+                }
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /operator:
+    get:
+      tags: [Operators]
+      summary: List Operators
+      parameters:
+        - name: page
+          in: query
+          required: false
+          schema:
+            type: integer
+            example: 1
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            example: 20
+        - name: name
+          in: query
+          required: false
+          schema:
+            type: string
+            example: 'Operator'
+        - name: email
+          in: query
+          required: false
+          schema:
+            type: string
+            example: 'operator@nextroute.com'
+      responses:
+        '200':
+          description: Operators list
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CurrentPaginatedEnvelope'
+              example:
+                {
+                  'success': true,
+                  'message': 'Operators fetched successfully',
+                  'data':
+                    {
+                      'data':
+                        [
+                          {
+                            'id': 1,
+                            'user':
+                              {
+                                'id': 11,
+                                'name': 'Operator One',
+                                'email': 'operator@nextroute.com',
+                                'phone': '+201001111111',
+                                'role': 'OPERATOR',
+                              },
+                          },
+                        ],
+                      'metadata':
+                        {
+                          'total': 1,
+                          'page': 1,
+                          'limit': 20,
+                          'totalPages': 1,
+                          'hasNext': false,
+                          'hasPrev': false,
+                        },
+                    },
+                }
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+    post:
+      tags: [Operators]
+      summary: Create Operator
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+            example:
+              {
+                'name': 'Operator One',
+                'email': 'operator@nextroute.com',
+                'password': 'Secret123',
+                'phone': '+201001111111',
+                'role': 'OPERATOR',
+              }
+      responses:
+        '201':
+          description: Operator created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CurrentSuccessEnvelope'
+              example:
+                {
+                  'success': true,
+                  'message': 'Operator created successfully',
+                  'data':
+                    {
+                      'id': 1,
+                      'user':
+                        {
+                          'id': 11,
+                          'name': 'Operator One',
+                          'email': 'operator@nextroute.com',
+                          'phone': '+201001111111',
+                          'role': 'OPERATOR',
+                        },
+                    },
+                }
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /operator/basic:
+    get:
+      tags: [Operators]
+      summary: List Operators as id/name
+      parameters:
+        - name: page
+          in: query
+          required: false
+          schema:
+            type: integer
+            example: 1
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            example: 20
+        - name: name
+          in: query
+          required: false
+          schema:
+            type: string
+            example: 'Operator'
+        - name: email
+          in: query
+          required: false
+          schema:
+            type: string
+            example: 'operator@nextroute.com'
+      responses:
+        '200':
+          description: Basic list
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CurrentSuccessEnvelope'
+              example:
+                {
+                  'success': true,
+                  'message': 'Operators fetched successfully',
+                  'data': [{ 'id': 1, 'name': 'Operator' }],
+                }
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /operator/{operatorId}:
+    get:
+      tags: [Operators]
+      summary: Get Operator by id
+      parameters:
+        - name: operatorId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '200':
+          description: Operator details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CurrentSuccessEnvelope'
+              example:
+                {
+                  'success': true,
+                  'message': 'Operator fetched successfully',
+                  'data':
+                    {
+                      'id': 1,
+                      'user':
+                        {
+                          'id': 11,
+                          'name': 'Operator One',
+                          'email': 'operator@nextroute.com',
+                          'phone': '+201001111111',
+                          'role': 'OPERATOR',
+                        },
+                    },
+                }
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+    patch:
+      tags: [Operators]
+      summary: Update Operator
+      parameters:
+        - name: operatorId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+            example:
+              {
+                'name': 'Operator Updated',
+                'email': 'operator.updated@nextroute.com',
+                'phone': '+201001111112',
+              }
+      responses:
+        '200':
+          description: Operator updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CurrentSuccessEnvelope'
+              example:
+                {
+                  'success': true,
+                  'message': 'Operator updated successfully',
+                  'data':
+                    {
+                      'id': 1,
+                      'user':
+                        {
+                          'id': 11,
+                          'name': 'Operator One',
+                          'email': 'operator@nextroute.com',
+                          'phone': '+201001111111',
+                          'role': 'OPERATOR',
+                        },
+                    },
+                }
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+    delete:
+      tags: [Operators]
+      summary: Delete Operator
+      parameters:
+        - name: operatorId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '200':
+          description: Operator deleted
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CurrentSuccessEnvelope'
+              example:
+                {
+                  'success': true,
+                  'message': 'Operator deleted successfully',
+                  'data':
+                    {
+                      'id': 1,
+                      'user':
+                        {
+                          'id': 11,
+                          'name': 'Operator One',
+                          'email': 'operator@nextroute.com',
+                          'phone': '+201001111111',
+                          'role': 'OPERATOR',
+                        },
+                    },
+                }
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /hub-manager:
+    get:
+      tags: [HubManagers]
+      summary: List Hub managers
+      parameters:
+        - name: page
+          in: query
+          required: false
+          schema:
+            type: integer
+            example: 1
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            example: 20
+        - name: name
+          in: query
+          required: false
+          schema:
+            type: string
+            example: 'Manager'
+        - name: email
+          in: query
+          required: false
+          schema:
+            type: string
+            example: 'hm@nextroute.com'
+      responses:
+        '200':
+          description: Hub managers list
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CurrentPaginatedEnvelope'
+              example:
+                {
+                  'success': true,
+                  'message': 'Hub managers fetched successfully',
+                  'data':
+                    {
+                      'data':
+                        [
+                          {
+                            'id': 1,
+                            'user':
+                              {
+                                'id': 21,
+                                'name': 'Hub Manager',
+                                'email': 'hm@nextroute.com',
+                                'phone': '+201002222222',
+                                'role': 'HUB_MANAGER',
+                              },
+                            'hubIds': [1, 2],
+                          },
+                        ],
+                      'metadata':
+                        {
+                          'total': 1,
+                          'page': 1,
+                          'limit': 20,
+                          'totalPages': 1,
+                          'hasNext': false,
+                          'hasPrev': false,
+                        },
+                    },
+                }
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+    post:
+      tags: [HubManagers]
+      summary: Create Hub manager
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+            example:
+              {
+                'name': 'Hub Manager',
+                'email': 'hm@nextroute.com',
+                'password': 'Secret123',
+                'phone': '+201002222222',
+                'role': 'HUB_MANAGER',
+                'hubIds': [1, 2],
+              }
+      responses:
+        '201':
+          description: Hub manager created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CurrentSuccessEnvelope'
+              example:
+                {
+                  'success': true,
+                  'message': 'Hub manager created successfully',
+                  'data':
+                    {
+                      'id': 1,
+                      'user':
+                        {
+                          'id': 21,
+                          'name': 'Hub Manager',
+                          'email': 'hm@nextroute.com',
+                          'phone': '+201002222222',
+                          'role': 'HUB_MANAGER',
+                        },
+                      'hubIds': [1, 2],
+                    },
+                }
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /hub-manager/basic:
+    get:
+      tags: [HubManagers]
+      summary: List Hub managers as id/name
+      parameters:
+        - name: page
+          in: query
+          required: false
+          schema:
+            type: integer
+            example: 1
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            example: 20
+        - name: name
+          in: query
+          required: false
+          schema:
+            type: string
+            example: 'Manager'
+        - name: email
+          in: query
+          required: false
+          schema:
+            type: string
+            example: 'hm@nextroute.com'
+      responses:
+        '200':
+          description: Basic list
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CurrentSuccessEnvelope'
+              example:
+                {
+                  'success': true,
+                  'message': 'Hub managers fetched successfully',
+                  'data': [{ 'id': 1, 'name': 'Hub manager' }],
+                }
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /hub-manager/{hubManagerId}:
+    get:
+      tags: [HubManagers]
+      summary: Get Hub manager by id
+      parameters:
+        - name: hubManagerId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '200':
+          description: Hub manager details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CurrentSuccessEnvelope'
+              example:
+                {
+                  'success': true,
+                  'message': 'Hub manager fetched successfully',
+                  'data':
+                    {
+                      'id': 1,
+                      'user':
+                        {
+                          'id': 21,
+                          'name': 'Hub Manager',
+                          'email': 'hm@nextroute.com',
+                          'phone': '+201002222222',
+                          'role': 'HUB_MANAGER',
+                        },
+                      'hubIds': [1, 2],
+                    },
+                }
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+    patch:
+      tags: [HubManagers]
+      summary: Update Hub manager
+      parameters:
+        - name: hubManagerId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+            example:
+              {
+                'name': 'Hub Manager Updated',
+                'email': 'hm2@nextroute.com',
+                'phone': '+201002222223',
+                'hubIds': [1],
+              }
+      responses:
+        '200':
+          description: Hub manager updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CurrentSuccessEnvelope'
+              example:
+                {
+                  'success': true,
+                  'message': 'Hub manager updated successfully',
+                  'data':
+                    {
+                      'id': 1,
+                      'user':
+                        {
+                          'id': 21,
+                          'name': 'Hub Manager',
+                          'email': 'hm@nextroute.com',
+                          'phone': '+201002222222',
+                          'role': 'HUB_MANAGER',
+                        },
+                      'hubIds': [1, 2],
+                    },
+                }
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+    delete:
+      tags: [HubManagers]
+      summary: Delete Hub manager
+      parameters:
+        - name: hubManagerId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '200':
+          description: Hub manager deleted
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CurrentSuccessEnvelope'
+              example:
+                {
+                  'success': true,
+                  'message': 'Hub manager deleted successfully',
+                  'data':
+                    {
+                      'id': 1,
+                      'user':
+                        {
+                          'id': 21,
+                          'name': 'Hub Manager',
+                          'email': 'hm@nextroute.com',
+                          'phone': '+201002222222',
+                          'role': 'HUB_MANAGER',
+                        },
+                      'hubIds': [1, 2],
+                    },
+                }
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /store-user:
+    get:
+      tags: [StoreUsers]
+      summary: List Store users
+      parameters:
+        - name: page
+          in: query
+          required: false
+          schema:
+            type: integer
+            example: 1
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            example: 20
+        - name: name
+          in: query
+          required: false
+          schema:
+            type: string
+            example: 'Store User'
+        - name: storeId
+          in: query
+          required: false
+          schema:
+            type: integer
+            example: 1
+      responses:
+        '200':
+          description: Store users list
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CurrentPaginatedEnvelope'
+              example:
+                {
+                  'success': true,
+                  'message': 'Store users fetched successfully',
+                  'data':
+                    {
+                      'data':
+                        [
+                          {
+                            'id': 1,
+                            'user':
+                              {
+                                'id': 31,
+                                'name': 'Store User',
+                                'email': 'su@nextroute.com',
+                                'phone': '+201003333333',
+                                'role': 'STORE_USER',
+                              },
+                            'storeId': 1,
+                          },
+                        ],
+                      'metadata':
+                        {
+                          'total': 1,
+                          'page': 1,
+                          'limit': 20,
+                          'totalPages': 1,
+                          'hasNext': false,
+                          'hasPrev': false,
+                        },
+                    },
+                }
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+    post:
+      tags: [StoreUsers]
+      summary: Create Store user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+            example:
+              {
+                'name': 'Store User',
+                'email': 'su@nextroute.com',
+                'password': 'Secret123',
+                'phone': '+201003333333',
+                'role': 'STORE_USER',
+                'storeId': 1,
+              }
+      responses:
+        '201':
+          description: Store user created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CurrentSuccessEnvelope'
+              example:
+                {
+                  'success': true,
+                  'message': 'Store user created successfully',
+                  'data':
+                    {
+                      'id': 1,
+                      'user':
+                        {
+                          'id': 31,
+                          'name': 'Store User',
+                          'email': 'su@nextroute.com',
+                          'phone': '+201003333333',
+                          'role': 'STORE_USER',
+                        },
+                      'storeId': 1,
+                    },
+                }
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /store-user/basic:
+    get:
+      tags: [StoreUsers]
+      summary: List Store users as id/name
+      parameters:
+        - name: page
+          in: query
+          required: false
+          schema:
+            type: integer
+            example: 1
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            example: 20
+        - name: name
+          in: query
+          required: false
+          schema:
+            type: string
+            example: 'Store User'
+        - name: storeId
+          in: query
+          required: false
+          schema:
+            type: integer
+            example: 1
+      responses:
+        '200':
+          description: Basic list
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CurrentSuccessEnvelope'
+              example:
+                {
+                  'success': true,
+                  'message': 'Store users fetched successfully',
+                  'data': [{ 'id': 1, 'name': 'Store user' }],
+                }
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /store-user/{storeUserId}:
+    get:
+      tags: [StoreUsers]
+      summary: Get Store user by id
+      parameters:
+        - name: storeUserId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '200':
+          description: Store user details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CurrentSuccessEnvelope'
+              example:
+                {
+                  'success': true,
+                  'message': 'Store user fetched successfully',
+                  'data':
+                    {
+                      'id': 1,
+                      'user':
+                        {
+                          'id': 31,
+                          'name': 'Store User',
+                          'email': 'su@nextroute.com',
+                          'phone': '+201003333333',
+                          'role': 'STORE_USER',
+                        },
+                      'storeId': 1,
+                    },
+                }
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+    patch:
+      tags: [StoreUsers]
+      summary: Update Store user
+      parameters:
+        - name: storeUserId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+            example:
+              {
+                'name': 'Store User Updated',
+                'email': 'su2@nextroute.com',
+                'phone': '+201003333334',
+                'storeId': 2,
+              }
+      responses:
+        '200':
+          description: Store user updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CurrentSuccessEnvelope'
+              example:
+                {
+                  'success': true,
+                  'message': 'Store user updated successfully',
+                  'data':
+                    {
+                      'id': 1,
+                      'user':
+                        {
+                          'id': 31,
+                          'name': 'Store User',
+                          'email': 'su@nextroute.com',
+                          'phone': '+201003333333',
+                          'role': 'STORE_USER',
+                        },
+                      'storeId': 1,
+                    },
+                }
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+    delete:
+      tags: [StoreUsers]
+      summary: Delete Store user
+      parameters:
+        - name: storeUserId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '200':
+          description: Store user deleted
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CurrentSuccessEnvelope'
+              example:
+                {
+                  'success': true,
+                  'message': 'Store user deleted successfully',
+                  'data':
+                    {
+                      'id': 1,
+                      'user':
+                        {
+                          'id': 31,
+                          'name': 'Store User',
+                          'email': 'su@nextroute.com',
+                          'phone': '+201003333333',
+                          'role': 'STORE_USER',
+                        },
+                      'storeId': 1,
+                    },
+                }
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /brand-user:
+    get:
+      tags: [BrandUsers]
+      summary: List Brand users
+      parameters:
+        - name: page
+          in: query
+          required: false
+          schema:
+            type: integer
+            example: 1
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            example: 20
+        - name: name
+          in: query
+          required: false
+          schema:
+            type: string
+            example: 'Brand User'
+        - name: brandId
+          in: query
+          required: false
+          schema:
+            type: integer
+            example: 1
+      responses:
+        '200':
+          description: Brand users list
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CurrentPaginatedEnvelope'
+              example:
+                {
+                  'success': true,
+                  'message': 'Brand users fetched successfully',
+                  'data':
+                    {
+                      'data':
+                        [
+                          {
+                            'id': 1,
+                            'user':
+                              {
+                                'id': 41,
+                                'name': 'Brand User',
+                                'email': 'bu@nextroute.com',
+                                'phone': '+201004444444',
+                                'role': 'BRAND_USER',
+                              },
+                            'brandId': 1,
+                            'storeIds': [1, 2],
+                          },
+                        ],
+                      'metadata':
+                        {
+                          'total': 1,
+                          'page': 1,
+                          'limit': 20,
+                          'totalPages': 1,
+                          'hasNext': false,
+                          'hasPrev': false,
+                        },
+                    },
+                }
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+    post:
+      tags: [BrandUsers]
+      summary: Create Brand user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+            example:
+              {
+                'name': 'Brand User',
+                'email': 'bu@nextroute.com',
+                'password': 'Secret123',
+                'phone': '+201004444444',
+                'role': 'BRAND_USER',
+                'brandId': 1,
+                'storeIds': [1, 2],
+              }
+      responses:
+        '201':
+          description: Brand user created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CurrentSuccessEnvelope'
+              example:
+                {
+                  'success': true,
+                  'message': 'Brand user created successfully',
+                  'data':
+                    {
+                      'id': 1,
+                      'user':
+                        {
+                          'id': 41,
+                          'name': 'Brand User',
+                          'email': 'bu@nextroute.com',
+                          'phone': '+201004444444',
+                          'role': 'BRAND_USER',
+                        },
+                      'brandId': 1,
+                      'storeIds': [1, 2],
+                    },
+                }
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /brand-user/basic:
+    get:
+      tags: [BrandUsers]
+      summary: List Brand users as id/name
+      parameters:
+        - name: page
+          in: query
+          required: false
+          schema:
+            type: integer
+            example: 1
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            example: 20
+        - name: name
+          in: query
+          required: false
+          schema:
+            type: string
+            example: 'Brand User'
+        - name: brandId
+          in: query
+          required: false
+          schema:
+            type: integer
+            example: 1
+      responses:
+        '200':
+          description: Basic list
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CurrentSuccessEnvelope'
+              example:
+                {
+                  'success': true,
+                  'message': 'Brand users fetched successfully',
+                  'data': [{ 'id': 1, 'name': 'Brand user' }],
+                }
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /brand-user/{brandUserId}:
+    get:
+      tags: [BrandUsers]
+      summary: Get Brand user by id
+      parameters:
+        - name: brandUserId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '200':
+          description: Brand user details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CurrentSuccessEnvelope'
+              example:
+                {
+                  'success': true,
+                  'message': 'Brand user fetched successfully',
+                  'data':
+                    {
+                      'id': 1,
+                      'user':
+                        {
+                          'id': 41,
+                          'name': 'Brand User',
+                          'email': 'bu@nextroute.com',
+                          'phone': '+201004444444',
+                          'role': 'BRAND_USER',
+                        },
+                      'brandId': 1,
+                      'storeIds': [1, 2],
+                    },
+                }
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+    patch:
+      tags: [BrandUsers]
+      summary: Update Brand user
+      parameters:
+        - name: brandUserId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+            example:
+              {
+                'name': 'Brand User Updated',
+                'email': 'bu2@nextroute.com',
+                'phone': '+201004444445',
+                'brandId': 1,
+                'storeIds': [2],
+              }
+      responses:
+        '200':
+          description: Brand user updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CurrentSuccessEnvelope'
+              example:
+                {
+                  'success': true,
+                  'message': 'Brand user updated successfully',
+                  'data':
+                    {
+                      'id': 1,
+                      'user':
+                        {
+                          'id': 41,
+                          'name': 'Brand User',
+                          'email': 'bu@nextroute.com',
+                          'phone': '+201004444444',
+                          'role': 'BRAND_USER',
+                        },
+                      'brandId': 1,
+                      'storeIds': [1, 2],
+                    },
+                }
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+    delete:
+      tags: [BrandUsers]
+      summary: Delete Brand user
+      parameters:
+        - name: brandUserId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '200':
+          description: Brand user deleted
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CurrentSuccessEnvelope'
+              example:
+                {
+                  'success': true,
+                  'message': 'Brand user deleted successfully',
+                  'data':
+                    {
+                      'id': 1,
+                      'user':
+                        {
+                          'id': 41,
+                          'name': 'Brand User',
+                          'email': 'bu@nextroute.com',
+                          'phone': '+201004444444',
+                          'role': 'BRAND_USER',
+                        },
+                      'brandId': 1,
+                      'storeIds': [1, 2],
+                    },
+                }
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /order:
+    get:
+      tags: [Orders]
+      summary: List Orders
+      parameters:
+        - name: page
+          in: query
+          required: false
+          schema:
+            type: integer
+            example: 1
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            example: 20
+        - name: orderNumber
+          in: query
+          required: false
+          schema:
+            type: string
+            example: 'ORD-1001'
+        - name: status
+          in: query
+          required: false
+          schema:
+            type: string
+            example: 'PENDING'
+        - name: storeId
+          in: query
+          required: false
+          schema:
+            type: integer
+            example: 1
+      responses:
+        '200':
+          description: Orders list
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CurrentPaginatedEnvelope'
+              example:
+                {
+                  'success': true,
+                  'message': 'Orders fetched successfully',
+                  'data':
+                    {
+                      'data':
+                        [
+                          {
+                            'id': 1,
+                            'orderNumber': 'ORD-1001',
+                            'storeId': 1,
+                            'customerId': 1,
+                            'zoneId': 1,
+                            'address': 'Order Address',
+                            'deliveryFees': 35,
+                            'orderAmount': 250,
+                            'status': 'PENDING',
+                          },
+                        ],
+                      'metadata':
+                        {
+                          'total': 1,
+                          'page': 1,
+                          'limit': 20,
+                          'totalPages': 1,
+                          'hasNext': false,
+                          'hasPrev': false,
+                        },
+                    },
+                }
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+    post:
+      tags: [Orders]
+      summary: Create Order
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+            example:
+              {
+                'orderNumber': 'ORD-1001',
+                'storeId': 1,
+                'customerId': 1,
+                'zoneId': 1,
+                'address': 'Order Address',
+                'deliveryFees': 35,
+                'orderAmount': 250,
+              }
+      responses:
+        '201':
+          description: Order created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CurrentSuccessEnvelope'
+              example:
+                {
+                  'success': true,
+                  'message': 'Order created successfully',
+                  'data':
+                    {
+                      'id': 1,
+                      'orderNumber': 'ORD-1001',
+                      'storeId': 1,
+                      'customerId': 1,
+                      'zoneId': 1,
+                      'address': 'Order Address',
+                      'deliveryFees': 35,
+                      'orderAmount': 250,
+                      'status': 'PENDING',
+                    },
+                }
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /order/basic:
+    get:
+      tags: [Orders]
+      summary: List Orders as id/name
+      parameters:
+        - name: page
+          in: query
+          required: false
+          schema:
+            type: integer
+            example: 1
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            example: 20
+        - name: orderNumber
+          in: query
+          required: false
+          schema:
+            type: string
+            example: 'ORD-1001'
+        - name: status
+          in: query
+          required: false
+          schema:
+            type: string
+            example: 'PENDING'
+        - name: storeId
+          in: query
+          required: false
+          schema:
+            type: integer
+            example: 1
+      responses:
+        '200':
+          description: Basic list
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CurrentSuccessEnvelope'
+              example:
+                {
+                  'success': true,
+                  'message': 'Orders fetched successfully',
+                  'data': [{ 'id': 1, 'name': 'Order' }],
+                }
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /order/{orderId}:
+    get:
+      tags: [Orders]
+      summary: Get Order by id
+      parameters:
+        - name: orderId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '200':
+          description: Order details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CurrentSuccessEnvelope'
+              example:
+                {
+                  'success': true,
+                  'message': 'Order fetched successfully',
+                  'data':
+                    {
+                      'id': 1,
+                      'orderNumber': 'ORD-1001',
+                      'storeId': 1,
+                      'customerId': 1,
+                      'zoneId': 1,
+                      'address': 'Order Address',
+                      'deliveryFees': 35,
+                      'orderAmount': 250,
+                      'status': 'PENDING',
+                    },
+                }
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+    patch:
+      tags: [Orders]
+      summary: Update Order
+      parameters:
+        - name: orderId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+            example: { 'address': 'Order Address Updated', 'deliveryFees': 40 }
+      responses:
+        '200':
+          description: Order updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CurrentSuccessEnvelope'
+              example:
+                {
+                  'success': true,
+                  'message': 'Order updated successfully',
+                  'data':
+                    {
+                      'id': 1,
+                      'orderNumber': 'ORD-1001',
+                      'storeId': 1,
+                      'customerId': 1,
+                      'zoneId': 1,
+                      'address': 'Order Address',
+                      'deliveryFees': 35,
+                      'orderAmount': 250,
+                      'status': 'PENDING',
+                    },
+                }
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+    delete:
+      tags: [Orders]
+      summary: Delete Order
+      parameters:
+        - name: orderId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '200':
+          description: Order deleted
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CurrentSuccessEnvelope'
+              example:
+                {
+                  'success': true,
+                  'message': 'Order deleted successfully',
+                  'data':
+                    {
+                      'id': 1,
+                      'orderNumber': 'ORD-1001',
+                      'storeId': 1,
+                      'customerId': 1,
+                      'zoneId': 1,
+                      'address': 'Order Address',
+                      'deliveryFees': 35,
+                      'orderAmount': 250,
+                      'status': 'PENDING',
+                    },
+                }
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /invoice:
+    get:
+      tags: [Invoices]
+      summary: List Invoices
+      parameters:
+        - name: page
+          in: query
+          required: false
+          schema:
+            type: integer
+            example: 1
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            example: 20
+        - name: invoiceNumber
+          in: query
+          required: false
+          schema:
+            type: string
+            example: 'INV-2026-0001'
+        - name: month
+          in: query
+          required: false
+          schema:
+            type: integer
+            example: 2
+        - name: year
+          in: query
+          required: false
+          schema:
+            type: integer
+            example: 2026
+      responses:
+        '200':
+          description: Invoices list
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CurrentPaginatedEnvelope'
+              example:
+                {
+                  'success': true,
+                  'message': 'Invoices fetched successfully',
+                  'data':
+                    {
+                      'data':
+                        [
+                          {
+                            'id': 1,
+                            'invoiceNumber': 'INV-2026-0001',
+                            'month': 2,
+                            'year': 2026,
+                            'totalAmount': 1800,
+                            'notes': 'Monthly invoice',
+                            'isSubmitted': false,
+                            'orderIds': [1, 2],
+                          },
+                        ],
+                      'metadata':
+                        {
+                          'total': 1,
+                          'page': 1,
+                          'limit': 20,
+                          'totalPages': 1,
+                          'hasNext': false,
+                          'hasPrev': false,
+                        },
+                    },
+                }
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+    post:
+      tags: [Invoices]
+      summary: Create Invoice
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+            example:
+              {
+                'invoiceNumber': 'INV-2026-0001',
+                'month': 2,
+                'year': 2026,
+                'totalAmount': 1800,
+                'notes': 'Monthly invoice',
+                'orderIds': [1, 2],
+              }
+      responses:
+        '201':
+          description: Invoice created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CurrentSuccessEnvelope'
+              example:
+                {
+                  'success': true,
+                  'message': 'Invoice created successfully',
+                  'data':
+                    {
+                      'id': 1,
+                      'invoiceNumber': 'INV-2026-0001',
+                      'month': 2,
+                      'year': 2026,
+                      'totalAmount': 1800,
+                      'notes': 'Monthly invoice',
+                      'isSubmitted': false,
+                      'orderIds': [1, 2],
+                    },
+                }
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /invoice/basic:
+    get:
+      tags: [Invoices]
+      summary: List Invoices as id/name
+      parameters:
+        - name: page
+          in: query
+          required: false
+          schema:
+            type: integer
+            example: 1
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            example: 20
+        - name: invoiceNumber
+          in: query
+          required: false
+          schema:
+            type: string
+            example: 'INV-2026-0001'
+        - name: month
+          in: query
+          required: false
+          schema:
+            type: integer
+            example: 2
+        - name: year
+          in: query
+          required: false
+          schema:
+            type: integer
+            example: 2026
+      responses:
+        '200':
+          description: Basic list
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CurrentSuccessEnvelope'
+              example:
+                {
+                  'success': true,
+                  'message': 'Invoices fetched successfully',
+                  'data': [{ 'id': 1, 'name': 'Invoice' }],
+                }
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /invoice/{invoiceId}:
+    get:
+      tags: [Invoices]
+      summary: Get Invoice by id
+      parameters:
+        - name: invoiceId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '200':
+          description: Invoice details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CurrentSuccessEnvelope'
+              example:
+                {
+                  'success': true,
+                  'message': 'Invoice fetched successfully',
+                  'data':
+                    {
+                      'id': 1,
+                      'invoiceNumber': 'INV-2026-0001',
+                      'month': 2,
+                      'year': 2026,
+                      'totalAmount': 1800,
+                      'notes': 'Monthly invoice',
+                      'isSubmitted': false,
+                      'orderIds': [1, 2],
+                    },
+                }
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+    patch:
+      tags: [Invoices]
+      summary: Update Invoice
+      parameters:
+        - name: invoiceId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+            example: { 'notes': 'Adjusted invoice note', 'totalAmount': 1900, 'orderIds': [1, 2] }
+      responses:
+        '200':
+          description: Invoice updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CurrentSuccessEnvelope'
+              example:
+                {
+                  'success': true,
+                  'message': 'Invoice updated successfully',
+                  'data':
+                    {
+                      'id': 1,
+                      'invoiceNumber': 'INV-2026-0001',
+                      'month': 2,
+                      'year': 2026,
+                      'totalAmount': 1800,
+                      'notes': 'Monthly invoice',
+                      'isSubmitted': false,
+                      'orderIds': [1, 2],
+                    },
+                }
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+    delete:
+      tags: [Invoices]
+      summary: Delete Invoice
+      parameters:
+        - name: invoiceId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '200':
+          description: Invoice deleted
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CurrentSuccessEnvelope'
+              example:
+                {
+                  'success': true,
+                  'message': 'Invoice deleted successfully',
+                  'data':
+                    {
+                      'id': 1,
+                      'invoiceNumber': 'INV-2026-0001',
+                      'month': 2,
+                      'year': 2026,
+                      'totalAmount': 1800,
+                      'notes': 'Monthly invoice',
+                      'isSubmitted': false,
+                      'orderIds': [1, 2],
+                    },
+                }
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /pricing-template:
+    get:
+      tags: [PricingTemplates]
+      summary: List Pricing templates
+      parameters:
+        - name: page
+          in: query
+          required: false
+          schema:
+            type: integer
+            example: 1
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            example: 20
+        - name: name
+          in: query
+          required: false
+          schema:
+            type: string
+            example: 'Default'
+        - name: hubId
+          in: query
+          required: false
+          schema:
+            type: integer
+            example: 1
+        - name: isActive
+          in: query
+          required: false
+          schema:
+            type: boolean
+            example: true
+      responses:
+        '200':
+          description: Pricing templates list
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CurrentPaginatedEnvelope'
+              example:
+                {
+                  'success': true,
+                  'message': 'Pricing templates fetched successfully',
+                  'data':
+                    {
+                      'data':
+                        [
+                          {
+                            'id': 1,
+                            'name': 'Default Hub Pricing',
+                            'hubId': 1,
+                            'isActive': true,
+                            'zones': [{ 'zoneId': 1, 'price': 35 }, { 'zoneId': 2, 'price': 45 }],
+                          },
+                        ],
+                      'metadata':
+                        {
+                          'total': 1,
+                          'page': 1,
+                          'limit': 20,
+                          'totalPages': 1,
+                          'hasNext': false,
+                          'hasPrev': false,
+                        },
+                    },
+                }
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+    post:
+      tags: [PricingTemplates]
+      summary: Create Pricing template
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+            example:
+              {
+                'name': 'Default Hub Pricing',
+                'hubId': 1,
+                'isActive': true,
+                'zones': [{ 'zoneId': 1, 'price': 35 }, { 'zoneId': 2, 'price': 45 }],
+              }
+      responses:
+        '201':
+          description: Pricing template created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CurrentSuccessEnvelope'
+              example:
+                {
+                  'success': true,
+                  'message': 'Pricing template created successfully',
+                  'data':
+                    {
+                      'id': 1,
+                      'name': 'Default Hub Pricing',
+                      'hubId': 1,
+                      'isActive': true,
+                      'zones': [{ 'zoneId': 1, 'price': 35 }, { 'zoneId': 2, 'price': 45 }],
+                    },
+                }
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /pricing-template/basic:
+    get:
+      tags: [PricingTemplates]
+      summary: List Pricing templates as id/name
+      parameters:
+        - name: page
+          in: query
+          required: false
+          schema:
+            type: integer
+            example: 1
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            example: 20
+        - name: name
+          in: query
+          required: false
+          schema:
+            type: string
+            example: 'Default'
+        - name: hubId
+          in: query
+          required: false
+          schema:
+            type: integer
+            example: 1
+        - name: isActive
+          in: query
+          required: false
+          schema:
+            type: boolean
+            example: true
+      responses:
+        '200':
+          description: Basic list
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CurrentSuccessEnvelope'
+              example:
+                {
+                  'success': true,
+                  'message': 'Pricing templates fetched successfully',
+                  'data': [{ 'id': 1, 'name': 'Default Hub Pricing' }],
+                }
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /pricing-template/{pricingTemplateId}:
+    get:
+      tags: [PricingTemplates]
+      summary: Get Pricing template by id
+      parameters:
+        - name: pricingTemplateId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '200':
+          description: Pricing template details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CurrentSuccessEnvelope'
+              example:
+                {
+                  'success': true,
+                  'message': 'Pricing template fetched successfully',
+                  'data':
+                    {
+                      'id': 1,
+                      'name': 'Default Hub Pricing',
+                      'hubId': 1,
+                      'isActive': true,
+                      'zones': [{ 'zoneId': 1, 'price': 35 }, { 'zoneId': 2, 'price': 45 }],
+                    },
+                }
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+    patch:
+      tags: [PricingTemplates]
+      summary: Update Pricing template
+      parameters:
+        - name: pricingTemplateId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+            example: { 'name': 'Updated Hub Pricing', 'zones': [{ 'zoneId': 1, 'price': 40 }] }
+      responses:
+        '200':
+          description: Pricing template updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CurrentSuccessEnvelope'
+              example:
+                {
+                  'success': true,
+                  'message': 'Pricing template updated successfully',
+                  'data':
+                    {
+                      'id': 1,
+                      'name': 'Default Hub Pricing',
+                      'hubId': 1,
+                      'isActive': true,
+                      'zones': [{ 'zoneId': 1, 'price': 35 }, { 'zoneId': 2, 'price': 45 }],
+                    },
+                }
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+    delete:
+      tags: [PricingTemplates]
+      summary: Delete Pricing template
+      parameters:
+        - name: pricingTemplateId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '200':
+          description: Pricing template deleted
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CurrentSuccessEnvelope'
+              example:
+                {
+                  'success': true,
+                  'message': 'Pricing template deleted successfully',
+                  'data':
+                    {
+                      'id': 1,
+                      'name': 'Default Hub Pricing',
+                      'hubId': 1,
+                      'isActive': true,
+                      'zones': [{ 'zoneId': 1, 'price': 35 }, { 'zoneId': 2, 'price': 45 }],
+                    },
+                }
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /pricing-template/{pricingTemplateId}/zones:
+    get:
+      tags: [PricingTemplates]
+      summary: Get pricing template zones
+      parameters:
+        - name: pricingTemplateId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '200':
+          description: Pricing template zones list
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CurrentSuccessEnvelope'
+              example:
+                {
+                  'success': true,
+                  'message': 'Pricing template zones fetched successfully',
+                  'data': [{ 'zoneId': 1, 'price': 35 }, { 'zoneId': 2, 'price': 45 }],
+                }
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /pricing-list:
+    get:
+      tags: [PricingLists]
+      summary: List Pricing lists
+      parameters:
+        - name: page
+          in: query
+          required: false
+          schema:
+            type: integer
+            example: 1
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            example: 20
+        - name: name
+          in: query
+          required: false
+          schema:
+            type: string
+            example: 'Store A'
+        - name: storeId
+          in: query
+          required: false
+          schema:
+            type: integer
+            example: 1
+        - name: pricingTemplateId
+          in: query
+          required: false
+          schema:
+            type: integer
+            example: 1
+      responses:
+        '200':
+          description: Pricing lists list
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CurrentPaginatedEnvelope'
+              example:
+                {
+                  'success': true,
+                  'message': 'Pricing lists fetched successfully',
+                  'data':
+                    {
+                      'data':
+                        [
+                          {
+                            'id': 1,
+                            'name': 'Store A Pricing',
+                            'storeId': 1,
+                            'pricingTemplateId': 1,
+                            'isActive': true,
+                            'zones': [{ 'zoneId': 1, 'price': 39 }, { 'zoneId': 2, 'price': 49 }],
+                          },
+                        ],
+                      'metadata':
+                        {
+                          'total': 1,
+                          'page': 1,
+                          'limit': 20,
+                          'totalPages': 1,
+                          'hasNext': false,
+                          'hasPrev': false,
+                        },
+                    },
+                }
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+    post:
+      tags: [PricingLists]
+      summary: Create Pricing list
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+            example:
+              {
+                'name': 'Store A Pricing',
+                'storeId': 1,
+                'pricingTemplateId': 1,
+                'isActive': true,
+                'zones': [{ 'zoneId': 1, 'price': 39 }, { 'zoneId': 2, 'price': 49 }],
+              }
+      responses:
+        '201':
+          description: Pricing list created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CurrentSuccessEnvelope'
+              example:
+                {
+                  'success': true,
+                  'message': 'Pricing list created successfully',
+                  'data':
+                    {
+                      'id': 1,
+                      'name': 'Store A Pricing',
+                      'storeId': 1,
+                      'pricingTemplateId': 1,
+                      'isActive': true,
+                      'zones': [{ 'zoneId': 1, 'price': 39 }, { 'zoneId': 2, 'price': 49 }],
+                    },
+                }
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /pricing-list/basic:
+    get:
+      tags: [PricingLists]
+      summary: List Pricing lists as id/name
+      parameters:
+        - name: page
+          in: query
+          required: false
+          schema:
+            type: integer
+            example: 1
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            example: 20
+        - name: name
+          in: query
+          required: false
+          schema:
+            type: string
+            example: 'Store A'
+        - name: storeId
+          in: query
+          required: false
+          schema:
+            type: integer
+            example: 1
+        - name: pricingTemplateId
+          in: query
+          required: false
+          schema:
+            type: integer
+            example: 1
+      responses:
+        '200':
+          description: Basic list
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CurrentSuccessEnvelope'
+              example:
+                {
+                  'success': true,
+                  'message': 'Pricing lists fetched successfully',
+                  'data': [{ 'id': 1, 'name': 'Store A Pricing' }],
+                }
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /pricing-list/{pricingListId}:
+    get:
+      tags: [PricingLists]
+      summary: Get Pricing list by id
+      parameters:
+        - name: pricingListId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '200':
+          description: Pricing list details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CurrentSuccessEnvelope'
+              example:
+                {
+                  'success': true,
+                  'message': 'Pricing list fetched successfully',
+                  'data':
+                    {
+                      'id': 1,
+                      'name': 'Store A Pricing',
+                      'storeId': 1,
+                      'pricingTemplateId': 1,
+                      'isActive': true,
+                      'zones': [{ 'zoneId': 1, 'price': 39 }, { 'zoneId': 2, 'price': 49 }],
+                    },
+                }
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+    patch:
+      tags: [PricingLists]
+      summary: Update Pricing list
+      parameters:
+        - name: pricingListId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+            example: { 'name': 'Store A Pricing Updated', 'zones': [{ 'zoneId': 1, 'price': 42 }] }
+      responses:
+        '200':
+          description: Pricing list updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CurrentSuccessEnvelope'
+              example:
+                {
+                  'success': true,
+                  'message': 'Pricing list updated successfully',
+                  'data':
+                    {
+                      'id': 1,
+                      'name': 'Store A Pricing',
+                      'storeId': 1,
+                      'pricingTemplateId': 1,
+                      'isActive': true,
+                      'zones': [{ 'zoneId': 1, 'price': 39 }, { 'zoneId': 2, 'price': 49 }],
+                    },
+                }
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+    delete:
+      tags: [PricingLists]
+      summary: Delete Pricing list
+      parameters:
+        - name: pricingListId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '200':
+          description: Pricing list deleted
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CurrentSuccessEnvelope'
+              example:
+                {
+                  'success': true,
+                  'message': 'Pricing list deleted successfully',
+                  'data':
+                    {
+                      'id': 1,
+                      'name': 'Store A Pricing',
+                      'storeId': 1,
+                      'pricingTemplateId': 1,
+                      'isActive': true,
+                      'zones': [{ 'zoneId': 1, 'price': 39 }, { 'zoneId': 2, 'price': 49 }],
+                    },
+                }
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /pricing-list/{pricingListId}/zones:
+    get:
+      tags: [PricingLists]
+      summary: Get pricing list zones
+      parameters:
+        - name: pricingListId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '200':
+          description: Pricing list zones list
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CurrentSuccessEnvelope'
+              example:
+                {
+                  'success': true,
+                  'message': 'Pricing list zones fetched successfully',
+                  'data': [{ 'zoneId': 1, 'price': 39 }, { 'zoneId': 2, 'price': 49 }],
+                }
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /rider-exception-reason:
+    get:
+      tags: [RiderExceptionReasons]
+      summary: List Rider exception reasons
+      parameters:
+        - name: page
+          in: query
+          required: false
+          schema:
+            type: integer
+            example: 1
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            example: 20
+        - name: name
+          in: query
+          required: false
+          schema:
+            type: string
+            example: 'Customer'
+        - name: isActive
+          in: query
+          required: false
+          schema:
+            type: boolean
+            example: true
+      responses:
+        '200':
+          description: Rider exception reasons list
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CurrentPaginatedEnvelope'
+              example:
+                {
+                  'success': true,
+                  'message': 'Rider exception reasons fetched successfully',
+                  'data':
+                    {
+                      'data': [{ 'id': 1, 'name': 'Customer not available', 'isActive': true }],
+                      'metadata':
+                        {
+                          'total': 1,
+                          'page': 1,
+                          'limit': 20,
+                          'totalPages': 1,
+                          'hasNext': false,
+                          'hasPrev': false,
+                        },
+                    },
+                }
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+    post:
+      tags: [RiderExceptionReasons]
+      summary: Create Rider exception reason
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+            example: { 'name': 'Customer not available', 'isActive': true }
+      responses:
+        '201':
+          description: Rider exception reason created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CurrentSuccessEnvelope'
+              example:
+                {
+                  'success': true,
+                  'message': 'Rider exception reason created successfully',
+                  'data': { 'id': 1, 'name': 'Customer not available', 'isActive': true },
+                }
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /rider-exception-reason/basic:
+    get:
+      tags: [RiderExceptionReasons]
+      summary: List Rider exception reasons as id/name
+      parameters:
+        - name: page
+          in: query
+          required: false
+          schema:
+            type: integer
+            example: 1
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            example: 20
+        - name: name
+          in: query
+          required: false
+          schema:
+            type: string
+            example: 'Customer'
+        - name: isActive
+          in: query
+          required: false
+          schema:
+            type: boolean
+            example: true
+      responses:
+        '200':
+          description: Basic list
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CurrentSuccessEnvelope'
+              example:
+                {
+                  'success': true,
+                  'message': 'Rider exception reasons fetched successfully',
+                  'data': [{ 'id': 1, 'name': 'Customer not available' }],
+                }
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /rider-exception-reason/{riderExceptionReasonId}:
+    get:
+      tags: [RiderExceptionReasons]
+      summary: Get Rider exception reason by id
+      parameters:
+        - name: riderExceptionReasonId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '200':
+          description: Rider exception reason details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CurrentSuccessEnvelope'
+              example:
+                {
+                  'success': true,
+                  'message': 'Rider exception reason fetched successfully',
+                  'data': { 'id': 1, 'name': 'Customer not available', 'isActive': true },
+                }
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+    patch:
+      tags: [RiderExceptionReasons]
+      summary: Update Rider exception reason
+      parameters:
+        - name: riderExceptionReasonId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+            example: { 'name': 'Customer unreachable', 'isActive': true }
+      responses:
+        '200':
+          description: Rider exception reason updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CurrentSuccessEnvelope'
+              example:
+                {
+                  'success': true,
+                  'message': 'Rider exception reason updated successfully',
+                  'data': { 'id': 1, 'name': 'Customer not available', 'isActive': true },
+                }
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+    delete:
+      tags: [RiderExceptionReasons]
+      summary: Delete Rider exception reason
+      parameters:
+        - name: riderExceptionReasonId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '200':
+          description: Rider exception reason deleted
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CurrentSuccessEnvelope'
+              example:
+                {
+                  'success': true,
+                  'message': 'Rider exception reason deleted successfully',
+                  'data': { 'id': 1, 'name': 'Customer not available', 'isActive': true },
+                }
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /store-exception-reason:
+    get:
+      tags: [StoreExceptionReasons]
+      summary: List Store exception reasons
+      parameters:
+        - name: page
+          in: query
+          required: false
+          schema:
+            type: integer
+            example: 1
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            example: 20
+        - name: name
+          in: query
+          required: false
+          schema:
+            type: string
+            example: 'Store'
+        - name: isActive
+          in: query
+          required: false
+          schema:
+            type: boolean
+            example: true
+      responses:
+        '200':
+          description: Store exception reasons list
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CurrentPaginatedEnvelope'
+              example:
+                {
+                  'success': true,
+                  'message': 'Store exception reasons fetched successfully',
+                  'data':
+                    {
+                      'data': [{ 'id': 1, 'name': 'Store closed', 'isActive': true }],
+                      'metadata':
+                        {
+                          'total': 1,
+                          'page': 1,
+                          'limit': 20,
+                          'totalPages': 1,
+                          'hasNext': false,
+                          'hasPrev': false,
+                        },
+                    },
+                }
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+    post:
+      tags: [StoreExceptionReasons]
+      summary: Create Store exception reason
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+            example: { 'name': 'Store closed', 'isActive': true }
+      responses:
+        '201':
+          description: Store exception reason created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CurrentSuccessEnvelope'
+              example:
+                {
+                  'success': true,
+                  'message': 'Store exception reason created successfully',
+                  'data': { 'id': 1, 'name': 'Store closed', 'isActive': true },
+                }
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /store-exception-reason/basic:
+    get:
+      tags: [StoreExceptionReasons]
+      summary: List Store exception reasons as id/name
+      parameters:
+        - name: page
+          in: query
+          required: false
+          schema:
+            type: integer
+            example: 1
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            example: 20
+        - name: name
+          in: query
+          required: false
+          schema:
+            type: string
+            example: 'Store'
+        - name: isActive
+          in: query
+          required: false
+          schema:
+            type: boolean
+            example: true
+      responses:
+        '200':
+          description: Basic list
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CurrentSuccessEnvelope'
+              example:
+                {
+                  'success': true,
+                  'message': 'Store exception reasons fetched successfully',
+                  'data': [{ 'id': 1, 'name': 'Store closed' }],
+                }
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /store-exception-reason/{storeExceptionReasonId}:
+    get:
+      tags: [StoreExceptionReasons]
+      summary: Get Store exception reason by id
+      parameters:
+        - name: storeExceptionReasonId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '200':
+          description: Store exception reason details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CurrentSuccessEnvelope'
+              example:
+                {
+                  'success': true,
+                  'message': 'Store exception reason fetched successfully',
+                  'data': { 'id': 1, 'name': 'Store closed', 'isActive': true },
+                }
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+    patch:
+      tags: [StoreExceptionReasons]
+      summary: Update Store exception reason
+      parameters:
+        - name: storeExceptionReasonId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+            example: { 'name': 'Store temporarily closed', 'isActive': true }
+      responses:
+        '200':
+          description: Store exception reason updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CurrentSuccessEnvelope'
+              example:
+                {
+                  'success': true,
+                  'message': 'Store exception reason updated successfully',
+                  'data': { 'id': 1, 'name': 'Store closed', 'isActive': true },
+                }
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+    delete:
+      tags: [StoreExceptionReasons]
+      summary: Delete Store exception reason
+      parameters:
+        - name: storeExceptionReasonId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '200':
+          description: Store exception reason deleted
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CurrentSuccessEnvelope'
+              example:
+                {
+                  'success': true,
+                  'message': 'Store exception reason deleted successfully',
+                  'data': { 'id': 1, 'name': 'Store closed', 'isActive': true },
+                }
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /rider:
+    get:
+      tags: [Riders]
+      summary: List Riders
+      parameters:
+        - name: page
+          in: query
+          required: false
+          schema:
+            type: integer
+            example: 1
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            example: 20
+        - name: name
+          in: query
+          required: false
+          schema:
+            type: string
+            example: 'Rider'
+        - name: hubId
+          in: query
+          required: false
+          schema:
+            type: integer
+            example: 1
+        - name: isActive
+          in: query
+          required: false
+          schema:
+            type: boolean
+            example: true
+      responses:
+        '200':
+          description: Riders list
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CurrentPaginatedEnvelope'
+              example:
+                {
+                  'success': true,
+                  'message': 'Riders fetched successfully',
+                  'data':
+                    {
+                      'data':
+                        [
+                          {
+                            'id': 1,
+                            'hrCode': 'HR-1001',
+                            'nationalityId': '12345678901234',
+                            'hiringDate': '2026-01-01T00:00:00.000Z',
+                            'hubId': 1,
+                            'user':
+                              {
+                                'id': 51,
+                                'name': 'Rider One',
+                                'email': 'rider@nextroute.com',
+                                'phone': '+201005555555',
+                                'role': 'RIDER',
+                                'isActive': true,
+                              },
+                          },
+                        ],
+                      'metadata':
+                        {
+                          'total': 1,
+                          'page': 1,
+                          'limit': 20,
+                          'totalPages': 1,
+                          'hasNext': false,
+                          'hasPrev': false,
+                        },
+                    },
+                }
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+    post:
+      tags: [Riders]
+      summary: Create Rider
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+            example:
+              {
+                'name': 'Rider One',
+                'email': 'rider@nextroute.com',
+                'password': 'Secret123',
+                'phone': '+201005555555',
+                'role': 'RIDER',
+                'hubId': 1,
+                'nationalityId': '12345678901234',
+                'hrCode': 'HR-1001',
+                'hiringDate': '2026-01-01T00:00:00.000Z',
+              }
+      responses:
+        '201':
+          description: Rider created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CurrentSuccessEnvelope'
+              example:
+                {
+                  'success': true,
+                  'message': 'Rider created successfully',
+                  'data':
+                    {
+                      'id': 1,
+                      'hrCode': 'HR-1001',
+                      'nationalityId': '12345678901234',
+                      'hiringDate': '2026-01-01T00:00:00.000Z',
+                      'hubId': 1,
+                      'user':
+                        {
+                          'id': 51,
+                          'name': 'Rider One',
+                          'email': 'rider@nextroute.com',
+                          'phone': '+201005555555',
+                          'role': 'RIDER',
+                          'isActive': true,
+                        },
+                    },
+                }
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /rider/basic:
+    get:
+      tags: [Riders]
+      summary: List Riders as id/name
+      parameters:
+        - name: page
+          in: query
+          required: false
+          schema:
+            type: integer
+            example: 1
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            example: 20
+        - name: name
+          in: query
+          required: false
+          schema:
+            type: string
+            example: 'Rider'
+        - name: hubId
+          in: query
+          required: false
+          schema:
+            type: integer
+            example: 1
+        - name: isActive
+          in: query
+          required: false
+          schema:
+            type: boolean
+            example: true
+      responses:
+        '200':
+          description: Basic list
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CurrentSuccessEnvelope'
+              example:
+                {
+                  'success': true,
+                  'message': 'Riders fetched successfully',
+                  'data': [{ 'id': 1, 'name': 'Rider' }],
+                }
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /rider/{riderId}:
+    get:
+      tags: [Riders]
+      summary: Get Rider by id
+      parameters:
+        - name: riderId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '200':
+          description: Rider details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CurrentSuccessEnvelope'
+              example:
+                {
+                  'success': true,
+                  'message': 'Rider fetched successfully',
+                  'data':
+                    {
+                      'id': 1,
+                      'hrCode': 'HR-1001',
+                      'nationalityId': '12345678901234',
+                      'hiringDate': '2026-01-01T00:00:00.000Z',
+                      'hubId': 1,
+                      'user':
+                        {
+                          'id': 51,
+                          'name': 'Rider One',
+                          'email': 'rider@nextroute.com',
+                          'phone': '+201005555555',
+                          'role': 'RIDER',
+                          'isActive': true,
+                        },
+                    },
+                }
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+    patch:
+      tags: [Riders]
+      summary: Update Rider
+      parameters:
+        - name: riderId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+            example: { 'name': 'Rider One Updated', 'phone': '+201005555556', 'hubId': 2 }
+      responses:
+        '200':
+          description: Rider updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CurrentSuccessEnvelope'
+              example:
+                {
+                  'success': true,
+                  'message': 'Rider updated successfully',
+                  'data':
+                    {
+                      'id': 1,
+                      'hrCode': 'HR-1001',
+                      'nationalityId': '12345678901234',
+                      'hiringDate': '2026-01-01T00:00:00.000Z',
+                      'hubId': 1,
+                      'user':
+                        {
+                          'id': 51,
+                          'name': 'Rider One',
+                          'email': 'rider@nextroute.com',
+                          'phone': '+201005555555',
+                          'role': 'RIDER',
+                          'isActive': true,
+                        },
+                    },
+                }
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+    delete:
+      tags: [Riders]
+      summary: Delete Rider
+      parameters:
+        - name: riderId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '200':
+          description: Rider deleted
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CurrentSuccessEnvelope'
+              example:
+                {
+                  'success': true,
+                  'message': 'Rider deleted successfully',
+                  'data':
+                    {
+                      'id': 1,
+                      'hrCode': 'HR-1001',
+                      'nationalityId': '12345678901234',
+                      'hiringDate': '2026-01-01T00:00:00.000Z',
+                      'hubId': 1,
+                      'user':
+                        {
+                          'id': 51,
+                          'name': 'Rider One',
+                          'email': 'rider@nextroute.com',
+                          'phone': '+201005555555',
+                          'role': 'RIDER',
+                          'isActive': true,
+                        },
+                    },
+                }
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /rider/{riderId}/shifts:
+    get:
+      tags: [Riders]
+      summary: List rider shifts
+      parameters:
+        - name: riderId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+        - name: page
+          in: query
+          required: false
+          schema:
+            type: integer
+            example: 1
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            example: 20
+      responses:
+        '200':
+          description: List response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CurrentPaginatedEnvelope'
+              example:
+                {
+                  'success': true,
+                  'message': 'rider shifts fetched successfully',
+                  'data':
+                    {
+                      'data':
+                        [
+                          {
+                            'id': 1001,
+                            'riderId': 1,
+                            'startedAt': '2026-02-24T08:00:00.000Z',
+                            'endedAt': '2026-02-24T16:00:00.000Z',
+                            'duration': 8,
+                            'createdAt': '2026-02-24T08:00:00.000Z',
+                          },
+                        ],
+                      'metadata':
+                        {
+                          'total': 1,
+                          'page': 1,
+                          'limit': 20,
+                          'totalPages': 1,
+                          'hasNext': false,
+                          'hasPrev': false,
+                        },
+                    },
+                }
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+    post:
+      tags: [Riders]
+      summary: Create entry
+      parameters:
+        - name: riderId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+            example:
+              { 'startedAt': '2026-02-24T08:00:00.000Z', 'endedAt': '2026-02-24T16:00:00.000Z' }
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CurrentSuccessEnvelope'
+              example:
+                {
+                  'success': true,
+                  'message': 'Rider shift created successfully',
+                  'data':
+                    {
+                      'id': 1001,
+                      'riderId': 1,
+                      'startedAt': '2026-02-24T08:00:00.000Z',
+                      'endedAt': '2026-02-24T16:00:00.000Z',
+                      'duration': 8,
+                      'createdAt': '2026-02-24T08:00:00.000Z',
+                    },
+                }
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /rider/{riderId}/shifts/{riderShiftId}:
+    get:
+      tags: [Riders]
+      summary: Get rider shift by id
+      parameters:
+        - name: riderId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+        - name: riderShiftId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '200':
+          description: Details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CurrentSuccessEnvelope'
+              example:
+                {
+                  'success': true,
+                  'message': 'Rider shift fetched successfully',
+                  'data':
+                    {
+                      'id': 1001,
+                      'riderId': 1,
+                      'startedAt': '2026-02-24T08:00:00.000Z',
+                      'endedAt': '2026-02-24T16:00:00.000Z',
+                      'duration': 8,
+                      'createdAt': '2026-02-24T08:00:00.000Z',
+                    },
+                }
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+    patch:
+      tags: [Riders]
+      summary: Update Rider shift
+      parameters:
+        - name: riderId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+        - name: riderShiftId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+            example:
+              { 'startedAt': '2026-02-24T09:00:00.000Z', 'endedAt': '2026-02-24T17:00:00.000Z' }
+      responses:
+        '200':
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CurrentSuccessEnvelope'
+              example:
+                {
+                  'success': true,
+                  'message': 'Rider shift updated successfully',
+                  'data':
+                    {
+                      'id': 1001,
+                      'riderId': 1,
+                      'startedAt': '2026-02-24T08:00:00.000Z',
+                      'endedAt': '2026-02-24T16:00:00.000Z',
+                      'duration': 8,
+                      'createdAt': '2026-02-24T08:00:00.000Z',
+                    },
+                }
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+    delete:
+      tags: [Riders]
+      summary: Delete Rider shift
+      parameters:
+        - name: riderId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+        - name: riderShiftId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '200':
+          description: Deleted
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CurrentSuccessEnvelope'
+              example:
+                {
+                  'success': true,
+                  'message': 'Rider shift deleted successfully',
+                  'data':
+                    {
+                      'id': 1001,
+                      'riderId': 1,
+                      'startedAt': '2026-02-24T08:00:00.000Z',
+                      'endedAt': '2026-02-24T16:00:00.000Z',
+                      'duration': 8,
+                      'createdAt': '2026-02-24T08:00:00.000Z',
+                    },
+                }
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /rider/{riderId}/shifts/{riderShiftId}/overtimes:
+    get:
+      tags: [Riders]
+      summary: List rider shift overtimes
+      parameters:
+        - name: riderId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+        - name: riderShiftId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+        - name: page
+          in: query
+          required: false
+          schema:
+            type: integer
+            example: 1
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            example: 20
+      responses:
+        '200':
+          description: List response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CurrentPaginatedEnvelope'
+              example:
+                {
+                  'success': true,
+                  'message': 'rider shift overtimes fetched successfully',
+                  'data':
+                    {
+                      'data':
+                        [
+                          {
+                            'id': 2001,
+                            'riderShiftId': 1001,
+                            'startedAt': '2026-02-24T16:00:00.000Z',
+                            'endedAt': '2026-02-24T18:00:00.000Z',
+                            'duration': 2,
+                            'createdAt': '2026-02-24T16:00:00.000Z',
+                          },
+                        ],
+                      'metadata':
+                        {
+                          'total': 1,
+                          'page': 1,
+                          'limit': 20,
+                          'totalPages': 1,
+                          'hasNext': false,
+                          'hasPrev': false,
+                        },
+                    },
+                }
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+    post:
+      tags: [Riders]
+      summary: Create entry
+      parameters:
+        - name: riderId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+        - name: riderShiftId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+            example:
+              { 'startedAt': '2026-02-24T16:00:00.000Z', 'endedAt': '2026-02-24T18:00:00.000Z' }
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CurrentSuccessEnvelope'
+              example:
+                {
+                  'success': true,
+                  'message': 'Rider shift overtime created successfully',
+                  'data':
+                    {
+                      'id': 2001,
+                      'riderShiftId': 1001,
+                      'startedAt': '2026-02-24T16:00:00.000Z',
+                      'endedAt': '2026-02-24T18:00:00.000Z',
+                      'duration': 2,
+                      'createdAt': '2026-02-24T16:00:00.000Z',
+                    },
+                }
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /rider/{riderId}/shifts/{riderShiftId}/overtimes/{riderShiftOvertimeId}:
+    get:
+      tags: [Riders]
+      summary: Get rider shift overtime by id
+      parameters:
+        - name: riderId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+        - name: riderShiftId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+        - name: riderShiftOvertimeId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '200':
+          description: Details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CurrentSuccessEnvelope'
+              example:
+                {
+                  'success': true,
+                  'message': 'Rider shift overtime fetched successfully',
+                  'data':
+                    {
+                      'id': 2001,
+                      'riderShiftId': 1001,
+                      'startedAt': '2026-02-24T16:00:00.000Z',
+                      'endedAt': '2026-02-24T18:00:00.000Z',
+                      'duration': 2,
+                      'createdAt': '2026-02-24T16:00:00.000Z',
+                    },
+                }
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+    patch:
+      tags: [Riders]
+      summary: Update Rider shift overtime
+      parameters:
+        - name: riderId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+        - name: riderShiftId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+        - name: riderShiftOvertimeId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+            example:
+              { 'startedAt': '2026-02-24T16:30:00.000Z', 'endedAt': '2026-02-24T18:30:00.000Z' }
+      responses:
+        '200':
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CurrentSuccessEnvelope'
+              example:
+                {
+                  'success': true,
+                  'message': 'Rider shift overtime updated successfully',
+                  'data':
+                    {
+                      'id': 2001,
+                      'riderShiftId': 1001,
+                      'startedAt': '2026-02-24T16:00:00.000Z',
+                      'endedAt': '2026-02-24T18:00:00.000Z',
+                      'duration': 2,
+                      'createdAt': '2026-02-24T16:00:00.000Z',
+                    },
+                }
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+    delete:
+      tags: [Riders]
+      summary: Delete Rider shift overtime
+      parameters:
+        - name: riderId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+        - name: riderShiftId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+        - name: riderShiftOvertimeId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '200':
+          description: Deleted
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CurrentSuccessEnvelope'
+              example:
+                {
+                  'success': true,
+                  'message': 'Rider shift overtime deleted successfully',
+                  'data':
+                    {
+                      'id': 2001,
+                      'riderShiftId': 1001,
+                      'startedAt': '2026-02-24T16:00:00.000Z',
+                      'endedAt': '2026-02-24T18:00:00.000Z',
+                      'duration': 2,
+                      'createdAt': '2026-02-24T16:00:00.000Z',
+                    },
+                }
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /rider/{riderId}/shifts/{riderShiftId}/breaks:
+    get:
+      tags: [Riders]
+      summary: List rider shift breaks
+      parameters:
+        - name: riderId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+        - name: riderShiftId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+        - name: page
+          in: query
+          required: false
+          schema:
+            type: integer
+            example: 1
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            example: 20
+      responses:
+        '200':
+          description: List response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CurrentPaginatedEnvelope'
+              example:
+                {
+                  'success': true,
+                  'message': 'rider shift breaks fetched successfully',
+                  'data':
+                    {
+                      'data':
+                        [
+                          {
+                            'id': 3001,
+                            'riderShiftId': 1001,
+                            'startedAt': '2026-02-24T12:00:00.000Z',
+                            'endedAt': '2026-02-24T12:30:00.000Z',
+                            'duration': 0.5,
+                            'createdAt': '2026-02-24T12:00:00.000Z',
+                          },
+                        ],
+                      'metadata':
+                        {
+                          'total': 1,
+                          'page': 1,
+                          'limit': 20,
+                          'totalPages': 1,
+                          'hasNext': false,
+                          'hasPrev': false,
+                        },
+                    },
+                }
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+    post:
+      tags: [Riders]
+      summary: Create entry
+      parameters:
+        - name: riderId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+        - name: riderShiftId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+            example:
+              { 'startedAt': '2026-02-24T12:00:00.000Z', 'endedAt': '2026-02-24T12:30:00.000Z' }
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CurrentSuccessEnvelope'
+              example:
+                {
+                  'success': true,
+                  'message': 'Rider shift break created successfully',
+                  'data':
+                    {
+                      'id': 3001,
+                      'riderShiftId': 1001,
+                      'startedAt': '2026-02-24T12:00:00.000Z',
+                      'endedAt': '2026-02-24T12:30:00.000Z',
+                      'duration': 0.5,
+                      'createdAt': '2026-02-24T12:00:00.000Z',
+                    },
+                }
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /rider/{riderId}/shifts/{riderShiftId}/breaks/{riderShiftBreakId}:
+    get:
+      tags: [Riders]
+      summary: Get rider shift break by id
+      parameters:
+        - name: riderId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+        - name: riderShiftId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+        - name: riderShiftBreakId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '200':
+          description: Details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CurrentSuccessEnvelope'
+              example:
+                {
+                  'success': true,
+                  'message': 'Rider shift break fetched successfully',
+                  'data':
+                    {
+                      'id': 3001,
+                      'riderShiftId': 1001,
+                      'startedAt': '2026-02-24T12:00:00.000Z',
+                      'endedAt': '2026-02-24T12:30:00.000Z',
+                      'duration': 0.5,
+                      'createdAt': '2026-02-24T12:00:00.000Z',
+                    },
+                }
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+    patch:
+      tags: [Riders]
+      summary: Update Rider shift break
+      parameters:
+        - name: riderId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+        - name: riderShiftId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+        - name: riderShiftBreakId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+            example:
+              { 'startedAt': '2026-02-24T12:15:00.000Z', 'endedAt': '2026-02-24T12:45:00.000Z' }
+      responses:
+        '200':
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CurrentSuccessEnvelope'
+              example:
+                {
+                  'success': true,
+                  'message': 'Rider shift break updated successfully',
+                  'data':
+                    {
+                      'id': 3001,
+                      'riderShiftId': 1001,
+                      'startedAt': '2026-02-24T12:00:00.000Z',
+                      'endedAt': '2026-02-24T12:30:00.000Z',
+                      'duration': 0.5,
+                      'createdAt': '2026-02-24T12:00:00.000Z',
+                    },
+                }
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+    delete:
+      tags: [Riders]
+      summary: Delete Rider shift break
+      parameters:
+        - name: riderId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+        - name: riderShiftId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+        - name: riderShiftBreakId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '200':
+          description: Deleted
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CurrentSuccessEnvelope'
+              example:
+                {
+                  'success': true,
+                  'message': 'Rider shift break deleted successfully',
+                  'data':
+                    {
+                      'id': 3001,
+                      'riderShiftId': 1001,
+                      'startedAt': '2026-02-24T12:00:00.000Z',
+                      'endedAt': '2026-02-24T12:30:00.000Z',
+                      'duration': 0.5,
+                      'createdAt': '2026-02-24T12:00:00.000Z',
+                    },
+                }
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /dispatch-requests:
+    get:
+      tags: [DispatchRequests]
+      summary: List dispatch requests
+      parameters:
+        - name: page
+          in: query
+          required: false
+          schema:
+            type: integer
+            example: 1
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            example: 20
+        - name: status
+          in: query
+          required: false
+          schema:
+            type: string
+            example: PENDING
+      responses:
+        '200':
+          description: Dispatch requests list
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CurrentPaginatedEnvelope'
+              example:
+                {
+                  'success': true,
+                  'message': 'Dispatch requests fetched successfully',
+                  'data':
+                    {
+                      'data':
+                        [
+                          {
+                            'id': 1,
+                            'status': 'PENDING',
+                            'acceptedAt': null,
+                            'createdAt': '2026-02-24T08:00:00.000Z',
+                          },
+                        ],
+                      'metadata':
+                        {
+                          'total': 1,
+                          'page': 1,
+                          'limit': 20,
+                          'totalPages': 1,
+                          'hasNext': false,
+                          'hasPrev': false,
+                        },
+                    },
+                }
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /dispatch-requests/basic:
+    get:
+      tags: [DispatchRequests]
+      summary: List dispatch requests as id/name
+      responses:
+        '200':
+          description: Basic list
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CurrentSuccessEnvelope'
+              example:
+                {
+                  'success': true,
+                  'message': 'Dispatch requests fetched successfully',
+                  'data': [{ 'id': 1, 'name': '1' }],
+                }
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /dispatch-requests/{dispatchRequestId}:
+    get:
+      tags: [DispatchRequests]
+      summary: Get dispatch request by id
+      parameters:
+        - name: dispatchRequestId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '200':
+          description: Dispatch request details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CurrentSuccessEnvelope'
+              example:
+                {
+                  'success': true,
+                  'message': 'Dispatch request fetched successfully',
+                  'data':
+                    {
+                      'id': 1,
+                      'status': 'PENDING',
+                      'acceptedAt': null,
+                      'createdAt': '2026-02-24T08:00:00.000Z',
+                    },
+                }
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+    delete:
+      tags: [DispatchRequests]
+      summary: Delete dispatch request
+      parameters:
+        - name: dispatchRequestId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '200':
+          description: Dispatch request deleted
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CurrentSuccessEnvelope'
+              example:
+                {
+                  'success': true,
+                  'message': 'Dispatch request deleted successfully',
+                  'data': { 'id': 1, 'status': 'PENDING' },
+                }
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /dispatch-requests/{dispatchRequestId}/orders:
+    get:
+      tags: [DispatchRequests]
+      summary: Get orders linked to dispatch request
+      parameters:
+        - name: dispatchRequestId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '200':
+          description: Linked orders
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CurrentSuccessEnvelope'
+              example:
+                {
+                  'success': true,
+                  'message': 'Dispatch request orders fetched successfully',
+                  'data': [{ 'id': 1, 'orderNumber': 'ORD-1001', 'status': 'PENDING' }],
+                }
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /dispatch-requests/{dispatchRequestId}/trip:
+    get:
+      tags: [DispatchRequests]
+      summary: Get active trip for dispatch request
+      parameters:
+        - name: dispatchRequestId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '200':
+          description: Active trip
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CurrentSuccessEnvelope'
+              example:
+                {
+                  'success': true,
+                  'message': 'Dispatch request active trip fetched successfully',
+                  'data': { 'id': 1, 'status': 'PENDING', 'createdAt': '2026-02-24T09:00:00.000Z' },
+                }
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /trip:
+    get:
+      tags: [Trips]
+      summary: List Trips
+      parameters:
+        - name: page
+          in: query
+          required: false
+          schema:
+            type: integer
+            example: 1
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            example: 20
+        - name: status
+          in: query
+          required: false
+          schema:
+            type: string
+            example: 'PENDING'
+      responses:
+        '200':
+          description: Trips list
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CurrentPaginatedEnvelope'
+              example:
+                {
+                  'success': true,
+                  'message': 'Trips fetched successfully',
+                  'data':
+                    {
+                      'data':
+                        [
+                          {
+                            'id': 1,
+                            'status': 'PENDING',
+                            'startedAt': null,
+                            'endedAt': null,
+                            'createdAt': '2026-02-24T09:00:00.000Z',
+                          },
+                        ],
+                      'metadata':
+                        {
+                          'total': 1,
+                          'page': 1,
+                          'limit': 20,
+                          'totalPages': 1,
+                          'hasNext': false,
+                          'hasPrev': false,
+                        },
+                    },
+                }
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /trip/basic:
+    get:
+      tags: [Trips]
+      summary: List Trips as id/name
+      parameters:
+        - name: page
+          in: query
+          required: false
+          schema:
+            type: integer
+            example: 1
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            example: 20
+        - name: status
+          in: query
+          required: false
+          schema:
+            type: string
+            example: 'PENDING'
+      responses:
+        '200':
+          description: Basic list
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CurrentSuccessEnvelope'
+              example:
+                {
+                  'success': true,
+                  'message': 'Trips fetched successfully',
+                  'data': [{ 'id': 1, 'name': 'Trip' }],
+                }
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /trip/{tripId}:
+    get:
+      tags: [Trips]
+      summary: Get Trip by id
+      parameters:
+        - name: tripId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '200':
+          description: Trip details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CurrentSuccessEnvelope'
+              example:
+                {
+                  'success': true,
+                  'message': 'Trip fetched successfully',
+                  'data':
+                    {
+                      'id': 1,
+                      'status': 'PENDING',
+                      'startedAt': null,
+                      'endedAt': null,
+                      'createdAt': '2026-02-24T09:00:00.000Z',
+                    },
+                }
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+    delete:
+      tags: [Trips]
+      summary: Delete Trip
+      parameters:
+        - name: tripId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '200':
+          description: Trip deleted
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CurrentSuccessEnvelope'
+              example:
+                {
+                  'success': true,
+                  'message': 'Trip deleted successfully',
+                  'data':
+                    {
+                      'id': 1,
+                      'status': 'PENDING',
+                      'startedAt': null,
+                      'endedAt': null,
+                      'createdAt': '2026-02-24T09:00:00.000Z',
+                    },
+                }
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /trip/{tripId}/orders:
+    get:
+      tags: [Trips]
+      summary: Get orders linked to trip
+      parameters:
+        - name: tripId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '200':
+          description: Trip orders
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CurrentSuccessEnvelope'
+              example:
+                {
+                  'success': true,
+                  'message': 'Trip orders fetched successfully',
+                  'data': [{ 'id': 1, 'orderNumber': 'ORD-1001', 'status': 'PENDING' }],
+                }
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /trip/{tripId}/routes:
+    get:
+      tags: [Trips]
+      summary: Get route points linked to trip
+      parameters:
+        - name: tripId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '200':
+          description: Trip route points
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CurrentSuccessEnvelope'
+              example:
+                {
+                  'success': true,
+                  'message': 'Trip routes fetched successfully',
+                  'data': [{ 'id': 1, 'latitude': 30.04, 'longitude': 31.23, 'sequence': 1 }],
+                }
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  # END: CURRENT_NODE_ENDPOINTS
 
 components:
   securitySchemes:
@@ -2694,3 +9008,48 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/AuditLogItem'
+
+    CurrentSuccessEnvelope:
+      type: object
+      properties:
+        success:
+          type: boolean
+          example: true
+        message:
+          type: string
+          example: Request completed successfully
+        data:
+          type: object
+          additionalProperties: true
+    CurrentPaginatedEnvelope:
+      type: object
+      properties:
+        success:
+          type: boolean
+          example: true
+        message:
+          type: string
+          example: List fetched successfully
+        data:
+          type: object
+          properties:
+            data:
+              type: array
+              items:
+                type: object
+                additionalProperties: true
+            metadata:
+              type: object
+              properties:
+                total:
+                  type: integer
+                page:
+                  type: integer
+                limit:
+                  type: integer
+                totalPages:
+                  type: integer
+                hasNext:
+                  type: boolean
+                hasPrev:
+                  type: boolean
