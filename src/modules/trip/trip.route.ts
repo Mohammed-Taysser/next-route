@@ -12,6 +12,8 @@ tripRoutes.use(authenticateMiddleware);
 
 tripRoutes.route('/').get(validateRequest(tripDTO.getTripsList), tripController.getTrips);
 
+tripRoutes.route('/basic').get(validateRequest(tripDTO.getTripsList), tripController.getTripsList);
+
 tripRoutes
   .route('/:tripId')
   .get(validateRequest(tripDTO.getTripById), tripController.getTripById)
@@ -24,7 +26,5 @@ tripRoutes
 tripRoutes
   .route('/:tripId/routes')
   .get(validateRequest(tripDTO.getTripById), tripController.getTripRoutes);
-
-tripRoutes.route('/basic').get(validateRequest(tripDTO.getTripsList), tripController.getTripsList);
 
 export default tripRoutes;

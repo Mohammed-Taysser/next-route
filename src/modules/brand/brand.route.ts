@@ -16,13 +16,13 @@ brandRoutes
   .post(validateRequest(brandDTO.createBrand), brandController.createBrand);
 
 brandRoutes
+  .route('/basic')
+  .get(validateRequest(brandDTO.getBrandsList), brandController.getBrandsList);
+
+brandRoutes
   .route('/:brandId')
   .get(validateRequest(brandDTO.getBrandById), brandController.getBrandById)
   .patch(validateRequest(brandDTO.updateBrand), brandController.updateBrand)
   .delete(validateRequest(brandDTO.getBrandById), brandController.deleteBrand);
-
-brandRoutes
-  .route('/basic')
-  .get(validateRequest(brandDTO.getBrandsList), brandController.getBrandsList);
 
 export default brandRoutes;

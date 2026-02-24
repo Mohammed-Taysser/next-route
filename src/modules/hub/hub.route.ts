@@ -16,11 +16,13 @@ hubRoutes
   .post(validateRequest(hubDTO.createHub), hubController.createHub);
 
 hubRoutes
+  .route('/basic')
+  .get(validateRequest(hubDTO.getHubsList), hubController.getHubsList);
+
+hubRoutes
   .route('/:hubId')
   .get(validateRequest(hubDTO.getHubById), hubController.getHubById)
   .patch(validateRequest(hubDTO.updateHub), hubController.updateHub)
   .delete(validateRequest(hubDTO.getHubById), hubController.deleteHub);
-
-hubRoutes.route('/basic').get(validateRequest(hubDTO.getHubsList), hubController.getHubsList);
 
 export default hubRoutes;

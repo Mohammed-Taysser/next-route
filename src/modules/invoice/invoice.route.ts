@@ -16,13 +16,13 @@ invoiceRoutes
   .post(validateRequest(invoiceDTO.createInvoice), invoiceController.createInvoice);
 
 invoiceRoutes
+  .route('/basic')
+  .get(validateRequest(invoiceDTO.getInvoicesList), invoiceController.getInvoicesList);
+
+invoiceRoutes
   .route('/:invoiceId')
   .get(validateRequest(invoiceDTO.getInvoiceById), invoiceController.getInvoiceById)
   .patch(validateRequest(invoiceDTO.updateInvoice), invoiceController.updateInvoice)
   .delete(validateRequest(invoiceDTO.getInvoiceById), invoiceController.deleteInvoice);
-
-invoiceRoutes
-  .route('/basic')
-  .get(validateRequest(invoiceDTO.getInvoicesList), invoiceController.getInvoicesList);
 
 export default invoiceRoutes;

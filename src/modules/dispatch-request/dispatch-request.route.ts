@@ -18,6 +18,13 @@ dispatchRequestRoutes
   );
 
 dispatchRequestRoutes
+  .route('/basic')
+  .get(
+    validateRequest(dispatchRequestDTO.getDispatchRequestsList),
+    dispatchRequestController.getDispatchRequestsList
+  );
+
+dispatchRequestRoutes
   .route('/:dispatchRequestId')
   .get(
     validateRequest(dispatchRequestDTO.getDispatchRequestById),
@@ -40,13 +47,6 @@ dispatchRequestRoutes
   .get(
     validateRequest(dispatchRequestDTO.getDispatchRequestById),
     dispatchRequestController.getDispatchRequestActiveTrip
-  );
-
-dispatchRequestRoutes
-  .route('/basic')
-  .get(
-    validateRequest(dispatchRequestDTO.getDispatchRequestsList),
-    dispatchRequestController.getDispatchRequestsList
   );
 
 export default dispatchRequestRoutes;

@@ -16,13 +16,13 @@ orderRoutes
   .post(validateRequest(orderDTO.createOrder), orderController.createOrder);
 
 orderRoutes
+  .route('/basic')
+  .get(validateRequest(orderDTO.getOrdersList), orderController.getOrdersList);
+
+orderRoutes
   .route('/:orderId')
   .get(validateRequest(orderDTO.getOrderById), orderController.getOrderById)
   .patch(validateRequest(orderDTO.updateOrder), orderController.updateOrder)
   .delete(validateRequest(orderDTO.getOrderById), orderController.deleteOrder);
-
-orderRoutes
-  .route('/basic')
-  .get(validateRequest(orderDTO.getOrdersList), orderController.getOrdersList);
 
 export default orderRoutes;

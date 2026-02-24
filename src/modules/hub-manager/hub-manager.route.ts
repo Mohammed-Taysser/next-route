@@ -16,13 +16,13 @@ hubManagerRoutes
   .post(validateRequest(hubManagerDTO.createHubManager), hubManagerController.createHubManager);
 
 hubManagerRoutes
+  .route('/basic')
+  .get(validateRequest(hubManagerDTO.getHubManagersList), hubManagerController.getHubManagersList);
+
+hubManagerRoutes
   .route('/:hubManagerId')
   .get(validateRequest(hubManagerDTO.getHubManagerById), hubManagerController.getHubManagerById)
   .patch(validateRequest(hubManagerDTO.updateHubManager), hubManagerController.updateHubManager)
   .delete(validateRequest(hubManagerDTO.getHubManagerById), hubManagerController.deleteHubManager);
-
-hubManagerRoutes
-  .route('/basic')
-  .get(validateRequest(hubManagerDTO.getHubManagersList), hubManagerController.getHubManagersList);
 
 export default hubManagerRoutes;

@@ -16,13 +16,13 @@ operatorRoutes
   .post(validateRequest(operatorDTO.createOperator), operatorController.createOperator);
 
 operatorRoutes
+  .route('/basic')
+  .get(validateRequest(operatorDTO.getOperatorsList), operatorController.getOperatorsList);
+
+operatorRoutes
   .route('/:operatorId')
   .get(validateRequest(operatorDTO.getOperatorById), operatorController.getOperatorById)
   .patch(validateRequest(operatorDTO.updateOperator), operatorController.updateOperator)
   .delete(validateRequest(operatorDTO.getOperatorById), operatorController.deleteOperator);
-
-operatorRoutes
-  .route('/basic')
-  .get(validateRequest(operatorDTO.getOperatorsList), operatorController.getOperatorsList);
 
 export default operatorRoutes;

@@ -16,11 +16,13 @@ zoneRoutes
   .post(validateRequest(zoneDTO.createZone), zoneController.createZone);
 
 zoneRoutes
+  .route('/basic')
+  .get(validateRequest(zoneDTO.getZonesList), zoneController.getZonesList);
+
+zoneRoutes
   .route('/:zoneId')
   .get(validateRequest(zoneDTO.getZoneById), zoneController.getZoneById)
   .patch(validateRequest(zoneDTO.updateZone), zoneController.updateZone)
   .delete(validateRequest(zoneDTO.getZoneById), zoneController.deleteZone);
-
-zoneRoutes.route('/basic').get(validateRequest(zoneDTO.getZonesList), zoneController.getZonesList);
 
 export default zoneRoutes;

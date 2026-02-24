@@ -16,13 +16,13 @@ storeUserRoutes
   .post(validateRequest(storeUserDTO.createStoreUser), storeUserController.createStoreUser);
 
 storeUserRoutes
+  .route('/basic')
+  .get(validateRequest(storeUserDTO.getStoreUsersList), storeUserController.getStoreUsersList);
+
+storeUserRoutes
   .route('/:storeUserId')
   .get(validateRequest(storeUserDTO.getStoreUserById), storeUserController.getStoreUserById)
   .patch(validateRequest(storeUserDTO.updateStoreUser), storeUserController.updateStoreUser)
   .delete(validateRequest(storeUserDTO.getStoreUserById), storeUserController.deleteStoreUser);
-
-storeUserRoutes
-  .route('/basic')
-  .get(validateRequest(storeUserDTO.getStoreUsersList), storeUserController.getStoreUsersList);
 
 export default storeUserRoutes;

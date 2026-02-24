@@ -38,7 +38,7 @@ function validateRequest(schemas: ValidateRequestSchemas) {
       if (err instanceof ZodError) {
         const errors = err.issues.map((i) => `${i.path.join('.')}: ${i.message}`);
 
-        next(
+        return next(
           new ApiError(
             errorCodes.common.validationError,
             errors.join(' | '),
@@ -48,7 +48,7 @@ function validateRequest(schemas: ValidateRequestSchemas) {
         );
       }
 
-      next(err);
+      return next(err);
     }
   };
 }

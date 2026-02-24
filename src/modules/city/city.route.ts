@@ -16,13 +16,13 @@ cityRoutes
   .post(validateRequest(cityDTO.createCity), cityController.createCity);
 
 cityRoutes
+  .route('/basic')
+  .get(validateRequest(cityDTO.getCitiesList), cityController.getCitiesList);
+
+cityRoutes
   .route('/:cityId')
   .get(validateRequest(cityDTO.getCityById), cityController.getCityById)
   .patch(validateRequest(cityDTO.updateCity), cityController.updateCity)
   .delete(validateRequest(cityDTO.getCityById), cityController.deleteCity);
-
-cityRoutes
-  .route('/basic')
-  .get(validateRequest(cityDTO.getCitiesList), cityController.getCitiesList);
 
 export default cityRoutes;

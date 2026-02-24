@@ -16,13 +16,13 @@ customerRoutes
   .post(validateRequest(customerDTO.createCustomer), customerController.createCustomer);
 
 customerRoutes
+  .route('/basic')
+  .get(validateRequest(customerDTO.getCustomersList), customerController.getCustomersList);
+
+customerRoutes
   .route('/:customerId')
   .get(validateRequest(customerDTO.getCustomerById), customerController.getCustomerById)
   .patch(validateRequest(customerDTO.updateCustomer), customerController.updateCustomer)
   .delete(validateRequest(customerDTO.getCustomerById), customerController.deleteCustomer);
-
-customerRoutes
-  .route('/basic')
-  .get(validateRequest(customerDTO.getCustomersList), customerController.getCustomersList);
 
 export default customerRoutes;

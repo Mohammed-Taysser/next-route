@@ -16,6 +16,10 @@ riderRoutes
   .post(validateRequest(riderDTO.createRider), riderController.createRider);
 
 riderRoutes
+  .route('/basic')
+  .get(validateRequest(riderDTO.getRidersList), riderController.getRidersList);
+
+riderRoutes
   .route('/:riderId/shifts')
   .get(validateRequest(riderDTO.getRiderShiftsList), riderController.getRiderShifts)
   .post(validateRequest(riderDTO.createRiderShift), riderController.createRiderShift);
@@ -65,9 +69,5 @@ riderRoutes
   .get(validateRequest(riderDTO.getRiderById), riderController.getRiderById)
   .patch(validateRequest(riderDTO.updateRider), riderController.updateRider)
   .delete(validateRequest(riderDTO.getRiderById), riderController.deleteRider);
-
-riderRoutes
-  .route('/basic')
-  .get(validateRequest(riderDTO.getRidersList), riderController.getRidersList);
 
 export default riderRoutes;
